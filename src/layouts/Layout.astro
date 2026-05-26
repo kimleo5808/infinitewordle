@@ -122,6 +122,19 @@ const siteName = 'Infinite Wordle';
     />
 
     <slot name="head" />
+
+    {/* Google Analytics 4 — production only, so local dev does not pollute reports */}
+    {import.meta.env.PROD && (
+      <>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-12TKH3F7LM"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-12TKH3F7LM');
+        </script>
+      </>
+    )}
   </head>
   <body>
     <slot />

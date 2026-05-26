@@ -10,7 +10,7 @@ const keywords =
   'infinite wordle privacy, wordle privacy policy, no cookies, no tracking, local storage';
 
 const siteUrl = 'https://infinitewordle.net';
-const lastReviewed = '2026-05-26';
+const lastReviewed = '2026-05-26 (updated: Google Analytics 4 added)';
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -41,9 +41,10 @@ const breadcrumbSchema = {
     <section class="section section--rule">
       <div class="container-prose">
         <p class="lead">
-          Short version: we don't use tracking cookies, we don't collect any
-          personal information, and your game progress is stored only in
-          your own browser. The longer version follows.
+          Short version: your game progress is stored only in your own
+          browser. We use Google Analytics 4 for aggregate visitor stats
+          (page views, country, device type) — this sets a small cookie
+          but does not identify you personally. The longer version follows.
         </p>
       </div>
     </section>
@@ -74,11 +75,23 @@ const breadcrumbSchema = {
         <h2 class="section-h2">Cookies and Local Storage</h2>
         <p>
           <strong>Cookies.</strong> We do not set any first-party tracking
-          cookies. Cloudflare may set a minimal security cookie
-          (<code>__cf_bm</code> or similar) to distinguish humans from
-          bots; this cookie does not identify you and is not used for
-          advertising.
+          cookies of our own. Two third parties set cookies on this site:
         </p>
+        <ul class="features">
+          <li>
+            <strong>Google Analytics 4</strong> sets <code>_ga</code> and
+            <code>_ga_*</code> cookies (typically 2-year expiry) to count
+            unique visitors and sessions. These cookies do not contain your
+            name, email, or any directly identifying data; Google describes
+            their contents
+            <a href="https://policies.google.com/technologies/cookies" rel="nofollow noopener" target="_blank">in its cookie reference</a>.
+          </li>
+          <li>
+            <strong>Cloudflare</strong> may set a minimal security cookie
+            (<code>__cf_bm</code> or similar) to distinguish humans from
+            bots; it does not identify you and is not used for advertising.
+          </li>
+        </ul>
         <p>
           <strong>Local storage.</strong> The game stores three things in
           your browser's local storage so your progress persists between
@@ -111,18 +124,43 @@ const breadcrumbSchema = {
       <div class="container-prose">
         <p class="section-meta">Section 03</p>
         <h2 class="section-h2">Third Parties</h2>
+        <p>The site contacts three third-party services:</p>
+        <ul class="features">
+          <li>
+            <strong>Google Fonts</strong> serves the Fraunces display font
+            on first visit. Google may log the font request as part of its
+            standard CDN operation; their
+            <a href="https://policies.google.com/privacy" rel="nofollow noopener" target="_blank">privacy notice</a>
+            covers that usage.
+          </li>
+          <li>
+            <strong>Google Analytics 4</strong> (measurement ID
+            <code>G-12TKH3F7LM</code>) records aggregate visitor data:
+            anonymised IP, page path, country, device category, referrer,
+            and basic engagement signals (time on page, scroll depth). We
+            use these to understand which pages are read and to spot
+            broken flows. We never view individual-user data and we never
+            sell, share, or upload anything to ad platforms.
+          </li>
+          <li>
+            <strong>Cloudflare</strong> hosts the site and routes every
+            request through its global CDN. Standard server logs (IP,
+            user-agent, request path) are kept by Cloudflare for abuse
+            detection; we do not access them under normal operation.
+          </li>
+        </ul>
         <p>
-          The site loads one external resource on first visit: the
-          <strong>Fraunces</strong> display font from Google Fonts. Google
-          Fonts serves the font file and may log a request as part of its
-          standard CDN operation; their privacy notice covers that usage.
+          We do not use Facebook Pixel, Microsoft Clarity, Hotjar, or any
+          other behavioural-tracking, session-replay, or remarketing
+          service. If we add ad monetisation in the future, this policy
+          will be updated and a standard ad-consent banner will appear for
+          users in jurisdictions that require one.
         </p>
         <p>
-          We do not use Google Analytics, Facebook Pixel, Microsoft Clarity,
-          Hotjar, or any similar visitor-tracking service. If we add ad
-          monetisation in the future, this policy will be updated and a
-          standard ad-consent banner will appear for users in jurisdictions
-          that require one.
+          To opt out of Google Analytics across all sites, install the
+          official
+          <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">Google Analytics Opt-out Browser Add-on</a>
+          or enable "Do Not Track" / equivalent in your browser settings.
         </p>
       </div>
     </section>
