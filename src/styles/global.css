@@ -445,7 +445,7 @@ body {
      desktop: 6 rows × 62 + gaps + keyboard 3×58 + stats + buttons
      mobile : ~ same but with min(13vw, 56px) tiles */
 .game-reservation {
-  min-height: 730px;
+  min-height: 800px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -453,7 +453,7 @@ body {
 
 @media (max-width: 500px) {
   .game-reservation {
-    min-height: 690px;
+    min-height: 760px;
   }
 }
 

@@ -204,6 +204,8 @@ export function GameBoard() {
         disabled={inputDisabled}
       />
 
+      <hr className={styles.divider} aria-hidden="true" />
+
       <StatsPanel stats={state.stats} />
 
       <div className={styles.buttonRow}>
