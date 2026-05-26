@@ -1,0 +1,152 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+const title = '404 — Page Not Found | Infinite Wordle';
+const description =
+  'The page you were looking for does not exist. Head back to the Infinite Wordle homepage to play.';
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical="https://infinitewordle.net/"
+  noIndex={true}
+>
+  <Header />
+
+  <main>
+    <section class="notfound">
+      <div class="container-prose notfound__inner">
+        <span class="eyebrow">404</span>
+        <h1 class="notfound__title">Page not found</h1>
+        <p class="notfound__sub">
+          The page you tried to open isn't here. It may have moved, or the
+          link may have a typo.
+        </p>
+
+        <div class="notfound__tiles" aria-hidden="true">
+          <span class="nf-tile nf-tile--correct">L</span>
+          <span class="nf-tile nf-tile--correct">O</span>
+          <span class="nf-tile nf-tile--correct">S</span>
+          <span class="nf-tile nf-tile--present">T</span>
+          <span class="nf-tile">!</span>
+        </div>
+
+        <div class="notfound__cta">
+          <a href="/" class="cta-button">Play Infinite Wordle</a>
+        </div>
+
+        <ul class="notfound__nav">
+          <li><a href="/unlimited/">Wordle Unlimited</a></li>
+          <li><a href="/unblocked/">Wordle Unblocked</a></li>
+          <li><a href="/how-to-play/">How to Play</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .notfound {
+    padding-block: 80px 64px;
+  }
+  .notfound__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .notfound__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .notfound__sub {
+    max-width: 480px;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .notfound__tiles {
+    display: flex;
+    gap: 5px;
+    margin: 16px 0;
+  }
+  .nf-tile {
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--ink);
+    border: 2px solid var(--rule);
+  }
+  .nf-tile--correct {
+    background: #6aaa64;
+    border-color: #6aaa64;
+    color: #fff;
+  }
+  .nf-tile--present {
+    background: #c9b458;
+    border-color: #c9b458;
+    color: #fff;
+  }
+
+  .notfound__cta {
+    margin-top: 8px;
+  }
+  .cta-button {
+    display: inline-block;
+    padding: 14px 28px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background 150ms ease;
+  }
+  .cta-button:hover {
+    background: var(--accent-hover);
+  }
+
+  .notfound__nav {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: inline-flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .notfound__nav a {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+  .notfound__nav a:hover {
+    color: var(--accent);
+  }
+</style>

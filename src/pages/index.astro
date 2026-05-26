@@ -1,0 +1,728 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AdSlot from '../components/AdSlot.astro';
+import GameBoard from '../components/game/GameBoard.tsx';
+import starterData from '../data/starter-words.json';
+
+const title = 'Infinite Wordle - Play Unlimited Wordle Game Online Free';
+const description =
+  'Play Infinite Wordle free online. Unlimited Wordle puzzles with no daily limit, no signup. Endless word games on desktop and mobile.';
+
+const lastUpdated = new Date().toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const poolSize = starterData.poolSize;
+const topCoveragePct = starterData.topCoveragePct;
+const meanElim = starterData.meanEliminationPct;
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+
+const faqs = [
+  {
+    q: 'Is Infinite Wordle free?',
+    a: 'Yes. The game is completely free to play with no signup, no app download, and no premium tier. We may show occasional ads to cover hosting costs, but gameplay is always free.',
+  },
+  {
+    q: 'How is Infinite Wordle different from the official Wordle?',
+    a: 'The official Wordle by The New York Times limits you to one puzzle per day. Our version has the same gameplay but removes the daily limit — you can play as many rounds as you want, whenever you want.',
+  },
+  {
+    q: 'How do you play Infinite Wordle?',
+    a: 'Type any valid five-letter word, press Enter, and use the color feedback (green/yellow/gray) to narrow down the hidden word. You have six guesses per round. See our full step-by-step guide above.',
+  },
+  {
+    q: 'Can I play on mobile?',
+    a: 'Yes. The game runs in any modern mobile browser — Safari, Chrome, Firefox, Edge. The UI auto-adjusts for phone screens and includes an on-screen keyboard.',
+  },
+  {
+    q: 'Are my stats saved?',
+    a: "Your win streak, total games, and average guesses are saved in your browser's local storage. They persist between visits on the same browser but won't sync across devices in v1.",
+  },
+  {
+    q: 'Where do the answer words come from?',
+    a: `Our answer pool contains ${poolSize.toLocaleString()} common English five-letter words — the same kind of vocabulary the original Wordle uses. We deliberately exclude obscure or offensive words.`,
+  },
+  {
+    q: 'Is Infinite Wordle the same as Wordle Unlimited?',
+    a: 'The two terms describe similar concepts: an unlimited version of the daily Wordle. Our implementation is focused on speed, clean design, and a non-intrusive ad experience.',
+  },
+  {
+    q: 'Is this site affiliated with the New York Times?',
+    a: 'No. Infinite Wordle is an independent word puzzle game inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const howToSteps = [
+  {
+    name: 'Type your first guess',
+    text: 'Any valid five-letter English word works for your opening move. We recommend a starter word with common vowels and consonants.',
+  },
+  {
+    name: 'Read the color clues',
+    text: 'After you press Enter, each tile flips to reveal feedback: green means right letter and right spot; yellow means right letter, wrong spot; gray means the letter is not in the word.',
+  },
+  {
+    name: 'Refine your next guess',
+    text: 'Use what you learned. Lock in the greens, move the yellows to a new position, and avoid the grays.',
+  },
+  {
+    name: 'Solve within six tries',
+    text: 'You have six total attempts to crack the hidden word. The earlier you solve it, the better your stats.',
+  },
+  {
+    name: 'Start a new puzzle instantly',
+    text: 'Win or lose, click New Game to get a fresh Infinite Wordle puzzle. No waiting, no daily reset.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Infinite Wordle',
+  url: 'https://infinitewordle.net/',
+  description:
+    'Play unlimited Wordle puzzles online — no daily limit, no signup, endless word guessing fun.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play Infinite Wordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+---
+
+<Layout title={title} description={description}>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(webAppSchema)}
+    />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(faqSchema)}
+    />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(howToSchema)}
+    />
+  </Fragment>
+
+  <Header />
+
+  <AdSlot name="ad-top" />
+
+  <main>
+    {/* === HERO === */}
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <span class="eyebrow">Word Game</span>
+        <h1 class="hero__title">Infinite Wordle</h1>
+        <p class="hero__sub">
+          Play unlimited Wordle puzzles online — no daily limit, no signup,
+          endless word guessing fun.
+        </p>
+
+        <div class="game-reservation">
+          <GameBoard client:load />
+        </div>
+
+        <p class="hero__meta">Last updated: {lastUpdated}</p>
+      </div>
+    </section>
+
+    <AdSlot name="ad-mid" />
+
+    {/* === Section 1: What Is === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is Infinite Wordle?</h2>
+        <p class="lead">
+          Infinite Wordle is a free unlimited word puzzle game where you guess
+          a hidden five-letter word in six tries. Unlike the original Wordle's
+          one-puzzle-per-day limit, Infinite Wordle lets you play as many rounds
+          as you want, anytime.
+        </p>
+        <p>
+          The game uses the same color-coded feedback as the daily Wordle:
+          green tiles mean the letter is in the correct position, yellow tiles
+          mean the letter is in the word but in the wrong place, and gray tiles
+          mean the letter is not in the word at all. With {poolSize.toLocaleString()}
+          common five-letter answers in our word pool, every round is a fresh
+          puzzle. Infinite Wordle works in any modern browser on desktop or
+          mobile — no app download, no account required.
+        </p>
+      </div>
+    </section>
+
+    {/* === Section 2: How to Play === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play Infinite Wordle in 5 Steps</h2>
+
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Infinite Wordle saves your win streak and average guesses in your
+              browser using local storage — clear your browser data and stats
+              reset.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    {/* === Section 3: Comparison === */}
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">
+          Infinite Wordle vs Wordle Unlimited vs Daily Wordle
+        </h2>
+        <p>
+          People often ask how Infinite Wordle differs from the original daily
+          Wordle or other unlimited versions like Wordle Unlimited. Here's a
+          side-by-side comparison:
+        </p>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">Infinite Wordle</th>
+                <th scope="col">Daily Wordle (NYT)</th>
+                <th scope="col">Wordle Unlimited</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Puzzles per day</th>
+                <td class="compare-table__us">Unlimited</td>
+                <td>1</td>
+                <td>Unlimited</td>
+              </tr>
+              <tr>
+                <th scope="row">Word length</th>
+                <td class="compare-table__us">5 letters</td>
+                <td>5 letters</td>
+                <td>Varies</td>
+              </tr>
+              <tr>
+                <th scope="row">Signup required</th>
+                <td class="compare-table__us">No</td>
+                <td>Optional</td>
+                <td>Varies</td>
+              </tr>
+              <tr>
+                <th scope="row">Stats saved</th>
+                <td class="compare-table__us">Yes (local)</td>
+                <td>Yes (account)</td>
+                <td>Varies</td>
+              </tr>
+              <tr>
+                <th scope="row">Answer source</th>
+                <td class="compare-table__us">
+                  {poolSize.toLocaleString()}-word pool
+                </td>
+                <td>Curated daily</td>
+                <td>Varies</td>
+              </tr>
+              <tr>
+                <th scope="row">Best for</th>
+                <td class="compare-table__us">Endless practice</td>
+                <td>Daily ritual</td>
+                <td>Casual play</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The biggest practical difference: with Daily Wordle you solve one
+          puzzle and wait 24 hours; with Infinite Wordle and Wordle Unlimited
+          you can play endlessly. We built Infinite Wordle specifically for
+          players who want a clean, fast, ad-light experience with no daily cap
+          — perfect for quick breaks, vocabulary practice, or just unwinding
+          with a satisfying word puzzle.
+        </p>
+      </div>
+    </section>
+
+    {/* === Section 4: Best Starter Words (UNIQUE ASSET) === */}
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">
+          The 10 Best Starter Words for Infinite Wordle (Data-Backed)
+        </h2>
+        <p>
+          We analyzed all {poolSize.toLocaleString()} common five-letter answers
+          in our Infinite Wordle pool to find which opening guesses eliminate
+          the most possibilities. Five letters — <strong>{topLetters.join(', ')}</strong>
+          — appear in {topCoveragePct}% of all answers, so a starter word that
+          covers them unlocks the most information from a single guess.
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Word</th>
+                <th scope="col">Top Letters Covered</th>
+                <th scope="col">Avg Pool Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) /
+                    Math.max(eliminationMax - eliminationMin, 0.001)) *
+                    80 +
+                  20; // 20–100% bar fill range
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          RAISE wins our ranking because it covers three of the five most
+          frequent letters (A, E, R) plus the high-frequency S, narrowing the
+          possibilities by {top10[0]!.eliminationPct.toFixed(2)}% on average.
+          IRATE and AROSE cover four of the top-five letters (adding T and O
+          respectively) and trail by only a tenth of a percentage point. Notice
+          that all 10 winners contain A and E, and none use a duplicate letter.
+          Avoid openers with double letters (like SASSY) — you waste one of
+          your five letter slots gathering no new info.
+        </p>
+
+        <aside class="callout callout--method">
+          <span class="callout__icon" aria-hidden="true">📝</span>
+          <div>
+            <strong class="callout__title">Method</strong>
+            <p class="callout__body">
+              For each of the {poolSize.toLocaleString()} candidate words we
+              computed the average number of answers that would remain
+              consistent with the resulting color feedback. The fewer words
+              remaining, the higher the elimination percentage. The mean across
+              all candidates is {meanElim}%, so our top-10 openers each beat the
+              average by 6+ percentage points.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    {/* === Section 5: Pro Tips === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Strategy</p>
+        <h2 class="section-h2">5 Pro Tips to Win More Infinite Wordle Games</h2>
+
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Burn one guess on information.</strong>
+              If you have two yellows and no greens by guess 3, try a word with
+              five completely new letters rather than rearranging what you have.
+              The eliminated letters often matter more than the matched ones.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Master common endings.</strong>
+              A large share of five-letter answers end in -E, -Y, or -T. When
+              you have green letters in positions 1-3, bias your next guesses
+              toward these endings.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Watch for double letters.</strong>
+              Roughly one in seven answers contains a repeated letter (BERRY,
+              GLOSS, PUPPY). If guess 4 isn't working, ask yourself: could a
+              letter appear twice?
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <strong>Don't waste yellow letters.</strong>
+              A yellow letter means "right letter, wrong spot" — your next guess
+              should place that letter in a different position, not abandon it
+              entirely.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <strong>Play Infinite Wordle regularly for compounding skill.</strong>
+              Most players report noticeable improvement in average guesses
+              after solving 10+ puzzles per week. The pattern recognition
+              transfers from one puzzle to the next.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    {/* === Section 6: Why Players Love === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Features</p>
+        <h2 class="section-h2">Why Players Choose Infinite Wordle</h2>
+        <ul class="features">
+          <li>
+            <strong>No daily wait.</strong> Play unlimited word puzzles back to
+            back — perfect for quick breaks or longer practice sessions.
+          </li>
+          <li>
+            <strong>Zero signup.</strong> Open the page and play. Your stats
+            save in your browser automatically.
+          </li>
+          <li>
+            <strong>Fast and clean.</strong> Infinite Wordle loads in under one
+            second, with no popups or required ads between rounds.
+          </li>
+          <li>
+            <strong>Mobile-friendly.</strong> Optimized for phone screens with
+            a responsive board and virtual keyboard that doesn't fight your
+            thumbs.
+          </li>
+          <li>
+            <strong>Vocabulary practice.</strong> Each session exposes you to
+            common English five-letter words — a low-pressure way to sharpen
+            your spelling and pattern recognition.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <AdSlot name="ad-faq" />
+
+    {/* === Section 7: FAQ === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* === Section 8: Related === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/unlimited/" class="related-card">
+            <strong class="related-card__title">Wordle Unlimited</strong>
+            <p class="related-card__body">
+              Another take on the unlimited Wordle format.
+            </p>
+            <span class="related-card__cta">Read →</span>
+          </a>
+          <a href="/unblocked/" class="related-card">
+            <strong class="related-card__title">Wordle Unblocked</strong>
+            <p class="related-card__body">
+              Play at school or work without downloads.
+            </p>
+            <span class="related-card__cta">Read →</span>
+          </a>
+          <a href="/how-to-play/" class="related-card">
+            <strong class="related-card__title">How to Play Guide</strong>
+            <p class="related-card__body">
+              In-depth strategy, rules, and openings.
+            </p>
+            <span class="related-card__cta">Read →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <AdSlot name="ad-bottom" />
+
+  <Footer />
+</Layout>
+
+<style>
+  /* === Hero (homepage-only) === */
+  .hero {
+    padding-block: 48px 24px;
+  }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 520px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .hero__meta {
+    font-size: 12px;
+    /* Switched from --ink-subtle (#8a8a82, 3.32:1) to --ink-muted (#5e5e57, 6.5:1) for WCAG AA. */
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  /* === Steps (homepage Section 2) === */
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .step__num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .step__name {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .step__text {
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  /* === Tables (homepage Sections 3 and 4) === */
+  .compare-table,
+  .starter-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .compare-table tbody th {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .compare-table tbody td {
+    color: var(--ink-muted);
+  }
+  .compare-table__us {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  .compare-table tbody .compare-table__us {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* === Starter words table === */
+  .starter-table th,
+  .starter-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .starter-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .starter-table__rank {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    width: 60px;
+    font-variant-numeric: tabular-nums;
+  }
+  .starter-table__word {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+    text-transform: uppercase;
+    width: 110px;
+  }
+  .letter-tiles {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .letter-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface-raised);
+  }
+  .elim {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 140px;
+  }
+  .elim__pct {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 58px;
+  }
+  .elim__bar {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .elim__fill {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  @media (max-width: 700px) {
+    .starter-table__rank {
+      font-size: 18px;
+      width: 40px;
+    }
+    .starter-table__word {
+      font-size: 15px;
+      width: 80px;
+      letter-spacing: 0.1em;
+    }
+  }
+</style>

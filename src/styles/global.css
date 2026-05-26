@@ -1,0 +1,486 @@
+@import "tailwindcss";
+
+/* === Custom dark variant: triggered by [data-theme="dark"] on <html> === */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* === Design tokens (UI_DESIGN_PLAN §2) ===
+   Colors are wired as CSS variables so themes can swap at runtime
+   without rebuilding Tailwind utilities. */
+@theme {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-code-bg: var(--code-bg);
+
+  /* Game colors — never theme-swap; NYT-classic always */
+  --color-game-correct: #6aaa64;
+  --color-game-present: #c9b458;
+  --color-game-absent: #787c7e;
+
+  --font-display: "Fraunces", "Georgia", "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable",
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono",
+    Consolas, monospace;
+}
+
+/* === Theme variables (Light) === */
+:root,
+[data-theme="light"] {
+  --surface: #fafaf7;
+  --surface-raised: #ffffff;
+  --ink: #14140f;
+  --ink-muted: #5e5e57;
+  --ink-subtle: #8a8a82;
+  --rule: #e6e4dc;
+  /* --accent darkened from #4a8b3f → #3a6f31 to satisfy WCAG AA (≥4.5:1)
+     both as text color on --surface AND as background under white text.
+     Old value was 3.97:1 (text) and 2.78:1 (button), both failing. */
+  --accent: #3a6f31;
+  --accent-hover: #2c5825;
+  --code-bg: #f3f1ea;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --surface: #11110f;
+  --surface-raised: #1a1a17;
+  --ink: #f5f4ed;
+  --ink-muted: #a8a89f;
+  --ink-subtle: #6e6e66;
+  --rule: #2a2a24;
+  --accent: #87c26f;
+  --accent-hover: #9dd085;
+  --code-bg: #1f1f1b;
+  color-scheme: dark;
+}
+
+/* === Base === */
+html {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--surface);
+  color: var(--ink);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+/* Selection */
+::selection {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+/* === Typography utilities === */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === Container utilities (UI_DESIGN_PLAN §3.1) === */
+.container-prose {
+  max-width: 680px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.container-table {
+  max-width: 760px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.container-game {
+  max-width: 500px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.container-wide {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .container-prose,
+  .container-table,
+  .container-game,
+  .container-wide {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-prose,
+  .container-table,
+  .container-game,
+  .container-wide {
+    padding-inline: 32px;
+  }
+}
+
+/* === Section vertical rhythm === */
+.section {
+  padding-block: 56px;
+}
+
+.section--rule {
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 700px) {
+  .section {
+    padding-block: 40px;
+  }
+}
+
+/* === Section heading meta line ("SECTION 0X · TOPIC") === */
+.section-meta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+  margin-bottom: 8px;
+}
+
+/* === H2 (Fraunces editorial style) === */
+.section-h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-size: clamp(28px, 4.5vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  margin: 0 0 24px;
+  max-width: 600px;
+}
+
+/* === Section prose === */
+.section p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+  margin: 0 0 16px;
+}
+
+.section p.lead {
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.section strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* === Callout boxes (Pro tip / Method / etc) === */
+.callout {
+  background: var(--code-bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 12px;
+  margin: 24px 0 0;
+}
+
+.callout__icon {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.callout__title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.callout__body {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+}
+
+/* === Bulleted features list (accent dot) === */
+.features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.features li {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+  padding-left: 16px;
+  position: relative;
+}
+
+.features li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* === Numbered tips (short rule above each, accent number) === */
+.tips {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.tip {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 16px;
+  align-items: baseline;
+  color: var(--ink-muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.tip::before {
+  content: '';
+  display: block;
+  height: 1px;
+  background: var(--rule);
+  grid-column: 1 / -1;
+  margin-bottom: -8px;
+}
+
+.tip__num {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === FAQ accordion (native details) === */
+.faqs {
+  display: flex;
+  flex-direction: column;
+}
+
+.faq {
+  border-top: 1px solid var(--rule);
+}
+
+.faq:last-of-type {
+  border-bottom: 1px solid var(--rule);
+}
+
+.faq__q {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--ink);
+  list-style: none;
+  transition: color 150ms ease;
+}
+
+.faq__q::-webkit-details-marker {
+  display: none;
+}
+
+.faq__q:hover {
+  color: var(--accent);
+}
+
+.faq__icon {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  position: relative;
+}
+
+.faq__icon::before,
+.faq__icon::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  transition: transform 200ms ease;
+}
+
+.faq__icon::before {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  transform: translateY(-50%);
+}
+
+.faq__icon::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+}
+
+.faq[open] .faq__icon::after {
+  transform: translateX(-50%) scaleY(0);
+}
+
+.faq__a {
+  padding: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+/* === Related-games card grid === */
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 200ms ease, transform 200ms ease;
+}
+
+.related-card:hover {
+  border-color: var(--ink);
+}
+
+.related-card:hover .related-card__cta {
+  transform: translateX(4px);
+}
+
+.related-card__title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.related-card__body {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.55 !important;
+  color: var(--ink-muted) !important;
+  flex: 1;
+}
+
+.related-card__cta {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  transition: transform 200ms ease;
+  margin-top: 4px;
+}
+
+@media (max-width: 700px) {
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* === Generic table wrapper for overflow scroll === */
+.table-wrap {
+  overflow-x: auto;
+  margin: 8px 0 24px;
+}
+
+/* === Game island CLS reservation ===
+   Reserves the space the GameBoard React island will occupy after
+   hydration, so the surrounding layout doesn't shift down when the
+   board, keyboard, stats row, and buttons render. Heights are tuned
+   to UI_DESIGN_PLAN §4.3 specs:
+     desktop: 6 rows × 62 + gaps + keyboard 3×58 + stats + buttons
+     mobile : ~ same but with min(13vw, 56px) tiles */
+.game-reservation {
+  min-height: 820px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+@media (max-width: 500px) {
+  .game-reservation {
+    min-height: 760px;
+  }
+}
+
+/* === Eyebrow chip ===
+   Slightly larger and bolder than visual instinct so the WCAG AA
+   contrast ratio (4.5:1) holds against the tinted background. */
+.eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding: 4px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* === Reduced motion === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

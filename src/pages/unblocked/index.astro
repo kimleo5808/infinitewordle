@@ -1,0 +1,243 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+
+const title = 'Wordle Unblocked — Play in Any Browser, No Download';
+const description =
+  'Wordle Unblocked runs entirely in your browser. No app install, no plugins, no signup. A lightweight word puzzle game that works on locked-down networks.';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const faqs = [
+  {
+    q: 'What does "Wordle unblocked" mean?',
+    a: 'It usually means a version of the Wordle game that plays inside a regular web browser, without requiring an app download, browser extension, or Flash plugin. The whole experience loads from a single static HTML page.',
+  },
+  {
+    q: 'Will this work on a school or office network?',
+    a: 'It depends on the specific network policy. Our site loads from a normal HTTPS domain just like any other web page, with no streaming media, no peer-to-peer connections, and no downloads. If a network allows general web browsing, the game will usually work. If your network blocks specific domains or game-related categories, no website can guarantee access.',
+  },
+  {
+    q: 'Do I need to install anything?',
+    a: 'No. There is nothing to install — no app, no extension, no plugin. The entire game runs as HTML, CSS, and a small JavaScript bundle in your browser.',
+  },
+  {
+    q: 'Will it work offline once loaded?',
+    a: 'After the first load, most of the page is cached by your browser. The word-validation dictionary (~30 KB) is loaded on your first guess; once cached, you can play subsequent rounds even with no internet connection in the same browser session.',
+  },
+  {
+    q: 'Is it really free with no signup?',
+    a: 'Yes. There is no account, no email, no payment. The page may show occasional ads to cover hosting costs, but they never block the game itself.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Unblocked', item: `${siteUrl}/unblocked/` },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+---
+
+<Layout title={title} description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <span class="eyebrow">Word Game</span>
+        <h1 class="hero__title">Wordle Unblocked</h1>
+        <p class="hero__sub">
+          A lightweight Wordle-style word puzzle game that runs entirely in
+          your browser — no app, no install, no plugin required.
+        </p>
+
+        <div class="game-reservation">
+          <GameBoard client:load />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · What it means</p>
+        <h2 class="section-h2">What "Wordle Unblocked" Actually Means</h2>
+        <p class="lead">
+          When people search for Wordle unblocked, they almost always mean the
+          same thing: a version of the puzzle they can play in a normal web
+          browser, without downloading an app, installing a plugin, or
+          launching anything from the desktop.
+        </p>
+        <p>
+          That's what this page is. The entire Wordle unblocked experience —
+          board, keyboard, animations, word validation — runs as static HTML
+          and a small JavaScript bundle inside your browser tab. There's no
+          installer, no app store listing, no Flash, no executable to scan,
+          and no permissions to grant.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · How it loads</p>
+        <h2 class="section-h2">How This Page Loads</h2>
+        <p>
+          The whole page is roughly 75 KB compressed on first visit, which is
+          smaller than most product screenshots. Here is everything your
+          browser fetches:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Static HTML</strong> with all the text and structure
+            (about 12 KB).
+          </li>
+          <li>
+            <strong>One CSS bundle</strong> for layout, typography, and
+            animations (about 8 KB).
+          </li>
+          <li>
+            <strong>The game JavaScript</strong> — a small React island that
+            handles input and state (about 12 KB).
+          </li>
+          <li>
+            <strong>The React runtime</strong>, one-time and cached forever
+            after first load (about 59 KB).
+          </li>
+          <li>
+            <strong>A word-validation dictionary</strong>, loaded the first
+            time you press Enter and cached after that (about 30 KB).
+          </li>
+        </ul>
+        <p>
+          After the first visit, almost everything is cached by your browser
+          and the page opens instantly. No data is sent anywhere when you
+          play — your guesses and stats stay in your browser's local storage.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Compatibility</p>
+        <h2 class="section-h2">Where Wordle Unblocked Works</h2>
+        <p>
+          Wordle unblocked runs in any modern desktop or mobile browser
+          released in the last few years — Chrome, Safari, Firefox, Edge,
+          and most Chromium-based alternatives. There is no minimum hardware
+          requirement; even older laptops and budget phones handle it
+          comfortably because there is no 3D rendering and no large media.
+        </p>
+        <p>
+          Whether a specific school, office, or public Wi-Fi network allows
+          the page depends entirely on that network's filtering policy. The
+          Wordle unblocked site is a plain HTTPS web page with no streaming
+          media, no peer-to-peer traffic, and no executable downloads — but
+          no public website can promise it will pass every filter. If general
+          web browsing works on your network, this page almost always loads.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">More to play</p>
+        <h2 class="section-h2">Related Pages</h2>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The main game with full strategy guide and data-backed starter
+              word ranking.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/unlimited/" class="related-card">
+            <strong class="related-card__title">Wordle Unlimited</strong>
+            <p class="related-card__body">
+              Same game, framed around the unlimited-mode angle: no daily cap,
+              keep playing.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/how-to-play/" class="related-card">
+            <strong class="related-card__title">How to Play Guide</strong>
+            <p class="related-card__body">
+              Step-by-step rules and the strategy tips that actually move your
+              average guess count down.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 48px 24px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 520px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+</style>

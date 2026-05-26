@@ -1,0 +1,186 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const title = 'Privacy Policy — Infinite Wordle';
+const description =
+  'Privacy policy for Infinite Wordle. We do not use tracking cookies, do not collect personal information, and store game progress only in your browser.';
+
+const siteUrl = 'https://infinitewordle.net';
+const lastReviewed = '2026-05-26';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: `${siteUrl}/privacy/` },
+  ],
+};
+---
+
+<Layout title={title} description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <span class="eyebrow">Legal</span>
+        <h1 class="hero__title">Privacy Policy</h1>
+        <p class="hero__meta">Last reviewed: {lastReviewed}</p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="lead">
+          Short version: we don't use tracking cookies, we don't collect any
+          personal information, and your game progress is stored only in
+          your own browser. The longer version follows.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01</p>
+        <h2 class="section-h2">Information We Collect</h2>
+        <p>
+          We do not collect personally identifying information of any kind.
+          The site does not have user accounts, login forms, email signups,
+          or contact forms.
+        </p>
+        <p>
+          When you visit the site, our hosting provider (Cloudflare) records
+          anonymous, aggregated request data — IP address, user agent,
+          referrer, and request path — for the purpose of serving the page
+          and detecting abuse. This is standard web server logging and is
+          not tied to a user identity. We do not have access to logs that
+          identify you personally.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02</p>
+        <h2 class="section-h2">Cookies and Local Storage</h2>
+        <p>
+          <strong>Cookies.</strong> We do not set any first-party tracking
+          cookies. Cloudflare may set a minimal security cookie
+          (<code>__cf_bm</code> or similar) to distinguish humans from
+          bots; this cookie does not identify you and is not used for
+          advertising.
+        </p>
+        <p>
+          <strong>Local storage.</strong> The game stores three things in
+          your browser's local storage so your progress persists between
+          visits on the same browser:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>infwordle.stats</strong> — games played, games won,
+            current streak, max streak, and the distribution of guesses
+            per win.
+          </li>
+          <li>
+            <strong>infwordle.prefs</strong> — your theme choice (light /
+            dark / system).
+          </li>
+          <li>
+            <strong>infwordle.history</strong> — the last 20 answer words
+            you have seen, used so the random picker can avoid repeats.
+          </li>
+        </ul>
+        <p>
+          None of this data leaves your browser. Clearing your browser data
+          will reset it. You will never be asked to opt in or accept
+          tracking, because there is none to accept.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03</p>
+        <h2 class="section-h2">Third Parties</h2>
+        <p>
+          The site loads one external resource on first visit: the
+          <strong>Fraunces</strong> display font from Google Fonts. Google
+          Fonts serves the font file and may log a request as part of its
+          standard CDN operation; their privacy notice covers that usage.
+        </p>
+        <p>
+          We do not use Google Analytics, Facebook Pixel, Microsoft Clarity,
+          Hotjar, or any similar visitor-tracking service. If we add ad
+          monetisation in the future, this policy will be updated and a
+          standard ad-consent banner will appear for users in jurisdictions
+          that require one.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04</p>
+        <h2 class="section-h2">Children's Privacy</h2>
+        <p>
+          The game is suitable for general audiences, including children, and
+          does not collect data of any kind. We do not knowingly process any
+          personal information of children under 13 because we do not
+          process any personal information of anyone.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05</p>
+        <h2 class="section-h2">Changes to This Policy</h2>
+        <p>
+          If we make material changes — for example, adding ad monetisation
+          or analytics — we will update the "Last reviewed" date at the top
+          of this page and call out the change in a visible notice on the
+          homepage for at least 30 days. We will not start collecting new
+          categories of data without notice.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 64px 24px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__meta {
+    font-size: 12px;
+    color: var(--ink-subtle);
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+</style>

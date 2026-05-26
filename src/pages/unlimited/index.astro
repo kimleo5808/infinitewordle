@@ -1,0 +1,248 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+
+const title = 'Wordle Unlimited — Play Endless Wordle Puzzles Free';
+const description =
+  'Wordle Unlimited lets you play as many word puzzles as you want, no daily cap, no signup. Practice, replay, and improve your guessing streak anytime.';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const faqs = [
+  {
+    q: 'What is Wordle Unlimited?',
+    a: 'Wordle Unlimited is a version of the daily Wordle game with the one-puzzle-per-day restriction removed. You can solve as many five-letter word puzzles as you want, back to back.',
+  },
+  {
+    q: 'How is Wordle Unlimited different from the original Wordle?',
+    a: 'The rules are identical — guess a hidden five-letter word in six tries using green/yellow/gray color feedback. The only difference is that Wordle Unlimited drops the one-puzzle-per-day cap, so you can keep playing instead of waiting 24 hours.',
+  },
+  {
+    q: 'Do I need to sign up to play Wordle Unlimited?',
+    a: 'No. Open the page and start a puzzle. Your win streak and stats save in your browser, not in a server account.',
+  },
+  {
+    q: 'Is Wordle Unlimited harder than the daily Wordle?',
+    a: 'No — the answer pool and difficulty curve are the same. What changes is the volume: because Wordle Unlimited lets you play many rounds in a row, you encounter harder edge cases (uncommon letter patterns, repeated letters, tricky endings) more often and learn to handle them.',
+  },
+  {
+    q: 'Can I share my results?',
+    a: 'Yes. After each Wordle Unlimited round the Share button copies an emoji grid of your guesses to your clipboard, the same format the daily Wordle uses.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Unlimited', item: `${siteUrl}/unlimited/` },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+---
+
+<Layout title={title} description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <span class="eyebrow">Word Game</span>
+        <h1 class="hero__title">Wordle Unlimited</h1>
+        <p class="hero__sub">
+          Play as many Wordle-style word puzzles as you want, with no daily
+          cap and no signup. Pick a starter word and go.
+        </p>
+
+        <div class="game-reservation">
+          <GameBoard client:load />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Definition</p>
+        <h2 class="section-h2">What "Unlimited" Actually Means</h2>
+        <p class="lead">
+          In the original daily Wordle, you get one puzzle per 24 hours. When
+          you solve it (or fail), you wait until midnight for the next one. The
+          unlimited version removes that timer entirely — solve, click "New
+          Game," and you're already on the next puzzle.
+        </p>
+        <p>
+          Mechanically nothing else changes. The board is still five tiles
+          wide, six rows tall. Green still means "right letter, right spot,"
+          yellow still means "right letter, wrong spot," and gray still means
+          "not in the word." The hidden word is still drawn from a curated pool
+          of common five-letter English words. The only thing the unlimited
+          format removes is the wait.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Use cases</p>
+        <h2 class="section-h2">Who Plays Wordle Unlimited</h2>
+        <ul class="features">
+          <li>
+            <strong>Practice players.</strong> One puzzle a day isn't enough
+            reps to build real pattern recognition. Solving 20 puzzles in an
+            afternoon teaches you common letter positions, frequent endings,
+            and how often answers contain repeated letters.
+          </li>
+          <li>
+            <strong>Casual players who finished today's daily.</strong> You
+            solved the official puzzle by 8am and still want to play. Unlimited
+            mode gives you that without breaking your daily streak.
+          </li>
+          <li>
+            <strong>Players testing starter-word strategies.</strong> You read
+            that RAISE or SLATE is the optimal opener — unlimited mode is the
+            only way to actually test that across a hundred puzzles and see
+            how your average guess count changes.
+          </li>
+          <li>
+            <strong>Anyone who likes word puzzles as a tiny break.</strong>
+            Three minutes between meetings, ten minutes on a commute,
+            twenty minutes winding down — unlimited matches the time you
+            actually have, not what the calendar permits.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · How ours works</p>
+        <h2 class="section-h2">How Our Unlimited Mode Works</h2>
+        <p>
+          Each round, the game picks a new answer at random from our
+          curated pool of common five-letter words. The pool deliberately
+          excludes obscure technical terms, archaic spellings, and offensive
+          words — so the puzzles feel solvable, not punishing.
+        </p>
+        <p>
+          To avoid repetition, we track the last 20 answers in your browser
+          and won't pick them again until they roll off the buffer. Your win
+          streak, total games, and average guesses save locally so you can see
+          your improvement over time without creating an account.
+        </p>
+
+        <aside class="callout">
+          <span class="callout__icon" aria-hidden="true">📝</span>
+          <div>
+            <strong class="callout__title">Note on speed</strong>
+            <p class="callout__body">
+              The whole game runs in your browser — no servers contacted
+              between rounds, no analytics that block the next puzzle. Clicking
+              New Game starts the next round in well under 100 ms.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">More to play</p>
+        <h2 class="section-h2">Related Pages</h2>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The main game page, with full strategy and a data-backed top-10
+              starter word ranking.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/unblocked/" class="related-card">
+            <strong class="related-card__title">Wordle Unblocked</strong>
+            <p class="related-card__body">
+              Browser-only, zero install — play at school, at work, or on a
+              locked-down network.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/how-to-play/" class="related-card">
+            <strong class="related-card__title">How to Play Guide</strong>
+            <p class="related-card__body">
+              Step-by-step rules, color logic, and strategy tips for new and
+              returning players.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero {
+    padding-block: 48px 24px;
+  }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 520px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+</style>

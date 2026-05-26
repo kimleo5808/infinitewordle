@@ -1,0 +1,253 @@
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import styles from './game.module.css';
+import { Board } from './Board';
+import { Keyboard } from './Keyboard';
+import { Toast } from './Toast';
+import { StatsPanel } from './StatsPanel';
+import { GameOverModal } from './GameOverModal';
+import { initialState, reducer } from './reducer';
+import { WORD_LENGTH } from './types';
+import { isValidGuess, getRandomAnswer } from '../../lib/words';
+import {
+  loadStats,
+  saveStats,
+  loadHistory,
+  saveHistory,
+} from '../../lib/storage';
+import { buildShareText, shareOrCopy } from '../../lib/share';
+
+const REVEAL_TOTAL_MS = WORD_LENGTH * 250 + 350; // 5*250 stagger + ~350ms finish buffer
+
+export function GameBoard() {
+  const [state, dispatch] = useReducer(reducer, undefined, initialState);
+  const [shakeRow, setShakeRow] = useState<number | null>(null);
+  const [justTypedIndex, setJustTypedIndex] = useState<number>(-1);
+  const initRef = useRef(false);
+
+  // === Initial mount: load persisted data and start first game ===
+  useEffect(() => {
+    if (initRef.current) return;
+    initRef.current = true;
+    const stats = loadStats();
+    const history = loadHistory();
+    const answer = getRandomAnswer(history);
+    dispatch({ type: 'INIT', answer, stats, history });
+  }, []);
+
+  // === Reveal animation timer: when status becomes 'revealing', wait then dispatch REVEAL_DONE ===
+  useEffect(() => {
+    if (state.status !== 'revealing') return;
+    const t = setTimeout(() => dispatch({ type: 'REVEAL_DONE' }), REVEAL_TOTAL_MS);
+    return () => clearTimeout(t);
+  }, [state.status, state.guesses.length]);
+
+  // === Persist stats whenever they change after game end ===
+  useEffect(() => {
+    if (state.status === 'won' || state.status === 'lost') {
+      saveStats(state.stats);
+    }
+  }, [state.status, state.stats]);
+
+  // === Pop animation cleanup ===
+  useEffect(() => {
+    if (justTypedIndex < 0) return;
+    const t = setTimeout(() => setJustTypedIndex(-1), 120);
+    return () => clearTimeout(t);
+  }, [justTypedIndex]);
+
+  // === Shake animation cleanup ===
+  useEffect(() => {
+    if (shakeRow === null) return;
+    const t = setTimeout(() => setShakeRow(null), 650);
+    return () => clearTimeout(t);
+  }, [shakeRow]);
+
+  // === Submit flow with async validation ===
+  const submitGuess = useCallback(async () => {
+    if (state.status !== 'playing') return;
+    const guess = state.currentGuess;
+    const currentRowIdx = state.guesses.length;
+
+    if (guess.length !== WORD_LENGTH) {
+      setShakeRow(currentRowIdx);
+      dispatch({ type: 'SHOW_TOAST', message: 'Not enough letters' });
+      return;
+    }
+    if (state.guesses.includes(guess)) {
+      setShakeRow(currentRowIdx);
+      dispatch({ type: 'SHOW_TOAST', message: 'Already guessed' });
+      return;
+    }
+    const valid = await isValidGuess(guess);
+    if (!valid) {
+      setShakeRow(currentRowIdx);
+      dispatch({ type: 'SHOW_TOAST', message: 'Not in word list' });
+      return;
+    }
+    dispatch({ type: 'SUBMIT' });
+  }, [state.status, state.currentGuess, state.guesses]);
+
+  // === Toast for win/lose announcement ===
+  const prevStatusRef = useRef(state.status);
+  useEffect(() => {
+    if (prevStatusRef.current === state.status) return;
+    prevStatusRef.current = state.status;
+    if (state.status === 'won') {
+      const tries = state.guesses.length;
+      const phrases = ['Genius', 'Magnificent', 'Impressive', 'Splendid', 'Great', 'Phew'];
+      dispatch({
+        type: 'SHOW_TOAST',
+        message: phrases[tries - 1] ?? 'Solved',
+      });
+    } else if (state.status === 'lost') {
+      dispatch({
+        type: 'SHOW_TOAST',
+        message: `The word was ${state.answer}`,
+      });
+    }
+  }, [state.status, state.guesses.length, state.answer]);
+
+  // === Persist history on new game start ===
+  const startNewGame = useCallback(() => {
+    const newHistory = [...state.history, state.answer]
+      .filter((w) => w.length === WORD_LENGTH)
+      .slice(-20);
+    saveHistory(newHistory);
+    const answer = getRandomAnswer(newHistory);
+    dispatch({ type: 'NEW_GAME', answer });
+  }, [state.history, state.answer]);
+
+  // === Unified key handler (used by both virtual & physical keyboard) ===
+  const handleKey = useCallback(
+    (key: string) => {
+      if (state.status === 'revealing') return;
+      if (state.status === 'won' || state.status === 'lost') return;
+      if (key === 'ENTER') {
+        void submitGuess();
+      } else if (key === 'BACKSPACE') {
+        dispatch({ type: 'BACKSPACE' });
+      } else if (/^[A-Z]$/.test(key)) {
+        if (state.currentGuess.length < WORD_LENGTH) {
+          setJustTypedIndex(state.currentGuess.length);
+          dispatch({ type: 'TYPE_LETTER', letter: key });
+        }
+      }
+    },
+    [state.status, state.currentGuess.length, submitGuess]
+  );
+
+  // === Physical keyboard listener ===
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Don't intercept when modal is open (Enter would re-open the game flow)
+      if (state.showModal) {
+        if (e.key === 'Escape') {
+          dispatch({ type: 'CLOSE_MODAL' });
+        }
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleKey('ENTER');
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleKey('BACKSPACE');
+      } else if (/^[a-zA-Z]$/.test(e.key)) {
+        handleKey(e.key.toUpperCase());
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleKey, state.showModal]);
+
+  // === Share handler ===
+  const handleShare = useCallback(async () => {
+    const text = buildShareText({
+      guesses: state.guesses,
+      answer: state.answer,
+      won: state.status === 'won',
+    });
+    const result = await shareOrCopy(text);
+    if (result === 'copied') {
+      dispatch({ type: 'SHOW_TOAST', message: 'Copied to clipboard' });
+    } else if (result === 'failed') {
+      dispatch({ type: 'SHOW_TOAST', message: 'Share unavailable' });
+    }
+  }, [state.guesses, state.answer, state.status]);
+
+  const handleToastHide = useCallback((id: number) => {
+    dispatch({ type: 'HIDE_TOAST', id });
+  }, []);
+
+  const inputDisabled =
+    state.status === 'revealing' ||
+    state.status === 'won' ||
+    state.status === 'lost' ||
+    state.status === 'idle';
+
+  // === Render ===
+  return (
+    <div className={styles.gameRoot}>
+      <Board
+        answer={state.answer}
+        guesses={state.guesses}
+        currentGuess={state.currentGuess}
+        status={state.status}
+        shakeRow={shakeRow}
+        justTypedIndex={justTypedIndex}
+      />
+
+      <StatsPanel stats={state.stats} />
+
+      <div className={styles.buttonRow}>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnPrimary}`}
+          onClick={startNewGame}
+        >
+          New Game
+        </button>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnSecondary}`}
+          onClick={handleShare}
+          disabled={state.guesses.length === 0}
+        >
+          Share
+        </button>
+      </div>
+
+      <Keyboard
+        keyStates={state.keyStates}
+        onKey={handleKey}
+        disabled={inputDisabled}
+      />
+
+      {state.toast && (
+        <Toast
+          id={state.toast.id}
+          message={state.toast.message}
+          onHide={handleToastHide}
+        />
+      )}
+
+      {state.showModal && (state.status === 'won' || state.status === 'lost') && (
+        <GameOverModal
+          won={state.status === 'won'}
+          answer={state.answer}
+          guessCount={state.guesses.length}
+          stats={state.stats}
+          onPlayAgain={() => {
+            dispatch({ type: 'CLOSE_MODAL' });
+            startNewGame();
+          }}
+          onShare={handleShare}
+          onClose={() => dispatch({ type: 'CLOSE_MODAL' })}
+        />
+      )}
+    </div>
+  );
+}
+
+export default GameBoard;

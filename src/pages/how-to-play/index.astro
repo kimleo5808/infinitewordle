@@ -1,0 +1,430 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const title = 'How to Play Wordle — Complete Rules and Strategy Guide';
+const description =
+  'Learn how to play Wordle in 60 seconds, then read our complete strategy guide: starter words, mid-game tactics, end-game survival, and common mistakes.';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const faqs = [
+  {
+    q: 'How many guesses do I get?',
+    a: 'Six. After the sixth wrong guess the round is over and the answer is revealed.',
+  },
+  {
+    q: 'Can I repeat letters in my guess?',
+    a: 'Yes. Any valid five-letter word is accepted, including words with two or three of the same letter (BERRY, GLOSS, PUPPY). Repeated letters can be useful late in the game when you suspect a doubled letter in the answer.',
+  },
+  {
+    q: 'What if I type a word the game does not accept?',
+    a: 'The row will shake and a small toast will tell you it is not in the word list. Your guess is not consumed — type a different word and try again.',
+  },
+  {
+    q: 'What is the best starter word?',
+    a: 'On our 2,315-word answer pool, RAISE eliminates the most possibilities on average (97.36%). ARISE, IRATE, AROSE, and SLATE are all within a fraction of a percentage point. The full ranking is on the Infinite Wordle homepage.',
+  },
+  {
+    q: 'Should I always guess a real, unique word?',
+    a: 'No — sometimes burning a guess on five completely unused letters (an "information guess") is the fastest path forward when you have yellows but no greens. See the mid-game section below.',
+  },
+];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'How to Play', item: `${siteUrl}/how-to-play/` },
+  ],
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+---
+
+<Layout title={title} description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <span class="eyebrow">Guide</span>
+        <h1 class="hero__title">How to Play Wordle</h1>
+        <p class="hero__sub">
+          The 60-second version of the rules, plus the strategy that actually
+          lowers your average guess count.
+        </p>
+        <a href="/" class="cta-button">Skip to the game →</a>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Rules</p>
+        <h2 class="section-h2">The Rules in 60 Seconds</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Guess any valid five-letter word.</strong>
+              Type the letters and press Enter to submit. The word must be in
+              the game's dictionary; nonsense letter strings will be rejected.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Read the color feedback.</strong>
+              Each tile changes color to tell you how that letter compares to
+              the hidden answer. Three possible colors, explained in the next
+              section.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Use what you learned to refine the next guess.</strong>
+              Keep green letters where they are, move yellow letters somewhere
+              else, avoid gray letters entirely.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <strong>Solve the word in six guesses or fewer.</strong>
+              The earlier you solve, the better your stats. If guess six is
+              wrong, the answer is revealed and the round ends.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Color logic</p>
+        <h2 class="section-h2">Reading the Colors</h2>
+        <p>
+          There are exactly three feedback states per tile. Once you have
+          these memorised, you have the entire rule set:
+        </p>
+
+        <div class="color-rules">
+          <div class="color-rule">
+            <span class="mini-tile mini-tile--correct">G</span>
+            <div>
+              <strong>Green — correct letter, correct position.</strong>
+              Lock it in. Every future guess should keep that letter in the
+              same slot.
+            </div>
+          </div>
+          <div class="color-rule">
+            <span class="mini-tile mini-tile--present">Y</span>
+            <div>
+              <strong>Yellow — correct letter, wrong position.</strong>
+              The letter is somewhere in the answer, just not where you put
+              it. Try a different slot next round.
+            </div>
+          </div>
+          <div class="color-rule">
+            <span class="mini-tile mini-tile--absent">N</span>
+            <div>
+              <strong>Gray — letter is not in the answer at all.</strong>
+              Stop using it. The keyboard will also dim that key so you don't
+              accidentally retype it.
+            </div>
+          </div>
+        </div>
+
+        <aside class="callout">
+          <span class="callout__icon" aria-hidden="true">⚠️</span>
+          <div>
+            <strong class="callout__title">Repeated letters work like this</strong>
+            <p class="callout__body">
+              If your guess has the same letter twice but the answer has it
+              only once, only one of your tiles will light up — the other will
+              stay gray. Green always wins over yellow; the matched green
+              "consumes" the answer's only copy of that letter.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Opening</p>
+        <h2 class="section-h2">Strategy: Picking a Starter Word</h2>
+        <p>
+          Your first guess has zero information about the answer, so the
+          smartest opener is the word that statistically eliminates the most
+          possibilities. We ran the math: five letters — <strong>E, A, R, O, T</strong>
+          — appear in 91.6% of all common answers, so an opener that
+          covers as many of them as possible is the strongest opening move.
+        </p>
+        <p>
+          Two rules of thumb for openers:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>No duplicate letters.</strong> A doubled letter wastes one
+            of your five information slots. SASSY tells you about S, A, Y —
+            three unique letters. RAISE tells you about five.
+          </li>
+          <li>
+            <strong>Stack vowels and high-frequency consonants.</strong> Words
+            like RAISE, IRATE, AROSE, ALTER, and SLATE all hit four or five
+            of the most common letters in the answer pool.
+          </li>
+        </ul>
+        <p>
+          Our full data-backed top-10 starter word ranking lives on the
+          <a href="/" style="color:var(--accent);text-decoration:none;font-weight:600;">Infinite Wordle homepage</a>,
+          including the exact letters each one covers and the average
+          percentage of the pool it eliminates.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Mid game</p>
+        <h2 class="section-h2">Strategy: The Middle of the Round</h2>
+        <p>
+          Guesses two through four are where most rounds are won or lost.
+          The single biggest mistake at this stage is wasting a guess by
+          rearranging letters you already know about, instead of testing
+          new ones.
+        </p>
+        <p>
+          A specific example: you guess RAISE and get one yellow on R. Your
+          second guess is ROUTE — also gets a yellow on R, no greens. Now
+          guess three needs to do two things at once: place R in a brand new
+          slot AND test new letters. CRYPT, BLURT, or GRIND are good moves;
+          ROOST is not, because it only places R again without learning
+          much new.
+        </p>
+        <p>
+          When you have two or more yellow letters and no greens by your
+          third guess, consider an "information guess": pick a word with five
+          completely fresh letters even if you know it cannot be the answer.
+          You burn one slot, but you light up half the alphabet in a single
+          row.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · End game</p>
+        <h2 class="section-h2">Strategy: The Last Two Guesses</h2>
+        <p>
+          By guess five you usually have most of the letters located. The
+          temptation is to lock in a likely-looking word and hope. Resist
+          unless you've actually narrowed the candidates to one.
+        </p>
+        <p>
+          If multiple words still fit the pattern (for example: _IGHT could
+          be FIGHT, LIGHT, MIGHT, NIGHT, RIGHT, SIGHT, TIGHT — seven words!),
+          you have two options:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Test specific letters with one careful guess.</strong>
+            A word like FLINT tests F, L, N, T in one shot — eliminating four
+            of the seven candidates depending on which colors come back.
+          </li>
+          <li>
+            <strong>Commit only if you've narrowed to one.</strong> When the
+            only word that fits all constraints is unambiguous, type it. When
+            two or more still fit, you risk losing the round on a coin flip.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Mistakes</p>
+        <h2 class="section-h2">Three Common Mistakes</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Ignoring yellow letters.</strong>
+              A yellow letter is high-value information. Your next guess
+              should always place it in a different slot, never abandon it.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Forgetting about doubled letters.</strong>
+              Roughly one in seven answers contains a repeated letter. When
+              your guess pattern feels impossible to satisfy with five unique
+              letters, try doubling one.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Committing to the first plausible word.</strong>
+              Five-letter words ending in -IGHT, -OUND, -OUGH, and -OOSE
+              each have multiple valid candidates. List them mentally before
+              you type.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Ready to play</p>
+        <h2 class="section-h2">Try the Strategy on a Live Game</h2>
+        <p>
+          The fastest way to internalise these rules is to play 10 rounds in
+          a row and watch your average guess count drop. We made an
+          unlimited-mode game so you can.
+        </p>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The main game page with the full starter-word data table.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/unlimited/" class="related-card">
+            <strong class="related-card__title">Wordle Unlimited</strong>
+            <p class="related-card__body">
+              Same game, framed around no-daily-cap practice.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/unblocked/" class="related-card">
+            <strong class="related-card__title">Wordle Unblocked</strong>
+            <p class="related-card__body">
+              Browser-only, no install, lightweight enough for any network.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero {
+    padding-block: 64px 40px;
+  }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 520px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .cta-button {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 12px 24px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background 150ms ease;
+  }
+  .cta-button:hover {
+    background: var(--accent-hover);
+  }
+
+  .color-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 16px 0 24px;
+  }
+  .color-rule {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 16px;
+    align-items: center;
+    color: var(--ink-muted);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  .mini-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+  }
+  .mini-tile--correct { background: #6aaa64; }
+  .mini-tile--present { background: #c9b458; }
+  .mini-tile--absent { background: #787c7e; }
+</style>

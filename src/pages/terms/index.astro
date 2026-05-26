@@ -1,0 +1,143 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const title = 'Terms of Use — Infinite Wordle';
+const description =
+  'Terms of use for Infinite Wordle. The game is provided as-is, free to play, with no warranty. Not affiliated with The New York Times or the official Wordle.';
+
+const siteUrl = 'https://infinitewordle.net';
+const lastReviewed = '2026-05-26';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Use', item: `${siteUrl}/terms/` },
+  ],
+};
+---
+
+<Layout title={title} description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <span class="eyebrow">Legal</span>
+        <h1 class="hero__title">Terms of Use</h1>
+        <p class="hero__meta">Last reviewed: {lastReviewed}</p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="lead">
+          By using this website you agree to these terms. They are short by
+          design.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01</p>
+        <h2 class="section-h2">Use of the Site</h2>
+        <p>
+          The Infinite Wordle game is free for personal, non-commercial use.
+          You may play it as often as you like and share screenshots or
+          emoji-grid results.
+        </p>
+        <p>
+          You may not scrape, redistribute, or rehost the site's word
+          lists, source code, or assets without permission. You may not
+          attempt to disrupt the service, circumvent rate limits, or use
+          automated systems to play in ways that distort statistics.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02</p>
+        <h2 class="section-h2">No Warranty</h2>
+        <p>
+          The site is provided "as is," without warranty of any kind, either
+          express or implied. We do not guarantee that the site will be
+          available at all times, free of errors, or fit for any particular
+          purpose. We may change, suspend, or discontinue any part of the
+          site at any time without notice.
+        </p>
+        <p>
+          To the maximum extent permitted by law, we are not liable for any
+          direct, indirect, incidental, or consequential damages arising
+          from your use of the site.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03</p>
+        <h2 class="section-h2">Trademark Notice</h2>
+        <p>
+          <strong>Wordle</strong> is a trademark of The New York Times
+          Company. Infinite Wordle is an independent word puzzle game
+          inspired by the Wordle game mechanic. We are not affiliated with,
+          endorsed by, or sponsored by The New York Times Company or the
+          official Wordle game in any way.
+        </p>
+        <p>
+          We use the word "Wordle" descriptively to refer to the well-known
+          guessing-game format. All other trademarks, service marks, and
+          trade names referenced on this site are the property of their
+          respective owners.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04</p>
+        <h2 class="section-h2">Changes</h2>
+        <p>
+          We may update these terms occasionally — typically to clarify
+          wording or to add disclosures required by new regulations. The
+          "Last reviewed" date at the top of this page reflects the most
+          recent change. Continued use of the site after a change
+          constitutes acceptance of the updated terms.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 64px 24px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 7vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__meta {
+    font-size: 12px;
+    color: var(--ink-subtle);
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+</style>

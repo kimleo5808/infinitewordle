@@ -1,0 +1,157 @@
+---
+import ThemeToggle from './ThemeToggle.tsx';
+
+const navItems = [
+  { href: '/', label: 'Play' },
+  { href: '/unlimited/', label: 'Unlimited' },
+  { href: '/unblocked/', label: 'Unblocked' },
+  { href: '/how-to-play/', label: 'Guide' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container-wide site-header__inner">
+    <a href="/" class="site-header__brand" aria-label="Infinite Wordle home">
+      <svg
+        width="28"
+        height="28"
+        viewBox="0 0 32 32"
+        fill="none"
+        aria-hidden="true"
+        class="site-header__logo"
+      >
+        {/* Infinity-style figure-eight with a W inside the right loop */}
+        <path
+          d="M9 22c-3.5 0-6-2.7-6-6s2.5-6 6-6c2 0 3.5 1 5 3l4 6c1.5 2 3 3 5 3 3.5 0 6-2.7 6-6s-2.5-6-6-6c-2 0-3.5 1-5 3l-4 6c-1.5 2-3 3-5 3z"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span class="site-header__wordmark">Infinite Wordle</span>
+    </a>
+
+    <nav class="site-header__nav" aria-label="Primary">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'site-header__nav-link',
+              currentPath === item.href && 'is-current',
+            ]}
+            aria-current={currentPath === item.href ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-header__theme">
+      <ThemeToggle client:load />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .site-header__inner {
+    height: 64px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: center;
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .site-header__logo {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .site-header__wordmark {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .site-header__nav {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .site-header__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-header__nav-link {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 4px;
+    white-space: nowrap;
+    transition: color 150ms ease, background 150ms ease;
+  }
+
+  .site-header__nav-link:hover {
+    color: var(--ink);
+    background: var(--code-bg);
+  }
+
+  .site-header__nav-link.is-current {
+    color: var(--ink);
+  }
+
+  .site-header__theme {
+    display: flex;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .site-header__inner {
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+    }
+    /* Drop the wordmark on mobile — the logo alone is enough,
+       and this frees space for all 4 nav items to fit. */
+    .site-header__wordmark {
+      display: none;
+    }
+    .site-header__nav {
+      justify-content: flex-end;
+    }
+    .site-header__nav-link {
+      padding: 8px 8px;
+      letter-spacing: 0.05em;
+    }
+  }
+</style>

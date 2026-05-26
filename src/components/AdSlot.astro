@@ -1,0 +1,69 @@
+---
+/**
+ * Reserved placeholder for future ad units.
+ *
+ * Default state: display:none (no visual footprint, no CLS).
+ *
+ * When ads go live (Phase 9+), do ONE of:
+ *  (a) Inject the ad provider script and replace the inner of slots
+ *      matching `[data-ad-slot="..."]`. The CSS `display:none` can be
+ *      removed via a single global rule `.ad-slot--live{display:block}`.
+ *  (b) Switch the `live` prop to true and render a real <ins> element.
+ *
+ * Never place AdSlot between the board and the keyboard. See
+ * UI_DESIGN_PLAN.md §4.7 for the placement rules.
+ */
+interface Props {
+  /** Stable identifier used by ad injection (e.g. "ad-top").
+   *  NOTE: Named "name" because `slot` is a reserved Astro attribute
+   *  for routing children into named slots — using it as a prop name
+   *  causes Astro to silently drop the element when its direct parent
+   *  is another component (e.g. <Layout />). */
+  name: 'ad-top' | 'ad-mid' | 'ad-faq' | 'ad-bottom';
+  /** Reserve height to avoid CLS when ads inject. Defaults match
+   *  the standard sizes documented in REQUIREMENTS.md §4.7. */
+  reservedHeight?: number;
+}
+
+const { name, reservedHeight } = Astro.props;
+
+const defaultHeights: Record<Props['name'], number> = {
+  'ad-top': 90,
+  'ad-mid': 250,
+  'ad-faq': 250,
+  'ad-bottom': 90,
+};
+const height = reservedHeight ?? defaultHeights[name];
+---
+
+<div
+  class="ad-slot"
+  data-ad-slot={name}
+  style={`--ad-reserved-height:${height}px`}
+  aria-hidden="true"
+>
+</div>
+
+<style>
+  .ad-slot {
+    /* Hidden by default; reserved-height variable is read once ads go live. */
+    display: none;
+    min-height: var(--ad-reserved-height);
+    width: 100%;
+    max-width: 728px;
+    margin-inline: auto;
+    background: var(--code-bg);
+    border: 1px dashed var(--rule);
+    color: var(--ink-subtle);
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ad-slot::before {
+    content: 'Ad slot · ' attr(data-ad-slot);
+  }
+</style>

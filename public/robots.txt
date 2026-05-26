@@ -1,0 +1,35 @@
+# Infinite Wordle — robots policy
+# Allow all standard crawlers and major LLM/AI crawlers.
+# See geo-playbook: AI crawlers (GPTBot, ClaudeBot, PerplexityBot,
+# Google-Extended, CCBot) drive citations in ChatGPT/Claude/Perplexity
+# answer streams. We deliberately permit them.
+
+User-agent: *
+Allow: /
+
+# Explicitly allow major AI training/citation crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+Sitemap: https://infinitewordle.net/sitemap-index.xml

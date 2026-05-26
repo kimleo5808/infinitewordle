@@ -1,0 +1,128 @@
+---
+const year = new Date().getFullYear();
+
+const footerNav = [
+  { href: '/about/', label: 'About' },
+  { href: '/privacy/', label: 'Privacy' },
+  { href: '/terms/', label: 'Terms' },
+];
+---
+
+<footer class="site-footer">
+  <div class="container-prose site-footer__inner">
+    <div class="site-footer__brand">
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 32 32"
+        fill="none"
+        aria-hidden="true"
+        class="site-footer__logo"
+      >
+        <path
+          d="M9 22c-3.5 0-6-2.7-6-6s2.5-6 6-6c2 0 3.5 1 5 3l4 6c1.5 2 3 3 5 3 3.5 0 6-2.7 6-6s-2.5-6-6-6c-2 0-3.5 1-5 3l-4 6c-1.5 2-3 3-5 3z"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span class="site-footer__wordmark">Infinite Wordle</span>
+    </div>
+
+    <p class="site-footer__disclaimer">
+      Infinite Wordle is an independent word puzzle game inspired by the
+      Wordle game mechanic. It is not affiliated with, endorsed by, or
+      sponsored by The New York Times Company or the official Wordle game.
+    </p>
+
+    <nav class="site-footer__nav" aria-label="Footer">
+      {
+        footerNav.map((item, i) => (
+          <>
+            {i > 0 && <span class="site-footer__sep" aria-hidden="true">·</span>}
+            <a href={item.href} class="site-footer__link">{item.label}</a>
+          </>
+        ))
+      }
+    </nav>
+
+    <p class="site-footer__copy">© {year} Infinite Wordle</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    margin-top: 64px;
+  }
+
+  .site-footer__inner {
+    padding-block: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .site-footer__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .site-footer__logo {
+    color: var(--accent);
+  }
+
+  .site-footer__wordmark {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--ink);
+  }
+
+  .site-footer__disclaimer {
+    max-width: 480px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
+  .site-footer__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .site-footer__link {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .site-footer__link:hover {
+    color: var(--ink);
+  }
+
+  .site-footer__sep {
+    color: var(--ink-subtle);
+    font-size: 12px;
+  }
+
+  .site-footer__copy {
+    margin: 0;
+    font-size: 12px;
+    /* Bumped from --ink-subtle (3.32:1) to --ink-muted (6.5:1) for WCAG AA. */
+    color: var(--ink-muted);
+  }
+</style>
