@@ -447,6 +447,13 @@ body {
      desktop: 6 rows × 62 + gaps + keyboard 3×58 + stats + buttons
      mobile : ~ same but with min(13vw, 56px) tiles */
 .game-reservation {
+  /* width:100% is critical. The parent .hero__inner is align-items:center,
+     and a flex child without an explicit width collapses to its CONTENT
+     width. The widest content here is the board (320px), which would
+     then cascade through .gameRoot width:100% → .keyboard width:100%
+     and force the keyboard to 320px. Forcing 100% here breaks the
+     collapse so the keyboard fills the 580px container as intended. */
+  width: 100%;
   min-height: 800px;
   display: flex;
   justify-content: center;
