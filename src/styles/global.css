@@ -111,7 +111,9 @@ body {
 }
 
 .container-game {
-  max-width: 500px;
+  /* 580px so the keyboard (which fills this width) is visibly wider
+     than the 320px board centered inside it (~1.81× ratio). */
+  max-width: 580px;
   margin-inline: auto;
   padding-inline: 16px;
 }
