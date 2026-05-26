@@ -1,5 +1,11 @@
 ---
-const year = new Date().getFullYear();
+const now = new Date();
+const year = now.getFullYear();
+const lastUpdated = now.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
 
 const footerNav = [
   { href: '/about/', label: 'About' },
@@ -10,6 +16,8 @@ const footerNav = [
 
 <footer class="site-footer">
   <div class="container-prose site-footer__inner">
+    <p class="site-footer__updated">Last updated: {lastUpdated}</p>
+
     <div class="site-footer__brand">
       <svg
         width="32"
@@ -124,5 +132,12 @@ const footerNav = [
     font-size: 12px;
     /* Bumped from --ink-subtle (3.32:1) to --ink-muted (6.5:1) for WCAG AA. */
     color: var(--ink-muted);
+  }
+
+  .site-footer__updated {
+    margin: 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
   }
 </style>

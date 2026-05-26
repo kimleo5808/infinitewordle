@@ -10,12 +10,6 @@ const title = 'Infinite Wordle - Play Unlimited Wordle Game Online Free';
 const description =
   'Play Infinite Wordle free online. Unlimited Wordle puzzles with no daily limit, no signup. Endless word games on desktop and mobile.';
 
-const lastUpdated = new Date().toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
-
 const top10 = starterData.top10NoDuplicateLetters;
 const topLetters = starterData.topLetters;
 const poolSize = starterData.poolSize;
@@ -145,18 +139,14 @@ const howToSchema = {
     {/* === HERO === */}
     <section class="hero">
       <div class="container-game hero__inner">
-        <span class="eyebrow">Word Game</span>
         <h1 class="hero__title">Infinite Wordle</h1>
         <p class="hero__sub">
-          Play unlimited Wordle puzzles online — no daily limit, no signup,
-          endless word guessing fun.
+          Play unlimited Wordle puzzles — no daily limit, no signup.
         </p>
 
         <div class="game-reservation">
           <GameBoard client:load />
         </div>
-
-        <p class="hero__meta">Last updated: {lastUpdated}</p>
       </div>
     </section>
 
@@ -529,15 +519,15 @@ const howToSchema = {
 </Layout>
 
 <style>
-  /* === Hero (homepage-only) === */
+  /* === Hero (homepage-only, compact for above-the-fold game) === */
   .hero {
-    padding-block: 48px 24px;
+    padding-block: 16px 8px;
   }
   .hero__inner {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
     text-align: center;
   }
   .hero__title {
@@ -545,25 +535,18 @@ const howToSchema = {
     font-optical-sizing: auto;
     font-style: italic;
     font-weight: 400;
-    font-size: clamp(40px, 7vw, 56px);
-    line-height: 1.05;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
     letter-spacing: -0.01em;
     margin: 0;
     color: var(--ink);
   }
   .hero__sub {
     max-width: 520px;
-    margin: 0;
-    font-size: 18px;
-    line-height: 1.55;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
     color: var(--ink-muted);
-  }
-  .hero__meta {
-    font-size: 12px;
-    /* Switched from --ink-subtle (#8a8a82, 3.32:1) to --ink-muted (#5e5e57, 6.5:1) for WCAG AA. */
-    color: var(--ink-muted);
-    letter-spacing: 0.02em;
-    margin: 0;
   }
 
   /* === Steps (homepage Section 2) === */

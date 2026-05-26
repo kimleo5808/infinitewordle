@@ -2,7 +2,7 @@
    editorial framing defined in UI_DESIGN_PLAN. */
 
 .gameRoot {
-  --tile-size: 62px;
+  --tile-size: 60px;
   --tile-gap: 5px;
   /* Theme-aware (swap with light/dark) */
   --tile-border-empty: var(--rule);
@@ -22,11 +22,11 @@
   width: 100%;
   max-width: 500px;
   margin-inline: auto;
-  padding-block: 24px;
+  padding-block: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   user-select: none;
 }
 
@@ -116,7 +116,7 @@
 .keyboard {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   max-width: 500px;
   touch-action: manipulation;
@@ -125,13 +125,13 @@
 .keyboardRow {
   display: flex;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .key {
   flex: 1 1 0;
   min-width: 0;
-  height: 58px;
+  height: 52px;
   border: 0;
   border-radius: 4px;
   background: var(--key-bg);

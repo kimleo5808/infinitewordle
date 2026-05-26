@@ -198,6 +198,12 @@ export function GameBoard() {
         justTypedIndex={justTypedIndex}
       />
 
+      <Keyboard
+        keyStates={state.keyStates}
+        onKey={handleKey}
+        disabled={inputDisabled}
+      />
+
       <StatsPanel stats={state.stats} />
 
       <div className={styles.buttonRow}>
@@ -217,12 +223,6 @@ export function GameBoard() {
           Share
         </button>
       </div>
-
-      <Keyboard
-        keyStates={state.keyStates}
-        onKey={handleKey}
-        disabled={inputDisabled}
-      />
 
       {state.toast && (
         <Toast
