@@ -6,6 +6,8 @@ import Footer from '../../components/Footer.astro';
 const title = 'Terms of Use — Infinite Wordle';
 const description =
   'Terms of use for Infinite Wordle. The game is provided as-is, free to play, with no warranty. Not affiliated with The New York Times or the official Wordle.';
+const keywords =
+  'infinite wordle terms, wordle terms of use, free game terms, trademark notice, no affiliation';
 
 const siteUrl = 'https://infinitewordle.net';
 const lastReviewed = '2026-05-26';
@@ -20,7 +22,7 @@ const breadcrumbSchema = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} keywords={keywords}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
   </Fragment>

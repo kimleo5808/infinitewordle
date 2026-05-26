@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects.
+# Serve Astro's sitemap-index.xml at the conventional /sitemap.xml path
+# so third-party SEO crawlers that look for the legacy filename find it.
+/sitemap.xml /sitemap-index.xml 301

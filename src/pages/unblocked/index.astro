@@ -7,6 +7,8 @@ import GameBoard from '../../components/game/GameBoard.tsx';
 const title = 'Wordle Unblocked — Play in Any Browser, No Download';
 const description =
   'Wordle Unblocked runs entirely in your browser. No app install, no plugins, no signup. A lightweight word puzzle game that works on locked-down networks.';
+const keywords =
+  'wordle unblocked, infinite wordle unblocked, wordle at school, wordle no download, browser wordle, lightweight wordle, free wordle online';
 
 const siteUrl = 'https://infinitewordle.net';
 
@@ -65,7 +67,7 @@ const faqSchema = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} keywords={keywords}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />

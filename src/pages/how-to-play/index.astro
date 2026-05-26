@@ -6,6 +6,8 @@ import Footer from '../../components/Footer.astro';
 const title = 'How to Play Wordle — Complete Rules and Strategy Guide';
 const description =
   'Learn how to play Wordle in 60 seconds, then read our complete strategy guide: starter words, mid-game tactics, end-game survival, and common mistakes.';
+const keywords =
+  'how to play wordle, wordle rules, wordle strategy, best wordle starter words, wordle tips, wordle guide, wordle for beginners';
 
 const siteUrl = 'https://infinitewordle.net';
 
@@ -52,7 +54,7 @@ const faqSchema = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} keywords={keywords}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />

@@ -9,6 +9,8 @@ import starterData from '../data/starter-words.json';
 const title = 'Infinite Wordle - Play Unlimited Wordle Game Online Free';
 const description =
   'Play Infinite Wordle free online. Unlimited Wordle puzzles with no daily limit, no signup. Endless word games on desktop and mobile.';
+const keywords =
+  'infinite wordle, wordle infinite, unlimited wordle, wordle unlimited, endless wordle, word puzzle, five letter word, play wordle online, no signup wordle, free wordle';
 
 const top10 = starterData.top10NoDuplicateLetters;
 const topLetters = starterData.topLetters;
@@ -112,7 +114,7 @@ const howToSchema = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} keywords={keywords}>
   <Fragment slot="head">
     <script
       type="application/ld+json"

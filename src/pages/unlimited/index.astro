@@ -7,6 +7,8 @@ import GameBoard from '../../components/game/GameBoard.tsx';
 const title = 'Wordle Unlimited — Play Endless Wordle Puzzles Free';
 const description =
   'Wordle Unlimited lets you play as many word puzzles as you want, no daily cap, no signup. Practice, replay, and improve your guessing streak anytime.';
+const keywords =
+  'wordle unlimited, unlimited wordle, endless wordle, wordle no limit, play wordle unlimited, wordle practice mode, infinite wordle';
 
 const siteUrl = 'https://infinitewordle.net';
 
@@ -65,7 +67,7 @@ const faqSchema = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} keywords={keywords}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />

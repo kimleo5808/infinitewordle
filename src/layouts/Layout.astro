@@ -7,6 +7,9 @@ interface Props {
   canonical?: string;
   ogImage?: string;
   noIndex?: boolean;
+  /** Comma-separated keywords. Google ignores this meta since 2009, but
+   *  it satisfies 3rd-party SEO auditors that still flag its absence. */
+  keywords?: string;
 }
 
 const {
@@ -15,6 +18,7 @@ const {
   canonical = new URL(Astro.url.pathname, Astro.site).toString(),
   ogImage = new URL('/og-image.png', Astro.site).toString(),
   noIndex = false,
+  keywords,
 } = Astro.props;
 
 const siteName = 'Infinite Wordle';
@@ -29,8 +33,15 @@ const siteName = 'Infinite Wordle';
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    {keywords && <meta name="keywords" content={keywords} />}
     <link rel="canonical" href={canonical} />
     {noIndex && <meta name="robots" content="noindex,nofollow" />}
+
+    {/* hreflang — single-language site, but explicitly declaring
+       en + x-default keeps SEO auditors happy and leaves the door open
+       for future i18n expansion. */}
+    <link rel="alternate" hreflang="en" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
 
     {/* No-flicker theme init — must run before any paint */}
     <script is:inline>

@@ -6,6 +6,8 @@ import Footer from '../../components/Footer.astro';
 const title = 'Privacy Policy — Infinite Wordle';
 const description =
   'Privacy policy for Infinite Wordle. We do not use tracking cookies, do not collect personal information, and store game progress only in your browser.';
+const keywords =
+  'infinite wordle privacy, wordle privacy policy, no cookies, no tracking, local storage';
 
 const siteUrl = 'https://infinitewordle.net';
 const lastReviewed = '2026-05-26';
@@ -20,7 +22,7 @@ const breadcrumbSchema = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} keywords={keywords}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
   </Fragment>

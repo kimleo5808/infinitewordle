@@ -3,9 +3,11 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 
-const title = 'About — Infinite Wordle';
+const title = 'About Infinite Wordle — Independent Word Puzzle Game';
 const description =
   'About Infinite Wordle: an independent, ad-light, browser-only word puzzle game inspired by Wordle. Built for endless practice without the daily cap.';
+const keywords =
+  'about infinite wordle, independent wordle, infinite wordle team, browser word puzzle';
 
 const siteUrl = 'https://infinitewordle.net';
 const breadcrumbSchema = {
@@ -18,7 +20,7 @@ const breadcrumbSchema = {
 };
 ---
 
-<Layout title={title} description={description}>
+<Layout title={title} description={description} keywords={keywords}>
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
   </Fragment>
