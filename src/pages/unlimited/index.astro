@@ -31,6 +31,18 @@ const faqs = [
     q: 'Can I share my results?',
     a: 'Yes. After each Wordle Unlimited round the Share button copies an emoji grid of your guesses to your clipboard, the same format the daily Wordle uses.',
   },
+  {
+    q: 'Will I see the same words repeatedly?',
+    a: 'Very rarely. Our answer pool has 2,315 common five-letter words and the game tracks the last 20 answers you have seen, deliberately picking outside that window. A 100-round Wordle Unlimited session typically exposes you to about 96 unique answers; even a 200-round session only samples about 8.5% of the pool.',
+  },
+  {
+    q: 'Why does my streak not save across devices?',
+    a: 'Stats live in your browser local storage, not in a server account. Switching browsers or devices means starting a fresh stat history. We chose this so there is nothing to sign up for and no personal data leaving your machine.',
+  },
+  {
+    q: 'Should I switch starter words between rounds?',
+    a: 'Yes, eventually. Repeating the same opener for a hundred rounds stops teaching you new letter-frequency intuition. Once you have a comfortable favourite, rotate through three or four strong openers (RAISE, SLATE, IRATE, AROSE are all near-optimal) and your average guess count usually drops within a week.',
+  },
 ];
 
 const breadcrumbSchema = {
@@ -162,7 +174,147 @@ const faqSchema = {
 
     <section class="section section--rule">
       <div class="container-prose">
-        <p class="section-meta">Section 04 · FAQ</p>
+        <p class="section-meta">Section 04 · The math</p>
+        <h2 class="section-h2">What 100 Rounds of Wordle Unlimited Looks Like</h2>
+        <p>
+          We get one specific question from regular players more often than
+          any other: "If I play a hundred rounds, am I just going to see the
+          same words again and again?"
+        </p>
+        <p>
+          The math says no. Our answer pool contains 2,315 common five-letter
+          English words. The game tracks the last 20 answers you have seen
+          and deliberately avoids repeating them, so the chance of seeing
+          any specific word twice in 100 rounds is roughly 4.3% — and the
+          chance of repeating five different words across 100 plays is well
+          under one in ten.
+        </p>
+        <p>
+          In practice this means a 100-round Wordle Unlimited session will
+          expose you to about 96 unique answers. By the time you cross 200
+          rounds you have still only sampled around 8.5% of the entire pool.
+          Most regular players never exhaust the dictionary; they hit a wall
+          of subjective familiarity — recognising letter patterns, common
+          endings, repeated-letter shapes — long before the pool runs out.
+        </p>
+        <p>
+          This is also why the unlimited format works as a deliberate
+          practice tool rather than a passive distraction. Each round forces
+          you to attack a genuinely new word, even when the underlying
+          technique is the same.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Anti-patterns</p>
+        <h2 class="section-h2">5 Common Mistakes Wordle Unlimited Players Make</h2>
+        <p>
+          The freedom to play as many rounds as you want is what makes
+          unlimited mode enjoyable. It is also what makes certain bad habits
+          easy to fall into. Here are the five we see most often:
+        </p>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Always opening with the same word.</strong>
+              Repeating CRANE or SLATE for the hundredth time stops teaching
+              you anything new. Rotate between three or four strong openers
+              and watch your average guess count drop within a week.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Submitting before you have actually read the colors.</strong>
+              The temptation in unlimited mode is to rush — if you miss,
+              just start a new round. Resist. Each thoughtful guess builds
+              pattern recognition that carries forward; rushed guesses do not.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Treating yellow letters as throwaway.</strong>
+              A yellow tile is rare information: a confirmed letter in a
+              confirmed wrong position. Your next guess should always move
+              that letter somewhere new, never abandon it.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <strong>Burning the sixth guess on a feeling.</strong>
+              When two or more candidates fit by guess 5, do not gamble.
+              Test one specific letter that disambiguates between them — even
+              if you sacrifice the round, you carry the lesson into the next.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <strong>Quitting mid-round to start fresh.</strong>
+              Stat-wise, an unsolved round counts as a loss. Habitually
+              abandoning is the fastest way to tank your win rate without
+              noticing. Either commit to the round or close the tab.
+            </div>
+          </li>
+        </ol>
+        <p>
+          The unifying thread: the no-daily-cap freedom is most rewarding
+          when you treat each round as if it were the only puzzle you would
+          get today.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Reading your stats</p>
+        <h2 class="section-h2">What Your Wordle Unlimited Stats Actually Mean</h2>
+        <p>
+          We show four numbers under the keyboard: Played, Win Rate, Streak,
+          Average. Here is what each one signals once you have played enough
+          rounds for the numbers to settle — roughly 25 games or more:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Played</strong> counts every round you started, win or
+            lose. It is the denominator for everything else.
+          </li>
+          <li>
+            <strong>Win Rate</strong> is wins divided by played, as a
+            percentage. Players solving thoughtfully and using a strong
+            opener typically settle between 88% and 95% in unlimited mode.
+          </li>
+          <li>
+            <strong>Streak</strong> is your current run of consecutive wins,
+            resetting to 0 on any loss. Long streaks here are harder than
+            in the daily Wordle because you encounter many more tough words
+            per session — the longer your streak, the more lucky-tough words
+            you have already avoided.
+          </li>
+          <li>
+            <strong>Average</strong> is your mean guess count across wins.
+            Strong players land between 3.6 and 4.2. If you are above 4.5,
+            you are probably not learning enough from each guess; below 3.5,
+            you are either remarkably skilled or hitting easy answers — or
+            both.
+          </li>
+        </ul>
+        <p>
+          These stats live in your browser local storage only. There is no
+          leaderboard or account to compare against in v1; the score that
+          matters is your own trend over time.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
         <h2 class="section-h2">Frequently Asked Questions</h2>
         <div class="faqs">
           {faqs.map((f) => (

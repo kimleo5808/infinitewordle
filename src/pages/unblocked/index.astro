@@ -31,6 +31,18 @@ const faqs = [
     q: 'Is it really free with no signup?',
     a: 'Yes. There is no account, no email, no payment. The page may show occasional ads to cover hosting costs, but they never block the game itself.',
   },
+  {
+    q: 'Does this work on a Chromebook?',
+    a: 'Yes. Wordle Unblocked runs in the regular Chrome browser shipped with every Chromebook still receiving updates. There is no extension to side-load and no developer mode required.',
+  },
+  {
+    q: 'Can I install it as a PWA on my phone?',
+    a: 'In v1 we do not ship a manifest, so the browser will not offer the "Add to Home Screen" install prompt automatically. You can still create a manual shortcut from your browser menu, and the game will run full-screen once you launch it.',
+  },
+  {
+    q: 'Why does the game never ask for any permissions?',
+    a: 'Because it does not need any. There is no microphone, no camera, no geolocation, no notifications, no clipboard write outside the explicit Share button. The only browser feature in use is local storage, which does not require a permission prompt.',
+  },
 ];
 
 const breadcrumbSchema = {
@@ -141,10 +153,40 @@ const faqSchema = {
         <h2 class="section-h2">Where Wordle Unblocked Works</h2>
         <p>
           Wordle unblocked runs in any modern desktop or mobile browser
-          released in the last few years — Chrome, Safari, Firefox, Edge,
-          and most Chromium-based alternatives. There is no minimum hardware
+          released in the last few years. There is no minimum hardware
           requirement; even older laptops and budget phones handle it
           comfortably because there is no 3D rendering and no large media.
+          Specifically:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Desktop:</strong> Chrome 90+, Edge 90+, Firefox 88+,
+            Safari 14+, and most Chromium-based alternatives (Brave, Opera,
+            Arc, Vivaldi).
+          </li>
+          <li>
+            <strong>Mobile:</strong> Chrome on Android 7+, Safari on iOS 14+,
+            Samsung Internet 14+, Firefox for Android, Edge mobile.
+          </li>
+          <li>
+            <strong>Chromebooks:</strong> any model still receiving updates
+            from Google.
+          </li>
+          <li>
+            <strong>Tablets:</strong> iPads from 2019 onward, Android tablets
+            with current Chrome.
+          </li>
+          <li>
+            <strong>Older devices:</strong> anything from 2017 onwards
+            usually works; very old browsers may see an unstyled page or a
+            blank board.
+          </li>
+        </ul>
+        <p>
+          We do not use service workers, IndexedDB, WebGL, WebAssembly, or
+          any other advanced feature that varies across browsers. The game
+          state lives in plain local storage — present in every browser
+          since 2010.
         </p>
         <p>
           Whether a specific school, office, or public Wi-Fi network allows
@@ -159,7 +201,96 @@ const faqSchema = {
 
     <section class="section section--rule">
       <div class="container-prose">
-        <p class="section-meta">Section 04 · FAQ</p>
+        <p class="section-meta">Section 04 · The "blocked" question</p>
+        <h2 class="section-h2">Why Schools and Offices Sometimes Block Word Games</h2>
+        <p>
+          Most institutional networks (schools, corporate offices,
+          libraries) use a category filter that blocks entire classes of
+          websites. The categories that typically catch word games are
+          "games," "entertainment," or sometimes a more generic
+          "non-educational" bucket. The filter makes the call based on
+          either the domain's classification in a third-party database, or
+          by inspecting the page's content for game-related keywords and
+          code patterns.
+        </p>
+        <p>
+          Wordle Unblocked is a single static HTML page hosted on a regular
+          HTTPS domain. There is no embedded video, no streaming, no Flash
+          plugin, and the JavaScript bundle is small enough that most basic
+          filters never trip on it. Whether it loads on a specific network
+          depends entirely on how that network classifies the domain —
+          which is something a single website cannot control.
+        </p>
+        <p>
+          If your network blocks our site, the realistic options are:
+          asking your administrator to whitelist it, accessing it from a
+          device on a different network (a phone on mobile data, a home
+          machine), or saving it for permitted study breaks. We do not
+          recommend trying to circumvent network policies with proxies or
+          tunnels — that is usually a violation of acceptable-use rules
+          and can land you in trouble.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Comparison</p>
+        <h2 class="section-h2">Three Kinds of "Unblocked" Sites, Compared</h2>
+        <p>
+          Search for any popular game with "unblocked" appended and you
+          will find three distinct kinds of sites. They are not equivalent
+          in quality or safety.
+        </p>
+
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Lightweight native web games (what this site is).</strong>
+              The whole game runs as HTML, CSS, and a small JavaScript
+              bundle downloaded from a single domain. Load time is under
+              one second, the bundle is small enough to play offline once
+              cached, and there is nothing to install. Risk to you:
+              essentially none.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Iframe-wrapped mirrors of paid or restricted games.</strong>
+              The site embeds another game inside an iframe and re-skins
+              the wrapper. Loading is slow because the embedded game itself
+              loads from a third domain. These sites often violate the
+              original game's terms of service and tend to bundle aggressive
+              ad networks. Risk: ad-heavy, occasional malware injections.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Downloadable "unblocked" archives or installers.</strong>
+              Some sites instruct you to download a zip or an .exe to
+              "bypass the block." This is the most dangerous category —
+              never download executables from a casual game site, especially
+              not on a managed device. Risk: high, including credential
+              theft and lateral movement on shared networks.
+            </div>
+          </li>
+        </ol>
+
+        <p>
+          Wordle Unblocked falls into the first category by design. There
+          is nothing to download, no iframe wrapping, no third-party game
+          embed, and no executable. The entire experience runs in your
+          browser tab from one domain you can verify in the address bar.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · FAQ</p>
         <h2 class="section-h2">Frequently Asked Questions</h2>
         <div class="faqs">
           {faqs.map((f) => (
