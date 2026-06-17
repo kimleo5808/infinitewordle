@@ -554,10 +554,14 @@
   --tile-size: min(calc((100vw - 64px) / 11), 30px);
 }
 .multiBoardsSede {
-  /* 4 columns × 4 rows of boards */
+  /* 4 columns × 4 rows of boards. The 4-wide layout (20 tile columns) must
+     fit the ~516px game container, so tiles + gaps are smaller and the size
+     is derived from the available width (20 tiles + 16 intra-gaps + 3 board
+     gaps = 20t + 50). Capped at 22px so it never outgrows the container. */
   grid-template-columns: repeat(4, auto);
-  gap: 10px 12px;
-  --tile-size: min(calc((100vw - 56px) / 21), 23px);
+  gap: 6px;
+  --tile-gap: 2px;
+  --tile-size: min(calc((100vw - 92px) / 20), 22px);
 }
 
 /* Keyboard docked to the bottom of the viewport so it stays reachable while
