@@ -808,3 +808,17 @@
   cursor: pointer;
   padding: 2px 6px;
 }
+
+/* === Nerdle (math equation game) === */
+.nerdleRoot {
+  --cols: 8;
+  /* Nerdle's signature: green = right spot, purple = in equation wrong spot,
+     gray = not in equation. Override the "present" color to purple. */
+  --color-present: #b25fbe;
+  /* 8 columns must fit the ~516px container and the viewport on mobile. */
+  --tile-size: min(calc((100vw - 75px) / 8), 48px);
+}
+/* Slightly tighter letter spacing so operators/digits read well */
+.nerdleKeyboard .keyboardRow {
+  justify-content: center;
+}

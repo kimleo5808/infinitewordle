@@ -93,7 +93,8 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'TYPE_LETTER': {
       if (state.status !== 'playing') return state;
       if (state.currentGuess.length >= state.wordLength) return state;
-      if (!/^[A-Z]$/.test(action.letter)) return state;
+      // letters (word games) plus digits/operators (Nerdle equations)
+      if (!/^[A-Z0-9+\-*/=]$/.test(action.letter)) return state;
       return { ...state, currentGuess: state.currentGuess + action.letter };
     }
 

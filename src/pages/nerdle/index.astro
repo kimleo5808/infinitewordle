@@ -1,0 +1,430 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import NerdleGame from '../../components/game/NerdleGame.tsx';
+import stats from '../../data/nerdle-stats.json';
+
+const title = 'Nerdle — Play the Math Wordle Free & Unlimited';
+const description =
+  'Play Nerdle free and unlimited: guess the hidden 8-tile math equation in six tries. The daily number puzzle for logical thinkers — no signup, no daily limit.';
+const keywords =
+  'nerdle, nerdle game, nerdle unlimited, math wordle, number wordle, math equation game, nerdle math';
+
+const siteUrl = 'https://infinitewordle.net';
+const openers = stats.openers.slice(0, 5);
+const topOp = stats.opFreq[0].op;
+const eqPos = stats.mostCommonEqPos.pos;
+
+const howToSteps = [
+  {
+    name: 'Type a valid equation',
+    text: 'Fill all eight tiles with an equation made of digits 0-9 and the symbols + - * / and =, for example 48-32=16.',
+  },
+  {
+    name: 'Press Enter to submit',
+    text: 'Your guess must be arithmetically correct — both sides must be equal — or it will be rejected. Only real equations count.',
+  },
+  {
+    name: 'Read the color clues',
+    text: 'Green means the digit or symbol is in the right spot, purple means it is in the equation but in the wrong place, and gray means it is not in the equation at all.',
+  },
+  {
+    name: 'Narrow it down in six tries',
+    text: 'Use the colors to deduce the hidden equation. Lock in the greens, move the purples, and rule out the grays — you have six guesses.',
+  },
+  {
+    name: 'Start a new Nerdle instantly',
+    text: 'Win or lose, hit New Game for a fresh equation. No daily reset, no waiting — play Nerdle unlimited times.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What is Nerdle?',
+    a: 'Nerdle is the math version of Wordle. Instead of guessing a five-letter word, you guess a hidden eight-character equation — like 48-32=16 — in six tries, using green, purple, and gray color clues.',
+  },
+  {
+    q: 'How many guesses do you get in Nerdle?',
+    a: 'Six, the same as Wordle. Each guess must be a complete, valid equation that fills all eight tiles.',
+  },
+  {
+    q: 'What makes an equation valid?',
+    a: 'It must contain exactly one equals sign, both sides must be equal, and the right of the equals sign must be a single number. Numbers cannot have leading zeros, and division must come out to a whole number.',
+  },
+  {
+    q: 'Does Nerdle follow order of operations?',
+    a: 'Yes. Nerdle uses standard order of operations (PEMDAS/BODMAS), so multiplication and division are calculated before addition and subtraction. 2+3*4=14, not 20.',
+  },
+  {
+    q: 'Why does it say my guess "doesn\'t compute"?',
+    a: 'That means your guess is not a valid equation — usually the two sides are not equal, there is no single equals sign, a number has a leading zero, or a division does not produce a whole number. Fix the math and it will submit.',
+  },
+  {
+    q: 'Can the answer contain negative numbers or leading zeros?',
+    a: 'No. The hidden equation never has a negative result or a number with a leading zero, so you can rule those out. Intermediate steps in your own guesses can be anything, as long as the whole equation is true.',
+  },
+  {
+    q: 'What do the purple tiles mean?',
+    a: 'Purple is Nerdle\'s version of Wordle\'s yellow: the digit or symbol is somewhere in the equation, but not in the position you placed it. Green means right place, gray means not in the equation at all.',
+  },
+  {
+    q: 'Is this the same as the official Nerdle?',
+    a: 'No. This is an independent, unlimited take on the math-guessing format. It is not affiliated with, endorsed by, or sponsored by the official Nerdle game.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Nerdle',
+  url: `${siteUrl}/nerdle/`,
+  description:
+    'Play Nerdle free and unlimited — guess the hidden eight-tile math equation in six tries.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play Nerdle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Nerdle', item: `${siteUrl}/nerdle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">Nerdle</h1>
+        <p class="hero__sub">
+          The math Wordle — guess the hidden eight-tile equation in six tries.
+          Unlimited equations, no daily wait, no signup.
+        </p>
+
+        <div class="game-reservation">
+          <NerdleGame client:load />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is Nerdle?</h2>
+        <p class="lead">
+          Nerdle is the math version of Wordle. Instead of a five-letter word,
+          you guess a hidden eight-character equation — such as 48-32=16 — in six
+          tries, using green, purple, and gray feedback after every guess.
+        </p>
+        <p>
+          Each row holds eight tiles built from the digits 0-9 and the symbols
+          + - * / and =. The twist that makes Nerdle a real number puzzle is that
+          every guess has to be a genuine, correct equation: both sides must be
+          equal, or the game rejects it. Green means a tile is in the right spot,
+          purple means it belongs in the equation but sits in the wrong place,
+          and gray means it is not in the equation at all. You can play Nerdle
+          unlimited times here in any modern browser, with no app and no account.
+        </p>
+        <p>
+          Where Wordle rewards vocabulary, Nerdle rewards logic and quick mental
+          arithmetic — which is why it has become the go-to daily brain workout
+          for people who love numbers.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play Nerdle in 5 Steps</h2>
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Nerdle keeps its own win streak and average-guess stats in your
+              browser, separate from the word games on the site.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">Nerdle vs Wordle</h2>
+        <p>
+          Nerdle keeps Wordle's guess-and-deduce loop but swaps words for math.
+          Here is how they line up:
+        </p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">Nerdle</th>
+                <th scope="col">Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">You guess</th><td class="compare-table__us">An 8-tile equation</td><td>A 5-letter word</td></tr>
+              <tr><th scope="row">Tiles</th><td class="compare-table__us">Digits 0-9 and + - * / =</td><td>Letters A-Z</td></tr>
+              <tr><th scope="row">Guesses</th><td class="compare-table__us">6</td><td>6</td></tr>
+              <tr><th scope="row">Colors</th><td class="compare-table__us">Green / purple / gray</td><td>Green / yellow / gray</td></tr>
+              <tr><th scope="row">Each guess must be</th><td class="compare-table__us">A true equation</td><td>A real word</td></tr>
+              <tr><th scope="row">Skill tested</th><td class="compare-table__us">Logic & arithmetic</td><td>Vocabulary</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The biggest practical difference is that Nerdle checks your math: a
+          guess that is not a valid equation will not be accepted, so every line
+          you spend is a real, balanced equation working toward the answer.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · The rules</p>
+        <h2 class="section-h2">What Counts as a Valid Equation</h2>
+        <p>
+          Nerdle only accepts guesses that are mathematically correct. Knowing
+          the constraints both gets your guesses accepted and lets you rule out
+          impossible answers:
+        </p>
+        <ul class="features">
+          <li><strong>Exactly one equals sign.</strong> Every equation has one =, and the right side must be a single number (no operations after the =).</li>
+          <li><strong>Both sides must be equal.</strong> 48-32=16 works; 48-32=15 is rejected as "doesn't compute".</li>
+          <li><strong>Order of operations applies.</strong> Multiplication and division are calculated before addition and subtraction, so 2+3*4=14.</li>
+          <li><strong>No leading zeros.</strong> A number cannot start with 0, so 06+1=7 is invalid (but a result of 0, like 5-5=0, is fine).</li>
+          <li><strong>Division must be whole.</strong> 8/4=2 is allowed; a division that leaves a fraction is not.</li>
+          <li><strong>The answer is never negative.</strong> The hidden equation's result is always zero or positive, so you can rule out negatives.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Best openers</p>
+        <h2 class="section-h2">The Best Nerdle Starting Equations</h2>
+        <p>
+          A strong opener tests many different digits and at least two operators
+          at once. We analyzed our pool of {stats.poolSize.toLocaleString()} valid
+          equations and found that the digit <strong>1</strong> is the most
+          common, the <strong>minus sign</strong> is the most frequent operator,
+          and the equals sign most often sits in <strong>position {eqPos}</strong>
+          (a five-character left side and a two-digit result).
+        </p>
+        <p>
+          That points to subtraction-based openers with a two-digit answer. These
+          equations are all valid and make strong, information-rich first guesses:
+        </p>
+        <div class="opener-row">
+          {openers.map((eq) => (
+            <span class="opener">{eq}</span>
+          ))}
+        </div>
+        <p class="method">
+          📝 Why these work: an opener like <strong>{openers[0]}</strong> tests
+          six different digits plus a minus and an equals in one line. Because the
+          minus sign appears in the most answers and two-digit results are the most
+          common shape, a subtraction opener tends to turn the most tiles green or
+          purple on guess one. Mixing in a division opener on guess two (the
+          remainder constraint is very revealing) narrows the field fast.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Walkthrough</p>
+        <h2 class="section-h2">Watch a Nerdle Get Solved</h2>
+        <p>
+          Here is a round solved in three guesses. The hidden equation is
+          <strong>48-32=16</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src="/nerdle-example.svg"
+            width="284"
+            height="216"
+            alt="A Nerdle board solving the equation 48-32=16 in three guesses, with green, purple and gray tiles."
+            loading="lazy"
+          />
+          <figcaption>
+            Green = right spot, purple = in the equation but wrong spot, gray =
+            not in the equation.
+          </figcaption>
+        </figure>
+
+        <p>
+          The first guess fixes the equals sign and reveals that 1, 2, and 3 all
+          belong somewhere. The second locks the structure and the result 16. By
+          the third line, the only equation that fits every clue is 48-32=16 — all
+          green.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Strategy</p>
+        <h2 class="section-h2">5 Tips to Win More Nerdle Games</h2>
+        <ol class="tips">
+          <li class="tip"><span class="tip__num">01</span><div><strong>Open with two operators and many digits.</strong> A first guess that tests a minus and a division at once reveals both which symbols exist and where the equals sign sits.</div></li>
+          <li class="tip"><span class="tip__num">02</span><div><strong>Find the equals sign early.</strong> Its position tells you the shape of the answer — a green = in position {eqPos} means a five-tile left side and a two-digit result.</div></li>
+          <li class="tip"><span class="tip__num">03</span><div><strong>Use the constraints.</strong> No leading zeros, no negative answers, and whole-number division eliminate huge numbers of possibilities before you even guess.</div></li>
+          <li class="tip"><span class="tip__num">04</span><div><strong>Don't waste purple tiles.</strong> A purple digit or symbol is confirmed to be in the equation — your next guess should move it to a new position, not drop it.</div></li>
+          <li class="tip"><span class="tip__num">05</span><div><strong>Do the arithmetic before you submit.</strong> An invalid equation is rejected and costs you nothing — but a careless one wastes your turn. Double-check both sides balance.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The original word game — guess the five-letter word, unlimited.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/games/" class="related-card">
+            <strong class="related-card__title">All Wordle Games</strong>
+            <p class="related-card__body">
+              Browse every variant — letter boards, multi-board games, and tools.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/wordle-solver/" class="related-card">
+            <strong class="related-card__title">Wordle Solver</strong>
+            <p class="related-card__body">
+              Stuck on the word game? Get every possible answer from your clues.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 520px; margin: 0 0 4px; font-size: 15px; line-height: 1.4; color: var(--ink-muted); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare-table th, .compare-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--rule); }
+  .compare-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table__us { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .opener-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 16px; }
+  .opener {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    background: var(--code-bg);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 8px 14px;
+  }
+  .method { font-size: 14px; color: var(--ink-subtle); line-height: 1.6; }
+
+  .example { margin: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .example img { width: 100%; max-width: 300px; height: auto; }
+  .example figcaption { font-size: 14px; color: var(--ink-subtle); text-align: center; max-width: 440px; line-height: 1.5; }
+</style>

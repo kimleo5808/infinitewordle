@@ -80,12 +80,13 @@ infinitewordle.net (Cloudflare DNS)
 | `/octordle/` | octordle | — | 八棋盘变体 (8板/13猜)，进阶硬核定位 |
 | `/sedecordle/` | sedecordle | — | 十六棋盘变体 (16板/21猜，4×4)，极限马拉松定位 |
 | `/wordle-solver/` | wordle solver | — | 求解器工具页 (`WordleSolver`，可点击棋盘输入+实时过滤+按消除率排序推荐) |
+| `/nerdle/` | nerdle | — | 数学版 Wordle (`NerdleGame`，8格等式/6猜/绿紫灰，独立等式校验引擎) |
 | `/how-to-play/` | how to play wordle infinite | 长尾 | 详细教程 + 策略 + 内链中枢 |
 | `/about/` | — | — | 网站介绍 + 团队 |
 | `/privacy/` | — | — | 隐私政策 (GDPR/CCPA 兼容) |
 | `/terms/` | — | — | 使用条款 + 商标免责声明 |
 
-**共 16 个内容页（+404）。** 4 个字母变体页 (4/5/6/7) 共用 `<GameBoard wordLength>`；4 个多格变体页 (dordle/quordle/octordle/sedecordle) 共用 `<MultiGameBoard boardCount/maxGuesses>`（`multiReducer` 多棋盘状态机；键盘：≤8 板分段着色条、16 板聚合着色；布局 2 列，16 板用 4 列）；1 个工具页 `/wordle-solver/`；1 个目录 hub `/games/`（CollectionPage，难度阶梯可视化 + 按棋盘数/字母数双轴分组，是所有变体的内链中枢）。各页文案/FAQ/数据独立。Header nav: Play/Unlimited/Unblocked/Games/Solver/Guide。
+**共 17 个内容页（+404）。** 4 个字母变体页 (4/5/6/7) 共用 `<GameBoard wordLength>`；4 个多格变体页 (dordle/quordle/octordle/sedecordle) 共用 `<MultiGameBoard>`；1 个数学变体 `/nerdle/`（`NerdleGame`，8格等式/6猜/绿紫灰，独立等式校验 `lib/nerdle.ts`，复用 reducer/Board/Tile）；1 个工具页 `/wordle-solver/`；1 个目录 hub `/games/`（CollectionPage，难度阶梯 + 双轴分组，变体内链中枢）。各页文案/FAQ/数据独立。Header nav: Play/Unlimited/Unblocked/Games/Solver/Guide。
 
 > 变体扩展路线 (字母数变体 ✅ → 多格变体 ✅ → 工具页 ✅) 见 `SEO_6LETTER_PLAN.md` / `UI_6LETTER_PLAN.md`。单板词库 `scripts/generate-wordlists.mjs <length>`；起手词 `scripts/starter-word-analysis.mjs <length>`。多格变体与 solver 复用 5 字母词库。难度阶梯互链：Wordle → Quordle → Octordle → Sedecordle。
 
