@@ -7,9 +7,17 @@ import {
 
 const NS = 'infwordle';
 
-const KEY_STATS = `${NS}.stats`;
 const KEY_PREFS = `${NS}.prefs`;
-const KEY_HISTORY = `${NS}.history`;
+
+// Stats and history are namespaced per word length so each variant
+// (5-letter, 6-letter, …) keeps its own streak and recent-answer history.
+// Length 5 keeps the original un-suffixed keys for backward compatibility.
+function statsKey(length: number): string {
+  return length === 5 ? `${NS}.stats` : `${NS}.stats.${length}`;
+}
+function historyKey(length: number): string {
+  return length === 5 ? `${NS}.history` : `${NS}.history.${length}`;
+}
 
 function safeLocalStorage(): Storage | null {
   try {
@@ -47,24 +55,55 @@ function writeJson(key: string, value: unknown): void {
   }
 }
 
-export function loadStats(): GameStats {
-  const raw = readJson<Partial<GameStats>>(KEY_STATS, EMPTY_STATS);
+function normalizeStats(raw: Partial<GameStats>, distLength: number): GameStats {
+  const dist = Array.isArray(raw.guessDistribution)
+    ? raw.guessDistribution.map((n) => (typeof n === 'number' ? n : 0))
+    : [];
+  // pad/trim to the expected length for this mode
+  const guessDistribution = Array.from(
+    { length: distLength },
+    (_, i) => dist[i] ?? 0
+  );
   return {
     gamesPlayed: typeof raw.gamesPlayed === 'number' ? raw.gamesPlayed : 0,
     gamesWon: typeof raw.gamesWon === 'number' ? raw.gamesWon : 0,
     currentStreak: typeof raw.currentStreak === 'number' ? raw.currentStreak : 0,
     maxStreak: typeof raw.maxStreak === 'number' ? raw.maxStreak : 0,
-    guessDistribution:
-      Array.isArray(raw.guessDistribution) && raw.guessDistribution.length === 6
-        ? (raw.guessDistribution.map((n) =>
-            typeof n === 'number' ? n : 0
-          ) as GameStats['guessDistribution'])
-        : [0, 0, 0, 0, 0, 0],
+    guessDistribution,
   };
 }
 
-export function saveStats(stats: GameStats): void {
-  writeJson(KEY_STATS, stats);
+export function loadStats(length: number = 5): GameStats {
+  const raw = readJson<Partial<GameStats>>(statsKey(length), EMPTY_STATS);
+  return normalizeStats(raw, 6);
+}
+
+export function saveStats(stats: GameStats, length: number = 5): void {
+  writeJson(statsKey(length), stats);
+}
+
+// === Multi-board modes (Dordle, Quordle): namespaced by a string id, with a
+// guess distribution sized to that mode's max guesses (7, 9, …). ===
+export function loadStatsById(id: string, maxGuesses: number): GameStats {
+  const raw = readJson<Partial<GameStats>>(`${NS}.stats.${id}`, {});
+  return normalizeStats(raw, maxGuesses);
+}
+
+export function saveStatsById(id: string, stats: GameStats): void {
+  writeJson(`${NS}.stats.${id}`, stats);
+}
+
+export function loadHistoryById(id: string): string[] {
+  const raw = readJson<unknown>(`${NS}.history.${id}`, []);
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((x): x is string => typeof x === 'string' && /^[A-Za-z]{5}$/.test(x))
+    .map((w) => w.toUpperCase())
+    .slice(-40);
+}
+
+export function saveHistoryById(id: string, history: readonly string[]): void {
+  writeJson(`${NS}.history.${id}`, history.slice(-40));
 }
 
 export function loadPreferences(): Preferences {
@@ -82,15 +121,16 @@ export function savePreferences(prefs: Preferences): void {
   writeJson(KEY_PREFS, prefs);
 }
 
-export function loadHistory(): string[] {
-  const raw = readJson<unknown>(KEY_HISTORY, []);
+export function loadHistory(length: number = 5): string[] {
+  const raw = readJson<unknown>(historyKey(length), []);
   if (!Array.isArray(raw)) return [];
+  const re = new RegExp(`^[A-Za-z]{${length}}$`);
   return raw
-    .filter((x): x is string => typeof x === 'string' && /^[A-Za-z]{5}$/.test(x))
+    .filter((x): x is string => typeof x === 'string' && re.test(x))
     .map((w) => w.toUpperCase())
     .slice(-20);
 }
 
-export function saveHistory(history: readonly string[]): void {
-  writeJson(KEY_HISTORY, history.slice(-20));
+export function saveHistory(history: readonly string[], length: number = 5): void {
+  writeJson(historyKey(length), history.slice(-20));
 }

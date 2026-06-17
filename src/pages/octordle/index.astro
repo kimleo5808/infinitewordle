@@ -1,0 +1,466 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MultiGameBoard from '../../components/game/MultiGameBoard.tsx';
+import starterData from '../../data/starter-words.json';
+
+const title = 'Octordle — Play 8 Wordles at Once, Free & Unlimited';
+const description =
+  'Play Octordle free and unlimited: solve eight hidden five-letter words at the same time in thirteen guesses. One guess fills every board. No daily limit, no signup.';
+const keywords =
+  'octordle, octordle unlimited, octordle game, eight wordle, 8 wordle, play octordle free';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const top = starterData.top10NoDuplicateLetters.slice(0, 6);
+const topLetters = starterData.topLetters;
+const eliminationMax = Math.max(...top.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top.map((w) => w.eliminationPct));
+
+const howToSteps = [
+  {
+    name: 'Type one five-letter guess',
+    text: 'Your guess is entered into all eight boards at the same time, so a single word gathers clues for eight hidden answers at once.',
+  },
+  {
+    name: 'Read all eight boards',
+    text: 'Each board scores your guess independently with the usual green, yellow, and gray feedback. A letter can be green on one board and gray on another.',
+  },
+  {
+    name: 'Use the segmented keyboard',
+    text: 'Each letter key shows a status strip split into eight segments — one per board — so you can see where a letter is still useful across the whole set.',
+  },
+  {
+    name: 'Solve all eight within thirteen guesses',
+    text: 'You get thirteen tries to crack all eight words. Each board freezes the moment you solve it, narrowing your focus to what is left.',
+  },
+  {
+    name: 'Start a new Octordle instantly',
+    text: 'Win or lose, click New Game for eight fresh words. No daily reset, no waiting.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What is Octordle?',
+    a: 'Octordle is a Wordle variant where you solve eight hidden five-letter words at the same time. Every guess is entered into all eight boards at once, and you have thirteen guesses to crack all eight.',
+  },
+  {
+    q: 'How many guesses do you get in Octordle?',
+    a: 'Thirteen. The convention across every version of Octordle is five base guesses plus one for each of the eight boards. It is a generous-sounding budget that gets tight fast across eight words.',
+  },
+  {
+    q: 'How is Octordle different from Quordle?',
+    a: 'Octordle doubles Quordle: eight boards instead of four, and thirteen guesses instead of nine. The mechanic is identical, but tracking eight independent sets of clues from one stream of guesses is a real step up in difficulty.',
+  },
+  {
+    q: 'Does one guess apply to all eight boards?',
+    a: 'Yes. There is a single input row; each five-letter word you submit is scored against all eight hidden answers independently and appears on all eight boards at the same time.',
+  },
+  {
+    q: 'How does the keyboard handle eight boards?',
+    a: 'Each letter key carries a thin status strip split into eight segments, one per board, so a single key shows that letter’s state across every word still in play. Solved boards dim their segment so you can focus on the rest.',
+  },
+  {
+    q: 'Can I play Octordle unlimited?',
+    a: 'Yes. There is no one-puzzle-per-day cap here. Click New Game after any round and eight fresh words load immediately, so you can play Octordle unlimited times in a row.',
+  },
+  {
+    q: 'What is a good Octordle strategy?',
+    a: 'Spend your first three or four guesses on letter-rich words that cover the alphabet broadly before solving any single board. With eight boards to feed, early information is worth far more than an early solve.',
+  },
+  {
+    q: 'Is this affiliated with the official Wordle or Octordle?',
+    a: 'No. This is an independent puzzle inspired by the eight-board mechanic. It is not affiliated with, endorsed by, or sponsored by their creators or The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Octordle',
+  url: `${siteUrl}/octordle/`,
+  description:
+    'Play Octordle free and unlimited — solve eight hidden five-letter words at once in thirteen guesses.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play Octordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Octordle', item: `${siteUrl}/octordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">Octordle</h1>
+        <p class="hero__sub">
+          Eight hidden words, one set of guesses. Solve all eight five-letter
+          puzzles in thirteen tries — unlimited, no signup.
+        </p>
+
+        <div class="game-reservation">
+          <MultiGameBoard
+            client:load
+            gameId="octordle"
+            boardCount={8}
+            maxGuesses={13}
+            shareTitle="Infinite Octordle"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is Octordle?</h2>
+        <p class="lead">
+          Octordle is a free, unlimited Wordle variant where you solve eight
+          hidden five-letter words at the same time. Every guess you type is
+          entered into all eight boards at once, and you have thirteen guesses to
+          crack all eight.
+        </p>
+        <p>
+          The feedback is the classic Wordle color system, scored separately on
+          each board: green for the right letter in the right spot, yellow for a
+          right letter in the wrong spot, gray for a letter not in that word.
+          Octordle sits one rung above Quordle on the multi-board ladder —
+          Wordle solves one word, Quordle four, Octordle eight — and the jump in
+          mental load is what makes it a favorite among players who have outgrown
+          the smaller boards. You can play this unlimited version in any modern
+          browser, on desktop or mobile, with no app and no account.
+        </p>
+        <p>
+          The boards sit in two columns of four. Early on you are spreading
+          letters across all eight grids at once; later, as boards fall and
+          freeze, the game narrows to the two or three stubborn words still
+          standing. That arc — wide and chaotic, then tight and focused — is the
+          whole appeal of Octordle.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play Octordle in 5 Steps</h2>
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Octordle keeps its own win streak and average-guess stats in your
+              browser, separate from Wordle, Dordle, and Quordle.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">Octordle vs Quordle vs Wordle</h2>
+        <p>
+          Octordle is the next step up the multi-board ladder. Here is how the
+          three line up:
+        </p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">Octordle</th>
+                <th scope="col">Quordle</th>
+                <th scope="col">Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Words to solve</th><td class="compare-table__us">8</td><td>4</td><td>1</td></tr>
+              <tr><th scope="row">Guesses allowed</th><td class="compare-table__us">13</td><td>9</td><td>6</td></tr>
+              <tr><th scope="row">Layout</th><td class="compare-table__us">2 × 4 grid</td><td>2 × 2 grid</td><td>Single</td></tr>
+              <tr><th scope="row">One guess, all boards</th><td class="compare-table__us">Yes (8)</td><td>Yes (4)</td><td>—</td></tr>
+              <tr><th scope="row">Daily limit</th><td class="compare-table__us">None</td><td>None (here)</td><td>1 per day</td></tr>
+              <tr><th scope="row">Difficulty</th><td class="compare-table__us">Hardcore</td><td>Hard</td><td>Baseline</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Thirteen guesses for eight words is about 1.6 guesses per word — even
+          tighter than Quordle's 2.25. That math is why Octordle rewards broad,
+          information-first openings over the instinct to finish whichever board
+          looks closest. If Quordle has started to feel routine, Octordle is the
+          natural next challenge — same rules, twice the boards, and a budget
+          tight enough that every guess has to count on several grids at once.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">The Best Octordle Starter Words (Data-Backed)</h2>
+        <p>
+          Across eight boards, your opening words carry more weight than in any
+          smaller variant. We analyzed our five-letter answer pool to rank the
+          openers that eliminate the most possibilities. Five letters —
+          <strong>{topLetters.join(', ')}</strong> — appear in most answers, so a
+          starter covering them advances all eight boards at once.
+        </p>
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Word</th>
+                <th scope="col">Top Letters Covered</th>
+                <th scope="col">Avg Pool Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) /
+                    Math.max(eliminationMax - eliminationMin, 0.001)) * 80 + 20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The strongest Octordle plan is a fixed three- or four-word opening that
+          burns through the most common letters — start with
+          <strong>{top[0]?.word}</strong>, follow with words covering the
+          remaining vowels and consonants, and only then start closing out the
+          boards that have the clearest greens.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Layout</p>
+        <h2 class="section-h2">What an Octordle Board Looks Like</h2>
+        <p>
+          Eight five-letter grids sit in two columns of four and share a single
+          keyboard. Every guess fills all eight at once, colored for each hidden
+          word. Here several boards are already solved while others are still
+          open:
+        </p>
+
+        <figure class="example">
+          <img
+            src="/octordle-example.svg"
+            width="220"
+            height="282"
+            alt="An Octordle board: eight 5-letter grids in a 2-by-4 layout sharing the same guesses, several solved and the rest in progress."
+            loading="lazy"
+          />
+          <figcaption>
+            One guess feeds all eight grids. Solved boards freeze and dim so you
+            can concentrate on the words that remain.
+          </figcaption>
+        </figure>
+
+        <p>
+          Reading the keyboard is the core Octordle skill. Each key's status
+          strip is divided into eight segments, one per board, so a single
+          letter can show as correct on one board, misplaced on another, and
+          absent elsewhere — all at a glance. Scanning those strips before each
+          guess is how strong players pick a word that pushes several boards
+          forward at once instead of just one.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">5 Tips to Win More Octordle Games</h2>
+        <p>
+          Octordle punishes tunnel vision more than any smaller board. These five
+          habits keep all eight words moving:
+        </p>
+        <ol class="tips">
+          <li class="tip"><span class="tip__num">01</span><div><strong>Open with three or four fixed words.</strong> Burn the common letters across the alphabet before you solve anything. With eight boards, broad early information beats an early win every time.</div></li>
+          <li class="tip"><span class="tip__num">02</span><div><strong>Solve in order of certainty.</strong> Close out whichever board has the most greens first to free up guesses, then move to the next-clearest. Lock in the easy ones before the budget tightens.</div></li>
+          <li class="tip"><span class="tip__num">03</span><div><strong>Live in the keyboard strips.</strong> With eight boards, the segmented keyboard is the only place that shows every letter's status at once. Read it before committing any guess.</div></li>
+          <li class="tip"><span class="tip__num">04</span><div><strong>Count guesses against unsolved boards.</strong> Thirteen guesses for eight words leaves little slack. If five boards are open with five guesses left, you need words that advance many at once, not one.</div></li>
+          <li class="tip"><span class="tip__num">05</span><div><strong>Don't chase a single board.</strong> Spending three guesses nailing one word while seven others starve is the classic Octordle loss. Keep the whole set moving until the endgame.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/quordle/" class="related-card">
+            <strong class="related-card__title">Quordle</strong>
+            <p class="related-card__body">
+              Four boards — the step down if eight feels like too much at once.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/sedecordle/" class="related-card">
+            <strong class="related-card__title">Sedecordle</strong>
+            <p class="related-card__body">
+              Sixteen words in twenty-one guesses — the marathon above Octordle.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              Back to one board — the classic five-letter game, unlimited.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 520px; margin: 0 0 4px; font-size: 15px; line-height: 1.4; color: var(--ink-muted); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .compare-table, .starter-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare-table th, .compare-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--rule); }
+  .compare-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table__us { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .starter-table th, .starter-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .starter-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .starter-table__rank { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--accent); width: 60px; font-variant-numeric: tabular-nums; }
+  .starter-table__word { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.15em; color: var(--ink); text-transform: uppercase; width: 110px; }
+  .letter-tiles { display: inline-flex; gap: 4px; }
+  .letter-tile { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--rule); border-radius: 2px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink); background: var(--surface-raised); }
+  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .elim__pct { font-family: var(--font-mono); font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 58px; }
+  .elim__bar { flex: 1; height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; min-width: 60px; }
+  .elim__fill { display: block; height: 100%; background: var(--accent); }
+
+  .example { margin: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .example img { width: 100%; max-width: 240px; height: auto; }
+  .example figcaption { font-size: 14px; color: var(--ink-subtle); text-align: center; max-width: 440px; line-height: 1.5; }
+
+  @media (max-width: 700px) {
+    .starter-table__rank { font-size: 18px; width: 40px; }
+    .starter-table__word { font-size: 15px; width: 80px; letter-spacing: 0.1em; }
+  }
+</style>

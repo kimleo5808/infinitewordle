@@ -1,0 +1,351 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WordleSolver from '../../components/game/WordleSolver.tsx';
+
+const title = 'Wordle Solver — Free Helper & Next-Guess Finder';
+const description =
+  'Free Wordle solver: enter your guesses and tile colors, get every possible answer instantly plus the best next guess ranked by how many words it eliminates.';
+const keywords =
+  'wordle solver, wordle helper, wordle finder, wordle solver tool, wordle answer finder, best next wordle guess';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const howToSteps = [
+  {
+    name: 'Type the word you guessed',
+    text: 'Enter your five-letter guess into the input row. The letters fill the tiles left to right, exactly like the real game.',
+  },
+  {
+    name: 'Set each tile color',
+    text: 'Click a tile to cycle its color the way Wordle marked it: gray for absent, yellow for a right letter in the wrong spot, green for a right letter in the right spot.',
+  },
+  {
+    name: 'Add the guess',
+    text: 'Press Enter or Add Guess. The solver instantly filters the answer list down to only the words consistent with every clue you have entered.',
+  },
+  {
+    name: 'Read the results',
+    text: 'See how many possible words remain, the full list of candidates, and a ranked set of best next guesses — the words that eliminate the most possibilities.',
+  },
+  {
+    name: 'Repeat after your next guess',
+    text: 'Add each new guess and its colors as you play. The remaining list shrinks until only the answer is left.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is this Wordle solver free?',
+    a: 'Yes. The Wordle solver is completely free with no signup, no app, and no limit on how many times you use it. We may show ads to cover hosting, but the tool itself is always free.',
+  },
+  {
+    q: 'How does the Wordle solver work?',
+    a: 'For every guess you enter, the solver keeps only the words that would produce exactly the green/yellow/gray pattern you saw. It does this by replaying your guess against each candidate answer and comparing the result — the same logic the real game uses — so duplicate letters are handled correctly.',
+  },
+  {
+    q: 'How does it pick the best next guess?',
+    a: 'It scores each remaining candidate by how many possibilities it would leave on average across all the answers still in play. The word that cuts the list down the most ranks first, so you learn the maximum amount from your next guess.',
+  },
+  {
+    q: 'Do I have to enter the tile colors exactly?',
+    a: 'Yes — the colors are the clues. Click each tile until it matches what Wordle showed you (gray, yellow, or green). If the solver says no words match, a tile color is usually wrong; re-check them and the list will reappear.',
+  },
+  {
+    q: 'Where does the word list come from?',
+    a: 'The solver searches a curated pool of about 2,315 common five-letter answer words — the same kind of vocabulary the daily game draws from — so its suggestions are real, solvable words rather than obscure ones.',
+  },
+  {
+    q: 'Is using a Wordle solver cheating?',
+    a: 'That is up to you. Most players use it to rescue a streak, learn better openers, or check strategy after the fact rather than to auto-win. Treat it as a coach: enter a tricky board, see which next guess the math prefers, and your own play improves over time.',
+  },
+  {
+    q: 'Does it work for the unlimited and variant games on this site?',
+    a: 'The solver targets the standard five-letter game, which also covers our Infinite Wordle and Wordle Unlimited boards since they use five-letter words. For longer boards, the same color logic applies even though this tool is tuned for five letters.',
+  },
+  {
+    q: 'Is this affiliated with the official Wordle?',
+    a: 'No. This is an independent helper inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Wordle Solver',
+  url: `${siteUrl}/wordle-solver/`,
+  description:
+    'Free Wordle solver that filters possible answers from your color clues and ranks the best next guess.',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Use the Wordle Solver',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Solver', item: `${siteUrl}/wordle-solver/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(softwareSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">Wordle Solver</h1>
+        <p class="hero__sub">
+          Enter your guesses and their colors. Get every possible answer
+          instantly — plus the best next guess, ranked by what it rules out.
+        </p>
+
+        <div class="game-reservation">
+          <WordleSolver client:load />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is a Wordle Solver?</h2>
+        <p class="lead">
+          A Wordle solver is a tool that takes the clues you have already
+          collected — your guessed words and the green, yellow, and gray tiles
+          Wordle gave back — and lists every remaining word that still fits, so
+          you can pick your next guess with confidence.
+        </p>
+        <p>
+          Instead of staring at a half-solved board hoping a word comes to mind,
+          you feed the solver what you know and it does the elimination for you.
+          The best Wordle solvers go one step further: they do not just list the
+          survivors, they rank which next guess will shrink that list the
+          fastest. This Wordle solver is built for exactly that — fast filtering,
+          an honest possibility count, and a ranked next-guess suggestion, all in
+          your browser with no signup.
+        </p>
+        <p>
+          What sets this Wordle solver apart from a plain word list is the input:
+          you mark clues on a real tile grid, click by click, exactly the way you
+          read them off the game — no fiddly "contains" and "excludes" boxes to
+          translate. Type a guess, color the tiles, and the answer list updates
+          the instant you add it.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · How to use</p>
+        <h2 class="section-h2">How to Use the Wordle Solver in 5 Steps</h2>
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Click a tile more than once to cycle gray → yellow → green. If you
+              mark a clue wrong, click the ✕ next to a committed row to remove it
+              and the list recalculates instantly.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Under the hood</p>
+        <h2 class="section-h2">How This Wordle Solver Actually Works</h2>
+        <p>
+          Most Wordle solvers are vague about their method. Here is exactly what
+          this Wordle solver does, because the logic is simple and worth
+          understanding:
+        </p>
+        <p>
+          For every guess you enter, the solver <strong>replays that guess
+          against each candidate answer</strong> and computes the green/yellow/gray
+          pattern it would produce. It then keeps only the words whose computed
+          pattern matches the colors you actually saw. Because it uses the same
+          scoring rules as the game itself, it handles the tricky cases correctly
+          — including repeated letters, where a letter can be green once and gray
+          again in the same word.
+        </p>
+        <p>
+          To rank the <strong>best next guess</strong>, the solver looks at every
+          word still in the running and asks: if I guessed this word, how many
+          possibilities would I expect to have left afterward? It groups the
+          remaining answers by the feedback pattern each guess would produce and
+          favors the word that splits them into the smallest groups. The guess
+          that leaves the fewest words on average rises to the top — that is the
+          one that teaches you the most. Until you have entered any clues, it
+          shows the strongest opening words from our data study instead.
+        </p>
+        <p>
+          The solver searches a curated pool of about <strong>2,315 common
+          five-letter answers</strong>, and shows a live count of how many words
+          remain so you can see the search space collapse with every clue.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Openers</p>
+        <h2 class="section-h2">Best Starting Words to Feed the Solver</h2>
+        <p>
+          A Wordle solver is only as good as the clues you give it, and clues
+          come from strong guesses. A good opener covers high-frequency letters without
+          repeats so the very first row of colors carries the most information.
+          Our analysis of the answer pool puts <strong>RAISE</strong> at the top,
+          with <strong>ARISE</strong>, <strong>IRATE</strong>, and
+          <strong>SLATE</strong> close behind.
+        </p>
+        <p>
+          A reliable routine is to open with a fixed strong word, enter its
+          colors here, then play the solver's top suggestion as your second
+          guess. Two well-chosen guesses usually cut a 2,315-word field down to a
+          handful — at which point the answer is often obvious. For the full
+          data-backed ranking and the method behind it, see our
+          <a href="/">Infinite Wordle starter-word study</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Strategy</p>
+        <h2 class="section-h2">Getting the Most Out of a Wordle Solver</h2>
+        <p>
+          A Wordle solver rewards good habits. These five make the difference
+          between using it as a crutch and using it to genuinely sharpen your
+          game:
+        </p>
+        <ol class="tips">
+          <li class="tip"><span class="tip__num">01</span><div><strong>Enter clues as you go, not at the end.</strong> Add each guess the moment you play it. The solver's next-guess suggestion is most useful while you still have guesses left to spend.</div></li>
+          <li class="tip"><span class="tip__num">02</span><div><strong>Trust the possibility count.</strong> If two guesses still leave 40 words, you need information, not a lucky stab — play the suggested word that splits the field, even if it cannot win this turn.</div></li>
+          <li class="tip"><span class="tip__num">03</span><div><strong>Double-check yellow tiles.</strong> A yellow means the letter is in the word but not in that spot. Mis-marking a yellow as gray is the most common reason a solver returns no matches.</div></li>
+          <li class="tip"><span class="tip__num">04</span><div><strong>Use it to learn, not just to win.</strong> After a hard board, replay it here and see which opener or mid-game guess the math preferred. That feedback loop improves your unaided play faster than anything else.</div></li>
+          <li class="tip"><span class="tip__num">05</span><div><strong>Mind repeated letters late.</strong> When the list will not shrink, the answer often hides a double letter. The solver already accounts for this, so trust a short list even when it looks unusual.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              Put the solver's advice to work — unlimited five-letter puzzles,
+              no daily wait.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/quordle/" class="related-card">
+            <strong class="related-card__title">Quordle</strong>
+            <p class="related-card__body">
+              Four words at once — where reading every clue carefully matters
+              most.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/how-to-play/" class="related-card">
+            <strong class="related-card__title">How to Play Guide</strong>
+            <p class="related-card__body">
+              The rules, the color logic, and the strategy behind better
+              guesses.
+            </p>
+            <span class="related-card__cta">Read →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 540px; margin: 0 0 4px; font-size: 15px; line-height: 1.4; color: var(--ink-muted); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+</style>

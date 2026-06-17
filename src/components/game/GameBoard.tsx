@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import styles from './game.module.css';
 import { Board } from './Board';
 import { Keyboard } from './Keyboard';
@@ -16,23 +23,40 @@ import {
 } from '../../lib/storage';
 import { buildShareText, shareOrCopy } from '../../lib/share';
 
-const REVEAL_TOTAL_MS = WORD_LENGTH * 250 + 350; // 5*250 stagger + ~350ms finish buffer
+export interface GameBoardProps {
+  /** Word length for this board. 5 = classic, 6 = /6-letter-wordle/, … */
+  wordLength?: number;
+  /** Header used in the shared result text. */
+  shareTitle?: string;
+}
 
-export function GameBoard() {
-  const [state, dispatch] = useReducer(reducer, undefined, initialState);
+export function GameBoard({
+  wordLength = WORD_LENGTH,
+  shareTitle = 'Infinite Wordle',
+}: GameBoardProps = {}) {
+  const [state, dispatch] = useReducer(reducer, wordLength, initialState);
   const [shakeRow, setShakeRow] = useState<number | null>(null);
   const [justTypedIndex, setJustTypedIndex] = useState<number>(-1);
   const initRef = useRef(false);
+
+  const REVEAL_TOTAL_MS = wordLength * 250 + 350; // stagger + ~350ms buffer
 
   // === Initial mount: load persisted data and start first game ===
   useEffect(() => {
     if (initRef.current) return;
     initRef.current = true;
-    const stats = loadStats();
-    const history = loadHistory();
-    const answer = getRandomAnswer(history);
-    dispatch({ type: 'INIT', answer, stats, history });
-  }, []);
+    const stats = loadStats(wordLength);
+    const history = loadHistory(wordLength);
+    let cancelled = false;
+    void getRandomAnswer(wordLength, history).then((answer) => {
+      if (!cancelled) {
+        dispatch({ type: 'INIT', answer, stats, history, wordLength });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [wordLength]);
 
   // === Reveal animation timer: when status becomes 'revealing', wait then dispatch REVEAL_DONE ===
   useEffect(() => {
@@ -44,9 +68,9 @@ export function GameBoard() {
   // === Persist stats whenever they change after game end ===
   useEffect(() => {
     if (state.status === 'won' || state.status === 'lost') {
-      saveStats(state.stats);
+      saveStats(state.stats, wordLength);
     }
-  }, [state.status, state.stats]);
+  }, [state.status, state.stats, wordLength]);
 
   // === Pop animation cleanup ===
   useEffect(() => {
@@ -68,7 +92,7 @@ export function GameBoard() {
     const guess = state.currentGuess;
     const currentRowIdx = state.guesses.length;
 
-    if (guess.length !== WORD_LENGTH) {
+    if (guess.length !== wordLength) {
       setShakeRow(currentRowIdx);
       dispatch({ type: 'SHOW_TOAST', message: 'Not enough letters' });
       return;
@@ -78,14 +102,14 @@ export function GameBoard() {
       dispatch({ type: 'SHOW_TOAST', message: 'Already guessed' });
       return;
     }
-    const valid = await isValidGuess(guess);
+    const valid = await isValidGuess(guess, wordLength);
     if (!valid) {
       setShakeRow(currentRowIdx);
       dispatch({ type: 'SHOW_TOAST', message: 'Not in word list' });
       return;
     }
     dispatch({ type: 'SUBMIT' });
-  }, [state.status, state.currentGuess, state.guesses]);
+  }, [state.status, state.currentGuess, state.guesses, wordLength]);
 
   // === Toast for win/lose announcement ===
   const prevStatusRef = useRef(state.status);
@@ -110,12 +134,13 @@ export function GameBoard() {
   // === Persist history on new game start ===
   const startNewGame = useCallback(() => {
     const newHistory = [...state.history, state.answer]
-      .filter((w) => w.length === WORD_LENGTH)
+      .filter((w) => w.length === wordLength)
       .slice(-20);
-    saveHistory(newHistory);
-    const answer = getRandomAnswer(newHistory);
-    dispatch({ type: 'NEW_GAME', answer });
-  }, [state.history, state.answer]);
+    saveHistory(newHistory, wordLength);
+    void getRandomAnswer(wordLength, newHistory).then((answer) => {
+      dispatch({ type: 'NEW_GAME', answer });
+    });
+  }, [state.history, state.answer, wordLength]);
 
   // === Unified key handler (used by both virtual & physical keyboard) ===
   const handleKey = useCallback(
@@ -127,13 +152,13 @@ export function GameBoard() {
       } else if (key === 'BACKSPACE') {
         dispatch({ type: 'BACKSPACE' });
       } else if (/^[A-Z]$/.test(key)) {
-        if (state.currentGuess.length < WORD_LENGTH) {
+        if (state.currentGuess.length < wordLength) {
           setJustTypedIndex(state.currentGuess.length);
           dispatch({ type: 'TYPE_LETTER', letter: key });
         }
       }
     },
-    [state.status, state.currentGuess.length, submitGuess]
+    [state.status, state.currentGuess.length, submitGuess, wordLength]
   );
 
   // === Physical keyboard listener ===
@@ -167,6 +192,7 @@ export function GameBoard() {
       guesses: state.guesses,
       answer: state.answer,
       won: state.status === 'won',
+      title: shareTitle,
     });
     const result = await shareOrCopy(text);
     if (result === 'copied') {
@@ -174,7 +200,7 @@ export function GameBoard() {
     } else if (result === 'failed') {
       dispatch({ type: 'SHOW_TOAST', message: 'Share unavailable' });
     }
-  }, [state.guesses, state.answer, state.status]);
+  }, [state.guesses, state.answer, state.status, shareTitle]);
 
   const handleToastHide = useCallback((id: number) => {
     dispatch({ type: 'HIDE_TOAST', id });
@@ -188,8 +214,12 @@ export function GameBoard() {
 
   // === Render ===
   return (
-    <div className={styles.gameRoot}>
+    <div
+      className={styles.gameRoot}
+      style={{ '--cols': wordLength } as CSSProperties}
+    >
       <Board
+        wordLength={wordLength}
         answer={state.answer}
         guesses={state.guesses}
         currentGuess={state.currentGuess}

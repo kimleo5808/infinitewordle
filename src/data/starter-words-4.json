@@ -1,0 +1,398 @@
+{
+  "generatedAt": "2026-06-17T02:00:53.912Z",
+  "poolSize": 1800,
+  "letterFrequency": [
+    {
+      "letter": "E",
+      "wordsContaining": 669,
+      "pctOfAnswers": 37.2
+    },
+    {
+      "letter": "A",
+      "wordsContaining": 629,
+      "pctOfAnswers": 34.9
+    },
+    {
+      "letter": "S",
+      "wordsContaining": 538,
+      "pctOfAnswers": 29.9
+    },
+    {
+      "letter": "O",
+      "wordsContaining": 487,
+      "pctOfAnswers": 27.1
+    },
+    {
+      "letter": "T",
+      "wordsContaining": 427,
+      "pctOfAnswers": 23.7
+    },
+    {
+      "letter": "I",
+      "wordsContaining": 405,
+      "pctOfAnswers": 22.5
+    },
+    {
+      "letter": "R",
+      "wordsContaining": 389,
+      "pctOfAnswers": 21.6
+    },
+    {
+      "letter": "L",
+      "wordsContaining": 386,
+      "pctOfAnswers": 21.4
+    },
+    {
+      "letter": "N",
+      "wordsContaining": 350,
+      "pctOfAnswers": 19.4
+    },
+    {
+      "letter": "D",
+      "wordsContaining": 274,
+      "pctOfAnswers": 15.2
+    },
+    {
+      "letter": "P",
+      "wordsContaining": 258,
+      "pctOfAnswers": 14.3
+    },
+    {
+      "letter": "U",
+      "wordsContaining": 253,
+      "pctOfAnswers": 14.1
+    },
+    {
+      "letter": "C",
+      "wordsContaining": 249,
+      "pctOfAnswers": 13.8
+    },
+    {
+      "letter": "M",
+      "wordsContaining": 243,
+      "pctOfAnswers": 13.5
+    },
+    {
+      "letter": "H",
+      "wordsContaining": 202,
+      "pctOfAnswers": 11.2
+    },
+    {
+      "letter": "B",
+      "wordsContaining": 188,
+      "pctOfAnswers": 10.4
+    },
+    {
+      "letter": "K",
+      "wordsContaining": 158,
+      "pctOfAnswers": 8.8
+    },
+    {
+      "letter": "G",
+      "wordsContaining": 143,
+      "pctOfAnswers": 7.9
+    },
+    {
+      "letter": "F",
+      "wordsContaining": 139,
+      "pctOfAnswers": 7.7
+    },
+    {
+      "letter": "W",
+      "wordsContaining": 134,
+      "pctOfAnswers": 7.4
+    },
+    {
+      "letter": "Y",
+      "wordsContaining": 128,
+      "pctOfAnswers": 7.1
+    },
+    {
+      "letter": "V",
+      "wordsContaining": 73,
+      "pctOfAnswers": 4.1
+    },
+    {
+      "letter": "J",
+      "wordsContaining": 38,
+      "pctOfAnswers": 2.1
+    },
+    {
+      "letter": "X",
+      "wordsContaining": 36,
+      "pctOfAnswers": 2
+    },
+    {
+      "letter": "Z",
+      "wordsContaining": 25,
+      "pctOfAnswers": 1.4
+    },
+    {
+      "letter": "Q",
+      "wordsContaining": 10,
+      "pctOfAnswers": 0.6
+    }
+  ],
+  "topLetters": [
+    "E",
+    "A",
+    "S",
+    "O",
+    "T"
+  ],
+  "topCoveragePct": 91.8,
+  "avgTopLettersPerAnswer": 1.53,
+  "meanEliminationPct": 80.86,
+  "top10All": [
+    {
+      "word": "SALE",
+      "eliminationPct": 93.12,
+      "avgRemaining": 123.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "TEAS",
+      "eliminationPct": 92.86,
+      "avgRemaining": 128.6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SANE",
+      "eliminationPct": 92.84,
+      "avgRemaining": 128.8,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SEAT",
+      "eliminationPct": 92.79,
+      "avgRemaining": 129.7,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SEAL",
+      "eliminationPct": 92.72,
+      "avgRemaining": 131,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SERA",
+      "eliminationPct": 92.56,
+      "avgRemaining": 134,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EARS",
+      "eliminationPct": 92.38,
+      "avgRemaining": 137.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SORE",
+      "eliminationPct": 92.24,
+      "avgRemaining": 139.8,
+      "topLettersCovered": [
+        "E",
+        "O",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EATS",
+      "eliminationPct": 92.2,
+      "avgRemaining": 140.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EAST",
+      "eliminationPct": 92.05,
+      "avgRemaining": 143.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    }
+  ],
+  "top10NoDuplicateLetters": [
+    {
+      "word": "SALE",
+      "eliminationPct": 93.12,
+      "avgRemaining": 123.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "TEAS",
+      "eliminationPct": 92.86,
+      "avgRemaining": 128.6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SANE",
+      "eliminationPct": 92.84,
+      "avgRemaining": 128.8,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SEAT",
+      "eliminationPct": 92.79,
+      "avgRemaining": 129.7,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SEAL",
+      "eliminationPct": 92.72,
+      "avgRemaining": 131,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SERA",
+      "eliminationPct": 92.56,
+      "avgRemaining": 134,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EARS",
+      "eliminationPct": 92.38,
+      "avgRemaining": 137.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SORE",
+      "eliminationPct": 92.24,
+      "avgRemaining": 139.8,
+      "topLettersCovered": [
+        "E",
+        "O",
+        "S"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EATS",
+      "eliminationPct": 92.2,
+      "avgRemaining": 140.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EAST",
+      "eliminationPct": 92.05,
+      "avgRemaining": 143.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "S",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    }
+  ]
+}

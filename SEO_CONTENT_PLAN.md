@@ -482,13 +482,28 @@ Wordle game.
 ## 9. 内链矩阵
 
 ```
-首页 ─→ /unlimited/    (锚: "Wordle Unlimited")
-首页 ─→ /unblocked/    (锚: "Wordle Unblocked")
-首页 ─→ /how-to-play/  (锚: "How to Play Wordle (Full Guide)")
+首页 ─→ /unlimited/ /unblocked/ /how-to-play/
+首页 ─→ /4-letter-wordle/ /6-letter-wordle/ /7-letter-wordle/  (字母变体词簇, 锚 "N Letter Wordle")
 
-/unlimited/    ←─ 首页 + ←→ /unblocked/ + ←→ /how-to-play/
-/unblocked/    ←─ 首页 + ←→ /unlimited/ + ←→ /how-to-play/
-/how-to-play/  ←─ 首页 + ←→ /unlimited/ + ←→ /unblocked/
+字母变体词簇 (互链):
+  /4-letter-wordle/ ←─ 首页 + ←→ /6 + ←→ /7 + ←→ 首页(5字母)
+  /6-letter-wordle/ ←─ 首页 + Header nav + ←→ /4 + ←→ /7
+  /7-letter-wordle/ ←─ 首页 + ←→ /4 + ←→ /6 + ←→ 首页(5字母)
+
+/unlimited/  ←─ 首页 + ←→ /unblocked/ + ←→ /6-letter-wordle/ + ←→ /how-to-play/
+/unblocked/  ←─ 首页 + ←→ /unlimited/ + ←→ /6-letter-wordle/ + ←→ /how-to-play/
+
+多格变体词簇 (难度阶梯互链 dordle→quordle→octordle→sedecordle):
+  /dordle/     ←─ 首页 + ←→ /quordle/ + 首页(单板)
+  /quordle/    ←─ 首页 + ←→ /dordle/ + ←→ /octordle/
+  /octordle/   ←─ 首页 + ←→ /quordle/ + ←→ /sedecordle/
+  /sedecordle/ ←─ 首页 + ←→ /octordle/ + ←→ /quordle/
+
+目录 hub /games/ (主词 "wordle games") ←─ Header nav + 链向全部变体/工具/unlimited/unblocked/how-to-play，是站内变体内链中枢；首页关联区瘦身后以 "All Wordle Games" 卡指向它。
+工具页 /wordle-solver/ ←─ Header nav + 首页关联区 + /games/ + 自身链向首页(起手词研究)/quordle/how-to-play。
+
+Header nav 含 /6-letter-wordle/ 与 /wordle-solver/; 其余变体 (4/7/dordle/quordle) 经首页关联区 + 兄弟页互链 + sitemap 收录。
+配套方案见 SEO_6LETTER_PLAN.md / UI_6LETTER_PLAN.md。
 ```
 
 ---

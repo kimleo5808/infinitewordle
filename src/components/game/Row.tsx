@@ -1,11 +1,11 @@
 import styles from './game.module.css';
 import { Tile } from './Tile';
 import type { TileState } from './types';
-import { WORD_LENGTH } from './types';
 
 interface RowProps {
-  letters: string; // 0..5 chars
-  states: TileState[]; // length 5
+  wordLength: number;
+  letters: string; // 0..wordLength chars
+  states: TileState[]; // length wordLength
   shake?: boolean;
   revealing?: boolean;
   waving?: boolean;
@@ -17,6 +17,7 @@ const FLIP_STAGGER_MS = 250;
 const WAVE_STAGGER_MS = 100;
 
 export function Row({
+  wordLength,
   letters,
   states,
   shake = false,
@@ -24,7 +25,7 @@ export function Row({
   waving = false,
   justTypedIndex = -1,
 }: RowProps) {
-  const tiles = Array.from({ length: WORD_LENGTH }, (_, i) => {
+  const tiles = Array.from({ length: wordLength }, (_, i) => {
     const letter = letters[i] ?? '';
     const state = states[i] ?? 'empty';
     return (

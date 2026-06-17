@@ -2,6 +2,7 @@
    editorial framing defined in UI_DESIGN_PLAN. */
 
 .gameRoot {
+  --cols: 5; /* overridden inline per word length */
   --tile-size: 60px;
   --tile-gap: 5px;
   /* Theme-aware (swap with light/dark) */
@@ -32,7 +33,12 @@
 
 @media (max-width: 500px) {
   .gameRoot {
-    --tile-size: min(13vw, 56px);
+    /* Derive tile size from available width / column count so wider boards
+       (6+ letters) never overflow the viewport. Capped at 56px. */
+    --tile-size: min(
+      calc((100vw - 32px - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)),
+      56px
+    );
   }
 }
 
@@ -45,7 +51,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: repeat(5, var(--tile-size));
+  grid-template-columns: repeat(var(--cols), var(--tile-size));
   gap: var(--tile-gap);
 }
 
@@ -524,4 +530,263 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* === Multi-board (Dordle / Quordle) === */
+.multiRoot {
+  --tile-gap: 4px;
+}
+.multiBoards {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  gap: 16px 20px;
+  width: 100%;
+}
+.multiBoardsDuo {
+  --tile-size: min(calc((100vw - 64px) / 11), 46px);
+}
+.multiBoardsQuad {
+  --tile-size: min(calc((100vw - 64px) / 11), 36px);
+}
+.multiBoardsOcto {
+  /* 2 columns × 4 rows of boards (tall, scrolls — standard for Octordle) */
+  --tile-size: min(calc((100vw - 64px) / 11), 34px);
+}
+.multiBoardsSede {
+  /* 4 columns × 4 rows of boards */
+  grid-template-columns: repeat(4, auto);
+  gap: 12px 14px;
+  --tile-size: min(calc((100vw - 56px) / 21), 26px);
+}
+.multiBoard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+  transition: opacity 250ms ease;
+}
+.multiBoardSolved {
+  opacity: 0.5;
+}
+
+/* Per-board status strip along the bottom of each key */
+.mkey {
+  position: relative;
+  overflow: hidden;
+}
+.mkeyLabel {
+  position: relative;
+  z-index: 1;
+}
+.mkeyStrip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 1px;
+}
+.mseg {
+  background: transparent;
+}
+.msegCorrect {
+  background: var(--color-correct);
+}
+.msegPresent {
+  background: var(--color-present);
+}
+.msegAbsent {
+  background: var(--color-absent);
+}
+.msegSolved {
+  opacity: 0.35;
+}
+
+/* Answer chips shown when the round ends (reveals unsolved words) */
+.multiAnswers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.multiAnswerChip {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  padding: 4px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--ink-muted);
+  background: var(--surface-raised);
+}
+.multiAnswerChipSolved {
+  color: #fff;
+  background: var(--color-correct);
+  border-color: var(--color-correct);
+}
+
+/* === Wordle Solver tool === */
+.solverRoot {
+  gap: 14px;
+}
+.solverHistory {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.solverHistRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.solverRow {
+  display: flex;
+  gap: 5px;
+}
+.solverTile {
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  border: 0;
+  font-family: inherit;
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--tile-text-on-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.solverTile:disabled {
+  cursor: default;
+}
+.solverEmpty {
+  background: transparent;
+  border: 2px solid var(--tile-border-empty);
+  color: var(--ink);
+}
+.solverAbsent {
+  background: var(--color-absent);
+}
+.solverPresent {
+  background: var(--color-present);
+}
+.solverCorrect {
+  background: var(--color-correct);
+}
+.solverRemove {
+  border: 0;
+  background: transparent;
+  color: var(--ink-subtle);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 4px 6px;
+  line-height: 1;
+  border-radius: 4px;
+}
+.solverRemove:hover {
+  color: var(--ink);
+  background: var(--code-bg);
+}
+.solverHint {
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: center;
+  max-width: 340px;
+  line-height: 1.5;
+  margin: 0;
+}
+.solverResults {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.solverCount {
+  font-size: 16px;
+  color: var(--ink);
+  margin: 0;
+  text-align: center;
+}
+.solverCount strong {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 20px;
+}
+.solverCompress {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.solverSuggest {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.solverSuggestLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.solverChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.solverChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface-raised);
+}
+.solverChip strong {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.solverChipNote {
+  font-size: 12px;
+  color: var(--ink-subtle);
+}
+.solverList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  justify-content: center;
+  max-height: 220px;
+  overflow-y: auto;
+  width: 100%;
+  padding: 4px;
+}
+.solverListWord {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+.solverMore {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
 }

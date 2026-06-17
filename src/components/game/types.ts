@@ -2,6 +2,7 @@ import type { TileState } from '../../lib/evaluate';
 export type { TileState };
 
 export const MAX_GUESSES = 6;
+/** Default word length (classic Wordle). Variant boards override per game. */
 export const WORD_LENGTH = 5;
 
 export type GameStatus =
@@ -18,8 +19,8 @@ export interface GameStats {
   gamesWon: number;
   currentStreak: number;
   maxStreak: number;
-  /** index 0..5 = solved in 1..6 guesses */
-  guessDistribution: [number, number, number, number, number, number];
+  /** index 0..n-1 = solved in 1..n guesses (length = max guesses for the mode) */
+  guessDistribution: number[];
 }
 
 export const EMPTY_STATS: GameStats = {
@@ -46,9 +47,11 @@ export interface Toast {
 }
 
 export interface GameState {
-  answer: string; // uppercase, 5 chars; empty before INIT
-  guesses: string[]; // each uppercase, 5 chars
-  currentGuess: string; // uppercase, 0..5 chars
+  /** Target word length for this game (5 classic, 6 for /6-letter-wordle/, …). */
+  wordLength: number;
+  answer: string; // uppercase, wordLength chars; empty before INIT
+  guesses: string[]; // each uppercase, wordLength chars
+  currentGuess: string; // uppercase, 0..wordLength chars
   status: GameStatus;
   startedAt: number;
   stats: GameStats;
@@ -60,7 +63,13 @@ export interface GameState {
 }
 
 export type Action =
-  | { type: 'INIT'; answer: string; stats: GameStats; history: string[] }
+  | {
+      type: 'INIT';
+      answer: string;
+      stats: GameStats;
+      history: string[];
+      wordLength: number;
+    }
   | { type: 'TYPE_LETTER'; letter: string }
   | { type: 'BACKSPACE' }
   | { type: 'SUBMIT' }

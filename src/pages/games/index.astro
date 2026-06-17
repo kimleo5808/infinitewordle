@@ -1,0 +1,417 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const title = 'Wordle Games — Play Every Wordle Variant Free';
+const description =
+  'Play every Wordle variant in one place: 4 to 7-letter boards, Dordle, Quordle, Octordle and Sedecordle, plus a Wordle solver. All free, unlimited, no signup.';
+const keywords =
+  'wordle games, wordle variants, games like wordle, wordle spinoffs, unlimited wordle games, multi wordle';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const byBoard = [
+  { name: 'Wordle', href: '/', boards: 1, guesses: 6, level: 'Easy', lv: 1, desc: 'The original — guess one hidden five-letter word in six tries.' },
+  { name: 'Dordle', href: '/dordle/', boards: 2, guesses: 7, level: 'Medium', lv: 2, desc: 'Two words at once; a single guess fills both boards.' },
+  { name: 'Quordle', href: '/quordle/', boards: 4, guesses: 9, level: 'Hard', lv: 3, desc: 'Four words in nine guesses — the multi-board classic.' },
+  { name: 'Octordle', href: '/octordle/', boards: 8, guesses: 13, level: 'Very Hard', lv: 4, desc: 'Eight words in thirteen guesses for hardcore players.' },
+  { name: 'Sedecordle', href: '/sedecordle/', boards: 16, guesses: 21, level: 'Expert', lv: 5, desc: 'Sixteen words in twenty-one guesses — the ultimate marathon.' },
+];
+
+const byLetter = [
+  { name: '4 Letter Wordle', href: '/4-letter-wordle/', letters: 4, level: 'Easiest', lv: 1, desc: 'Shorter words, faster rounds — great for beginners and kids.' },
+  { name: 'Infinite Wordle', href: '/', letters: 5, level: 'Classic', lv: 2, desc: 'The standard five-letter game, unlimited and no signup.' },
+  { name: '6 Letter Wordle', href: '/6-letter-wordle/', letters: 6, level: 'Harder', lv: 3, desc: 'One extra letter, the same six guesses.' },
+  { name: '7 Letter Wordle', href: '/7-letter-wordle/', letters: 7, level: 'Hardest', lv: 4, desc: 'Seven letters in six guesses — true hard mode.' },
+];
+
+const allGames = [...byBoard, ...byLetter.filter((g) => g.letters !== 5)];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Wordle Games',
+  url: `${siteUrl}/games/`,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: allGames.map((g, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'WebApplication',
+        name: g.name,
+        url: new URL(g.href, siteUrl).toString(),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Web',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+    })),
+  },
+};
+
+const faqs = [
+  {
+    q: 'What is the difference between Dordle, Quordle, Octordle, and Sedecordle?',
+    a: 'They are the same game at different scales. Dordle has 2 boards, Quordle 4, Octordle 8, and Sedecordle 16 — and the guess budget grows with them (7, 9, 13, and 21). Every guess you type is scored on all of that game’s boards at once.',
+  },
+  {
+    q: 'Which Wordle variant is the hardest?',
+    a: 'Sedecordle, with sixteen words to solve at the same time, is the most demanding — not because any single word is hard, but because tracking sixteen boards at once is. Octordle is the next step down.',
+  },
+  {
+    q: 'What is the easiest Wordle variant for beginners?',
+    a: '4 Letter Wordle is the gentlest — shorter words mean fewer possibilities and faster rounds. After that, the standard five-letter Infinite Wordle and Dordle are friendly next steps.',
+  },
+  {
+    q: 'Are all these Wordle games free?',
+    a: 'Yes. Every game and tool here is completely free, with no signup and no app download. We may show occasional ads to cover hosting, but the games are always free to play.',
+  },
+  {
+    q: 'Can I play these Wordle games on mobile?',
+    a: 'Yes. Every variant runs in any modern mobile browser. Boards and keyboards scale to fit phone screens, including the larger multi-board games.',
+  },
+  {
+    q: 'Are these the same as the official Wordle?',
+    a: 'No. These are independent games inspired by the Wordle mechanic, not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <h1 class="hero__title">Wordle Games</h1>
+        <p class="hero__sub">
+          Every Wordle variant in one place — from a quick four-letter round to
+          a sixteen-board marathon, plus a solver for when you get stuck. All
+          free, all unlimited, no signup.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · By board count</p>
+        <h2 class="section-h2">Wordle by Board Count: the Difficulty Ladder</h2>
+        <p>
+          The multi-board Wordle games are the same puzzle scaled up: you solve
+          more hidden words from one shared set of guesses. The more boards, the
+          harder it gets. Here they are from easiest to hardest:
+        </p>
+
+        <ol class="ladder">
+          {byBoard.map((g) => (
+            <li class={`rung lv-${g.lv}`}>
+              <a href={g.href} class="rung__link">
+                <img
+                  src={`/thumbs/boards-${g.boards}.svg`}
+                  class="rung__thumb"
+                  width="92"
+                  height="60"
+                  alt={`${g.name} board layout`}
+                  loading="lazy"
+                />
+                <span class="rung__body">
+                  <span class="rung__name">{g.name}</span>
+                  <span class="rung__meta">{g.boards} {g.boards === 1 ? 'board' : 'boards'} · {g.guesses} guesses</span>
+                </span>
+                <span class={`badge badge-${g.lv}`}>{g.level}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · By letter count</p>
+        <h2 class="section-h2">Wordle by Letter Count</h2>
+        <p>
+          Prefer one board but a different word length? These change how long the
+          hidden word is — shorter is faster and friendlier, longer demands more
+          vocabulary. All keep the classic six guesses.
+        </p>
+        <div class="cards">
+          {byLetter.map((g) => (
+            <a href={g.href} class="card">
+              <img
+                src={`/thumbs/letters-${g.letters}.svg`}
+                class="card__thumb"
+                alt={`${g.name} board`}
+                loading="lazy"
+              />
+              <span class="card__chip">{g.letters} letters</span>
+              <strong class="card__name">{g.name}</strong>
+              <span class="card__desc">{g.desc}</span>
+              <span class={`badge badge-${g.lv}`}>{g.level}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Tools</p>
+        <h2 class="section-h2">Wordle Tools</h2>
+        <div class="cards">
+          <a href="/wordle-solver/" class="card">
+            <img src="/thumbs/solver.svg" class="card__thumb" alt="Wordle solver" loading="lazy" />
+            <span class="card__chip">Helper</span>
+            <strong class="card__name">Wordle Solver</strong>
+            <span class="card__desc">
+              Enter the colors from your guesses and get every possible answer
+              instantly, plus the best next guess ranked by what it rules out.
+            </span>
+            <span class="badge badge-1">Free tool</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Compare</p>
+        <h2 class="section-h2">Dordle vs Quordle vs Octordle vs Sedecordle</h2>
+        <p>
+          The four multi-board games share one mechanic and differ only in scale.
+          Here is the side-by-side:
+        </p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Game</th>
+                <th scope="col">Boards</th>
+                <th scope="col">Guesses</th>
+                <th scope="col">Guesses per word</th>
+                <th scope="col">Difficulty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Dordle</th><td>2</td><td>7</td><td>3.5</td><td>Medium</td></tr>
+              <tr><th scope="row">Quordle</th><td>4</td><td>9</td><td>2.25</td><td>Hard</td></tr>
+              <tr><th scope="row">Octordle</th><td>8</td><td>13</td><td>1.6</td><td>Very Hard</td></tr>
+              <tr><th scope="row">Sedecordle</th><td>16</td><td>21</td><td>1.3</td><td>Expert</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Notice the guesses-per-word column shrink as boards grow — that is why
+          bigger boards reward broad, information-first openings over the urge to
+          finish whichever word looks closest.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · How to choose</p>
+        <h2 class="section-h2">Which Wordle Game Should You Play?</h2>
+        <p>
+          If you are new to Wordle variants, start in the middle and move
+          outward. The standard <a href="/">five-letter Infinite Wordle</a> is
+          the reference point everything else is measured against. From there:
+        </p>
+        <ul class="features">
+          <li><strong>Want it easier or quicker?</strong> Drop to <a href="/4-letter-wordle/">4 Letter Wordle</a> for short, fast rounds, ideal for beginners, kids, and English learners.</li>
+          <li><strong>Want a tougher single word?</strong> Step up to <a href="/6-letter-wordle/">6 Letter</a> or <a href="/7-letter-wordle/">7 Letter Wordle</a> — same six guesses, a longer word to crack.</li>
+          <li><strong>Want to juggle several words?</strong> Climb the board ladder: <a href="/dordle/">Dordle</a> (2) → <a href="/quordle/">Quordle</a> (4) → <a href="/octordle/">Octordle</a> (8) → <a href="/sedecordle/">Sedecordle</a> (16). Each doubles the words you track at once.</li>
+          <li><strong>Stuck mid-game?</strong> The <a href="/wordle-solver/">Wordle Solver</a> filters the answer list from your clues and suggests the strongest next guess.</li>
+        </ul>
+        <p>
+          The hardest game here is Sedecordle, but "hardest" mostly means most to
+          keep track of. If a sixteen-board grid feels overwhelming, Quordle and
+          Octordle deliver most of the multi-board thrill in a shorter sitting.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Games like Wordle</p>
+        <h2 class="section-h2">Looking for Games Like Wordle?</h2>
+        <p>
+          Every game on this page is a true Wordle variant — same green, yellow,
+          and gray guessing, just scaled by board count or word length. If you
+          enjoy the daily-guessing format, the closest experience here is
+          unlimited play: try <a href="/unlimited/">Wordle Unlimited</a> for
+          back-to-back rounds, or <a href="/unblocked/">Wordle Unblocked</a> to
+          play on a school or work network. New to the rules entirely? Start with
+          the <a href="/how-to-play/">how-to-play guide</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 24px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(40px, 6vw, 56px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 560px; margin: 0; font-size: 17px; line-height: 1.55; color: var(--ink-muted); }
+
+  /* Difficulty badges (shared) */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .badge::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lv-color, var(--accent));
+  }
+  .badge-1 { --lv-color: #6aaa64; }
+  .badge-2 { --lv-color: #9abb4f; }
+  .badge-3 { --lv-color: #c9b458; }
+  .badge-4 { --lv-color: #d98e48; }
+  .badge-5 { --lv-color: #c2503f; }
+
+  /* Board-count difficulty ladder */
+  .ladder { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .rung__link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--surface-raised);
+    text-decoration: none;
+    transition: border-color 150ms ease, transform 80ms ease;
+  }
+  .rung__link:hover { border-color: var(--lv-color, var(--accent)); transform: translateX(2px); }
+  .lv-1 .rung__link { --lv-color: #6aaa64; }
+  .lv-2 .rung__link { --lv-color: #9abb4f; }
+  .lv-3 .rung__link { --lv-color: #c9b458; }
+  .lv-4 .rung__link { --lv-color: #d98e48; }
+  .lv-5 .rung__link { --lv-color: #c2503f; }
+  .rung__thumb {
+    width: 92px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 4px;
+    object-fit: contain;
+  }
+  .rung__body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .rung__name { font-family: var(--font-display); font-style: italic; font-size: 20px; color: var(--ink); }
+  .rung__meta { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  /* Card grids */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--surface-raised);
+    text-decoration: none;
+    transition: border-color 150ms ease, transform 80ms ease;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card__thumb {
+    align-self: center;
+    height: 60px;
+    width: auto;
+    max-width: 100%;
+    margin-bottom: 2px;
+  }
+  .card__chip {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: var(--code-bg);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .card__name { font-family: var(--font-display); font-style: italic; font-size: 21px; color: var(--ink); }
+  .card__desc { font-size: 14px; line-height: 1.55; color: var(--ink-muted); flex: 1; }
+
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare-table th, .compare-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--rule); }
+  .compare-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-top: 1px solid var(--rule); }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 560px) {
+    .rung__thumb { width: 68px; height: 46px; }
+    .rung__link { gap: 12px; padding: 12px; }
+  }
+</style>

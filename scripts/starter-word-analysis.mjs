@@ -1,9 +1,11 @@
-// Starter-word analysis for Infinite Wordle homepage.
+// Starter-word analysis for Infinite Wordle.
 // Produces the "Top 10 Best Starter Words" unique-asset dataset
 // referenced by SEO_CONTENT_PLAN.md §3 Section 4.
 //
-// Run:  node scripts/starter-word-analysis.mjs
-// Output: src/data/starter-words.json
+// Run:  node scripts/starter-word-analysis.mjs          (5-letter, default)
+//       node scripts/starter-word-analysis.mjs 6        (6-letter variant)
+// Input:  src/data/answers.json (len 5) or answers-<N>.json (other lengths)
+// Output: src/data/starter-words.json or starter-words-<N>.json
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,8 +14,12 @@ import { dirname, join } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
+const LEN = parseInt(process.argv[2] || '5', 10);
+const ANSWERS_FILE = LEN === 5 ? 'answers.json' : `answers-${LEN}.json`;
+const OUT_FILE = LEN === 5 ? 'starter-words.json' : `starter-words-${LEN}.json`;
+
 const ANSWERS = JSON.parse(
-  readFileSync(join(ROOT, 'src/data/answers.json'), 'utf8')
+  readFileSync(join(ROOT, 'src/data', ANSWERS_FILE), 'utf8')
 ).map((w) => w.toUpperCase());
 
 const N = ANSWERS.length;
@@ -43,15 +49,15 @@ const topLetters = letterFreq.slice(0, 5).map((x) => x.letter);
 
 // --- 2. evaluateGuess (mirrors src/lib/evaluate.ts) ---
 function evaluateGuess(guess, answer) {
-  const result = [0, 0, 0, 0, 0]; // 2=correct, 1=present, 0=absent
+  const result = new Array(LEN).fill(0); // 2=correct, 1=present, 0=absent
   const remaining = answer.split('');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < LEN; i++) {
     if (guess[i] === answer[i]) {
       result[i] = 2;
       remaining[i] = null;
     }
   }
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < LEN; i++) {
     if (result[i] === 2) continue;
     const idx = remaining.indexOf(guess[i]);
     if (idx !== -1) {
@@ -84,7 +90,7 @@ for (let i = 0; i < ANSWERS.length; i++) {
   // Letters from top-5 set covered (unique)
   const uniqueLetters = new Set(guess.split(''));
   const topCovered = [...uniqueLetters].filter((l) => topLetters.includes(l));
-  const hasDuplicate = uniqueLetters.size < 5;
+  const hasDuplicate = uniqueLetters.size < LEN;
 
   scores.push({
     word: guess,
@@ -148,7 +154,7 @@ const out = {
 };
 
 writeFileSync(
-  join(ROOT, 'src/data/starter-words.json'),
+  join(ROOT, 'src/data', OUT_FILE),
   JSON.stringify(out, null, 2),
   'utf8'
 );

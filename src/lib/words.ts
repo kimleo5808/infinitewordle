@@ -1,44 +1,71 @@
-import answersJson from '../data/answers.json';
-import { WORD_LENGTH } from './evaluate';
+// Length-parameterized word data. Each word list is a separate dynamic import
+// so a page only downloads the data for the length it actually plays
+// (the homepage never ships the 6-letter pool, and vice versa).
 
-const ANSWERS: readonly string[] = (answersJson as string[]).map((w) =>
-  w.toUpperCase()
-);
+type JsonModule = { default: string[] };
+type Loader = () => Promise<JsonModule>;
+
+const ANSWER_LOADERS: Record<number, Loader> = {
+  4: () => import('../data/answers-4.json'),
+  5: () => import('../data/answers.json'),
+  6: () => import('../data/answers-6.json'),
+  7: () => import('../data/answers-7.json'),
+};
+
+const GUESS_LOADERS: Record<number, Loader> = {
+  4: () => import('../data/valid-guesses-4.json'),
+  5: () => import('../data/valid-guesses.json'),
+  6: () => import('../data/valid-guesses-6.json'),
+  7: () => import('../data/valid-guesses-7.json'),
+};
 
 const RECENT_HISTORY_WINDOW = 20;
 
-export function getRandomAnswer(recentHistory: readonly string[] = []): string {
+const answerCache = new Map<number, Promise<readonly string[]>>();
+const guessCache = new Map<number, Promise<ReadonlySet<string>>>();
+
+function loadAnswers(length: number): Promise<readonly string[]> {
+  let cached = answerCache.get(length);
+  if (!cached) {
+    const loader = ANSWER_LOADERS[length];
+    if (!loader) throw new Error(`No answer pool configured for length ${length}`);
+    cached = loader().then((m) => m.default.map((w) => w.toUpperCase()));
+    answerCache.set(length, cached);
+  }
+  return cached;
+}
+
+function loadValidGuesses(length: number): Promise<ReadonlySet<string>> {
+  let cached = guessCache.get(length);
+  if (!cached) {
+    const loader = GUESS_LOADERS[length];
+    if (!loader) throw new Error(`No guess list configured for length ${length}`);
+    cached = loader().then((m) => new Set(m.default.map((w) => w.toUpperCase())));
+    guessCache.set(length, cached);
+  }
+  return cached;
+}
+
+export async function getRandomAnswer(
+  length: number,
+  recentHistory: readonly string[] = []
+): Promise<string> {
+  const answers = await loadAnswers(length);
   const recent = new Set(
     recentHistory.slice(-RECENT_HISTORY_WINDOW).map((w) => w.toUpperCase())
   );
-  const pool = ANSWERS.filter((w) => !recent.has(w));
-  const source = pool.length > 0 ? pool : ANSWERS;
+  const pool = answers.filter((w) => !recent.has(w));
+  const source = pool.length > 0 ? pool : answers;
   const idx = Math.floor(Math.random() * source.length);
   return source[idx]!;
 }
 
-export function isAnswer(word: string): boolean {
-  const w = word.toUpperCase();
-  return w.length === WORD_LENGTH && ANSWERS.includes(w);
-}
-
-let validGuessesPromise: Promise<ReadonlySet<string>> | null = null;
-
-export function loadValidGuesses(): Promise<ReadonlySet<string>> {
-  if (!validGuessesPromise) {
-    validGuessesPromise = import('../data/valid-guesses.json').then((m) => {
-      const arr = (m.default as string[]).map((w) => w.toUpperCase());
-      return new Set(arr);
-    });
-  }
-  return validGuessesPromise;
-}
-
-export async function isValidGuess(guess: string): Promise<boolean> {
+export async function isValidGuess(
+  guess: string,
+  length: number
+): Promise<boolean> {
   const g = guess.toUpperCase();
-  if (!/^[A-Z]{5}$/.test(g)) return false;
-  const set = await loadValidGuesses();
+  if (g.length !== length || !/^[A-Z]+$/.test(g)) return false;
+  const set = await loadValidGuesses(length);
   return set.has(g);
 }
-
-export { ANSWERS };

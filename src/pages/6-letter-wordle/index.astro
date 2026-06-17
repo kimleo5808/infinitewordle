@@ -1,0 +1,710 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+import starterData from '../../data/starter-words-6.json';
+
+const title = '6 Letter Wordle — Play Unlimited Free Online';
+const description =
+  'Play 6 Letter Wordle free and unlimited. Guess the hidden six-letter word in six tries — no daily limit, no signup, on desktop or mobile.';
+const keywords =
+  '6 letter wordle, six letter wordle, 6 letter wordle unlimited, 6 letter word game, wordle 6 letters, six letter word game';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const poolSize = starterData.poolSize;
+const topCoveragePct = starterData.topCoveragePct;
+const meanElim = starterData.meanEliminationPct;
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+
+const howToSteps = [
+  {
+    name: 'Type a six-letter starter word',
+    text: 'Any valid six-letter English word works for your opening move. Pick one that covers common letters — see our data-backed picks below.',
+  },
+  {
+    name: 'Read the color clues',
+    text: 'After you press Enter, each tile flips: green means right letter and right spot, yellow means right letter but wrong spot, and gray means the letter is not in the word.',
+  },
+  {
+    name: 'Refine your next guess',
+    text: 'Lock in the greens, move the yellow letters to a new position, and avoid the grays. Every guess narrows the hidden six-letter word.',
+  },
+  {
+    name: 'Solve within six tries',
+    text: 'The word is longer, but you still get only six guesses. The earlier you crack it, the better your stats.',
+  },
+  {
+    name: 'Start a new puzzle instantly',
+    text: 'Win or lose, click New Game for a fresh 6 Letter Wordle round. No daily reset, no waiting.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is 6 Letter Wordle free?',
+    a: 'Yes. 6 Letter Wordle is completely free to play with no signup, no app download, and no premium tier. We may show occasional ads to cover hosting, but the game itself is always free.',
+  },
+  {
+    q: 'How many guesses do you get in 6 Letter Wordle?',
+    a: 'Six. This surprises a lot of players: even though the word is one letter longer, you still get the same six tries as the classic five-letter game. The longer word with the same number of guesses is exactly what makes 6 Letter Wordle a step up in challenge.',
+  },
+  {
+    q: 'Is 6 Letter Wordle harder than the 5-letter version?',
+    a: `Moderately. There are more possible six-letter words than five-letter ones, so your first two guesses lock down less of the board. But the color feedback works identically, and common words are still very solvable. Our answer pool holds ${poolSize.toLocaleString()} common six-letter words, chosen to feel fair rather than punishing.`,
+  },
+  {
+    q: 'Can I play 6 Letter Wordle unlimited?',
+    a: 'Yes. There is no one-puzzle-per-day cap. Click New Game after any round and a fresh six-letter puzzle starts immediately, so you can play 6 Letter Wordle unlimited times in a single sitting.',
+  },
+  {
+    q: 'What is a good six-letter starting word?',
+    a: 'Our analysis ranks SATIRE first because it covers five of the most frequent letters (A, E, I, R, S) with no repeats. SLATER, TRADES, and RAISED are also near-optimal. See the data-backed table above for the full top 10.',
+  },
+  {
+    q: 'Can I play 6 Letter Wordle on mobile?',
+    a: 'Yes. The game runs in any modern mobile browser — Safari, Chrome, Firefox, or Edge. The six-column board scales down to fit phone screens and uses an on-screen keyboard.',
+  },
+  {
+    q: 'Are my 6 Letter Wordle stats saved?',
+    a: 'Your win streak, total games, and average guesses save in your browser local storage, separately from the five-letter game. They persist between visits on the same browser but do not sync across devices.',
+  },
+  {
+    q: 'Is this affiliated with the official Wordle?',
+    a: 'No. 6 Letter Wordle is an independent word puzzle inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '6 Letter Wordle',
+  url: `${siteUrl}/6-letter-wordle/`,
+  description:
+    'Play 6 Letter Wordle free and unlimited — guess the hidden six-letter word in six tries, no daily limit, no signup.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play 6 Letter Wordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: '6 Letter Wordle', item: `${siteUrl}/6-letter-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    {/* === HERO === */}
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">6 Letter Wordle</h1>
+        <p class="hero__sub">
+          Guess the hidden six-letter word in six tries — play unlimited
+          rounds, no daily wait, no signup.
+        </p>
+
+        <div class="game-reservation">
+          <GameBoard client:load wordLength={6} shareTitle="Infinite Wordle (6 Letters)" />
+        </div>
+      </div>
+    </section>
+
+    {/* === Section 1: What Is === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is 6 Letter Wordle?</h2>
+        <p class="lead">
+          6 Letter Wordle is a free, unlimited word puzzle where you guess a
+          hidden six-letter word in six tries. It uses the same green, yellow,
+          and gray color feedback as the classic Wordle — the answer is just
+          one letter longer.
+        </p>
+        <p>
+          The rules carry over exactly. Green tiles mean the letter is in the
+          right position, yellow tiles mean the letter is in the word but in
+          the wrong place, and gray tiles mean the letter is not in the word at
+          all. With {poolSize.toLocaleString()} common six-letter answers in our
+          word pool, every round is a fresh puzzle. You can play 6 Letter Wordle
+          unlimited times in any modern browser, on desktop or mobile — no app
+          download and no account required.
+        </p>
+      </div>
+    </section>
+
+    {/* === Section 2: How to Play === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play 6 Letter Wordle in 5 Steps</h2>
+
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              6 Letter Wordle saves your win streak and average guesses in your
+              browser, kept separate from the five-letter game — so your
+              six-letter stats build their own history.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    {/* === Section 3: 6 vs 5 Comparison === */}
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">6 Letter Wordle vs the Classic 5-Letter Wordle</h2>
+        <p>
+          If you have only ever played the five-letter game, here is exactly
+          what changes — and what stays the same — when you move up to 6 Letter
+          Wordle:
+        </p>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">6 Letter Wordle</th>
+                <th scope="col">Classic 5-Letter Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Word length</th>
+                <td class="compare-table__us">6 letters</td>
+                <td>5 letters</td>
+              </tr>
+              <tr>
+                <th scope="row">Guesses allowed</th>
+                <td class="compare-table__us">6</td>
+                <td>6</td>
+              </tr>
+              <tr>
+                <th scope="row">Answer pool</th>
+                <td class="compare-table__us">{poolSize.toLocaleString()} words</td>
+                <td>~2,300 words</td>
+              </tr>
+              <tr>
+                <th scope="row">Daily limit</th>
+                <td class="compare-table__us">None (unlimited)</td>
+                <td>1 per day (official)</td>
+              </tr>
+              <tr>
+                <th scope="row">Color feedback</th>
+                <td class="compare-table__us">Green / yellow / gray</td>
+                <td>Green / yellow / gray</td>
+              </tr>
+              <tr>
+                <th scope="row">Difficulty</th>
+                <td class="compare-table__us">Moderately harder</td>
+                <td>Baseline</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The honest takeaway: a sixth letter does not make the game dramatically
+          harder, but it does change how it feels. There are more possible
+          answers, so your opening guesses lock down a smaller share of the
+          board. The real shift is that six letters leave room for visible
+          prefixes and suffixes — chunks like <strong>PRE-</strong>,
+          <strong>-TION</strong>, or <strong>-MENT</strong> that a five-letter
+          grid simply cannot hold. Learning to spot those patterns is the core
+          skill of 6 Letter Wordle.
+        </p>
+      </div>
+    </section>
+
+    {/* === Section 4: Best Starter Words (UNIQUE ASSET) === */}
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">The Best Six-Letter Starter Words (Data-Backed)</h2>
+        <p>
+          We analyzed all {poolSize.toLocaleString()} common six-letter answers
+          in our pool to find which opening guesses eliminate the most
+          possibilities. Five letters — <strong>{topLetters.join(', ')}</strong>
+          — appear in {topCoveragePct}% of every answer, so a starter word that
+          covers them unlocks the most information from a single guess.
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Word</th>
+                <th scope="col">Top Letters Covered</th>
+                <th scope="col">Avg Pool Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) /
+                    Math.max(eliminationMax - eliminationMin, 0.001)) *
+                    80 +
+                  20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>SATIRE</strong> tops the ranking because it covers all five of
+          the most frequent letters (A, E, I, R, S) without repeating any. Notice
+          that every word in the top 10 contains S — six-letter answers very
+          often end in S, whether as a plural or a verb form. The lesson holds
+          across the board: open with six different letters, weight toward
+          vowels, and avoid any opener that wastes a slot on a repeated letter.
+        </p>
+        <p class="method">
+          📝 Method: for each candidate we computed the average number of answers
+          that would remain consistent with the resulting color feedback. The
+          fewer words left, the higher the elimination percentage. The mean
+          across the whole pool is {meanElim}%, so every word in our top 10 beats
+          the average opener by roughly three percentage points. Data source: our
+          {' '}{poolSize.toLocaleString()}-word answer pool, regenerable via
+          <code>scripts/starter-word-analysis.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    {/* === Section 5: Worked Example (SVG) === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Walkthrough</p>
+        <h2 class="section-h2">Watch a 6 Letter Wordle Get Solved</h2>
+        <p>
+          Here is a complete round solved in three guesses, so you can see how
+          the color clues compound. The hidden word is <strong>PLANET</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src="/6-letter-wordle-example.svg"
+            width="329"
+            height="329"
+            alt="A 6 Letter Wordle board solving the word PLANET in three guesses: STARED, PANELS, then PLANET."
+            loading="lazy"
+          />
+          <figcaption>
+            Three guesses — STARED → PANELS → PLANET — solving the hidden word in
+            three of six tries.
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">STARED.</strong>
+              <span class="step__text">
+                A strong opener covering A, E, R, S, T. The A and E come back
+                green (correct spots), while T turns yellow — it is in the word,
+                just not in position two. S, R, and D are gray.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">PANELS.</strong>
+              <span class="step__text">
+                Keeping the green A and E, this guess tests P, N, and L. P lands
+                green in position one, and A, N, E, L all light up — the word is
+                nearly locked. Only the final letter is left to place.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">PLANET.</strong>
+              <span class="step__text">
+                With five letters confirmed and a T known to be in the word, the
+                only six-letter fit is PLANET — solved with three guesses to
+                spare.
+              </span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    {/* === Section 6: Pro Tips === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">5 Tips to Win More 6 Letter Wordle Games</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Master prefixes and suffixes.</strong>
+              Six letters are long enough to carry whole word-parts: PRE-, MIS-,
+              and UN- at the front, -TION, -MENT, -ABLE, and -INGS at the end.
+              When you confirm a couple of end letters, test a common ending
+              rather than guessing at random.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Spot common endings early.</strong>
+              A large share of six-letter answers end in -ING, -IER, -EST, or a
+              plain -S. If your greens cluster at the front of the word, bias
+              your next guess toward one of these endings.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Never waste a yellow letter.</strong>
+              A yellow tile is confirmed information: the right letter in the
+              wrong spot. Your next guess should always relocate it, never drop
+              it. With a longer word there are more positions to test.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <strong>Burn a guess on pure information when stuck.</strong>
+              If you have two yellows and no greens by guess three, play a word
+              with six entirely new letters. Eliminating letters often matters
+              more than confirming the ones you already have.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <strong>Watch for double letters.</strong>
+              Six-letter answers contain repeats more often than five-letter
+              ones — LETTER, COFFEE, BUTTON. If a guess late in the round is not
+              working, ask whether a letter could appear twice.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    {/* === Section 7: FAQ === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* === Section 8: Related === */}
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle (5 Letters)</strong>
+            <p class="related-card__body">
+              The classic five-letter game, with a data-backed top-10 starter
+              word ranking.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/4-letter-wordle/" class="related-card">
+            <strong class="related-card__title">4 Letter Wordle</strong>
+            <p class="related-card__body">
+              The easier, faster variant — fewer letters, same six guesses.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/7-letter-wordle/" class="related-card">
+            <strong class="related-card__title">7 Letter Wordle</strong>
+            <p class="related-card__body">
+              The hard-mode step up — seven letters, still only six guesses.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* === Hero (compact, above-the-fold game) === */
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 520px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* === Steps === */
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .step__num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  /* === Tables === */
+  .compare-table,
+  .starter-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table__us {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .starter-table th,
+  .starter-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .starter-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .starter-table__rank {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    width: 60px;
+    font-variant-numeric: tabular-nums;
+  }
+  .starter-table__word {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+    text-transform: uppercase;
+    width: 110px;
+  }
+  .letter-tiles { display: inline-flex; gap: 4px; }
+  .letter-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface-raised);
+  }
+  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .elim__pct {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 58px;
+  }
+  .elim__bar {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .elim__fill { display: block; height: 100%; background: var(--accent); }
+
+  .method { font-size: 14px; color: var(--ink-subtle); line-height: 1.6; }
+  .method code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* === Worked-example figure === */
+  .example {
+    margin: 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .example img {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+  }
+  .example figcaption {
+    font-size: 14px;
+    color: var(--ink-subtle);
+    text-align: center;
+    max-width: 420px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 700px) {
+    .starter-table__rank { font-size: 18px; width: 40px; }
+    .starter-table__word { font-size: 15px; width: 80px; letter-spacing: 0.1em; }
+  }
+</style>

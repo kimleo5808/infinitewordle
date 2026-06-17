@@ -1,0 +1,687 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+import starterData from '../../data/starter-words-4.json';
+
+const title = '4 Letter Wordle — Play Unlimited Free Online';
+const description =
+  'Play 4 Letter Wordle free and unlimited. Guess the hidden four-letter word in six tries — easier, faster, and great for kids and word-game beginners.';
+const keywords =
+  '4 letter wordle, four letter wordle, 4 letter wordle unlimited, 4 letter word game, wordle 4 letters, easy wordle';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const poolSize = starterData.poolSize;
+const topCoveragePct = starterData.topCoveragePct;
+const meanElim = starterData.meanEliminationPct;
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+
+const howToSteps = [
+  {
+    name: 'Type a four-letter starter word',
+    text: 'Any valid four-letter English word works for your opening move. Pick one that covers common vowels and consonants — see our data-backed picks below.',
+  },
+  {
+    name: 'Read the color clues',
+    text: 'After you press Enter, each tile flips: green means right letter and right spot, yellow means right letter but wrong spot, and gray means the letter is not in the word.',
+  },
+  {
+    name: 'Refine your next guess',
+    text: 'Lock in the greens, move the yellow letters to a new position, and avoid the grays. With only four tiles, each clue narrows the word fast.',
+  },
+  {
+    name: 'Solve within six tries',
+    text: 'You get six guesses for a four-letter word — plenty of room, which is what makes 4 Letter Wordle the most forgiving version of the game.',
+  },
+  {
+    name: 'Start a new puzzle instantly',
+    text: 'Win or lose, click New Game for a fresh 4 Letter Wordle round. No daily reset, no waiting.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is 4 Letter Wordle free?',
+    a: 'Yes. 4 Letter Wordle is completely free to play with no signup, no app download, and no premium tier. We may show occasional ads to cover hosting, but the game itself is always free.',
+  },
+  {
+    q: 'Is 4 Letter Wordle easier than the 5-letter version?',
+    a: 'Yes, noticeably. A four-letter word has far fewer possible combinations than a five-letter one, and you still get six guesses — so each clue rules out more of the board. That makes 4 Letter Wordle the most forgiving and beginner-friendly version of the game.',
+  },
+  {
+    q: 'How many guesses do you get in 4 Letter Wordle?',
+    a: 'Six, the same as the classic game. Because the word is shorter, six tries is generous — most players solve a four-letter puzzle in three or four guesses.',
+  },
+  {
+    q: 'Can I play 4 Letter Wordle unlimited?',
+    a: 'Yes. There is no one-puzzle-per-day cap. Click New Game after any round and a fresh four-letter puzzle starts immediately, so you can play 4 Letter Wordle unlimited times in a row.',
+  },
+  {
+    q: 'Is 4 Letter Wordle good for kids and English learners?',
+    a: 'Very. Four-letter words are short, common, and phonetically simple, so the game doubles as low-pressure spelling and vocabulary practice. Its forgiving difficulty makes it a friendly first word game for children and ESL learners.',
+  },
+  {
+    q: 'What is a good four-letter starting word?',
+    a: 'Our analysis ranks SALE first because it covers four high-frequency letters (A, E, L, S) with no repeats. TEAS, SANE, and SEAT are also near-optimal. See the data-backed table above for the full top 10.',
+  },
+  {
+    q: 'Can I play on mobile?',
+    a: 'Yes. The game runs in any modern mobile browser. The four-column board scales to fit phone screens and uses an on-screen keyboard, so the short word stays easy to read and tap.',
+  },
+  {
+    q: 'Is this affiliated with the official Wordle?',
+    a: 'No. 4 Letter Wordle is an independent word puzzle inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '4 Letter Wordle',
+  url: `${siteUrl}/4-letter-wordle/`,
+  description:
+    'Play 4 Letter Wordle free and unlimited — guess the hidden four-letter word in six tries, no daily limit, no signup.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play 4 Letter Wordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: '4 Letter Wordle', item: `${siteUrl}/4-letter-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">4 Letter Wordle</h1>
+        <p class="hero__sub">
+          Guess the hidden four-letter word in six tries — the easy, fast,
+          unlimited version. No daily wait, no signup.
+        </p>
+
+        <div class="game-reservation">
+          <GameBoard client:load wordLength={4} shareTitle="Infinite Wordle (4 Letters)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is 4 Letter Wordle?</h2>
+        <p class="lead">
+          4 Letter Wordle is a free, unlimited word puzzle where you guess a
+          hidden four-letter word in six tries. It uses the same green, yellow,
+          and gray color feedback as the classic Wordle — the word is just one
+          letter shorter, which makes it the easiest version to pick up.
+        </p>
+        <p>
+          The rules are identical. Green tiles mean the letter is in the right
+          position, yellow tiles mean the letter is in the word but in the wrong
+          place, and gray tiles mean the letter is not in the word at all. With
+          {poolSize.toLocaleString()} common four-letter answers in our pool,
+          every round is a fresh puzzle. You can play 4 Letter Wordle unlimited
+          times in any modern browser, on desktop or mobile — no app download
+          and no account required.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play 4 Letter Wordle in 5 Steps</h2>
+
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              4 Letter Wordle keeps its own win streak and average-guess stats
+              in your browser, separate from the other board sizes — so your
+              four-letter record builds independently.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">4 Letter Wordle vs the Classic 5-Letter Wordle</h2>
+        <p>
+          If the standard five-letter game feels like a grind, here is exactly
+          what changes when you drop to 4 Letter Wordle:
+        </p>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">4 Letter Wordle</th>
+                <th scope="col">Classic 5-Letter Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Word length</th>
+                <td class="compare-table__us">4 letters</td>
+                <td>5 letters</td>
+              </tr>
+              <tr>
+                <th scope="row">Guesses allowed</th>
+                <td class="compare-table__us">6</td>
+                <td>6</td>
+              </tr>
+              <tr>
+                <th scope="row">Answer pool</th>
+                <td class="compare-table__us">{poolSize.toLocaleString()} words</td>
+                <td>~2,300 words</td>
+              </tr>
+              <tr>
+                <th scope="row">Daily limit</th>
+                <td class="compare-table__us">None (unlimited)</td>
+                <td>1 per day (official)</td>
+              </tr>
+              <tr>
+                <th scope="row">Difficulty</th>
+                <td class="compare-table__us">Easiest / most forgiving</td>
+                <td>Baseline</td>
+              </tr>
+              <tr>
+                <th scope="row">Best for</th>
+                <td class="compare-table__us">Beginners, kids, quick rounds</td>
+                <td>Daily ritual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The takeaway: with one fewer tile but the same six guesses, 4 Letter
+          Wordle is the most beginner-friendly version of the game. There are
+          far fewer four-letter words to sort through, so each clue eliminates a
+          bigger share of the board and rounds end quickly. That makes it ideal
+          for younger players, English learners, and anyone who wants a fast,
+          low-pressure word puzzle between tasks.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">The Best Four-Letter Starter Words (Data-Backed)</h2>
+        <p>
+          We analyzed all {poolSize.toLocaleString()} common four-letter answers
+          in our pool to find which opening guesses eliminate the most
+          possibilities. Five letters — <strong>{topLetters.join(', ')}</strong>
+          — appear in {topCoveragePct}% of every answer, so a starter word that
+          covers them learns the most from a single guess.
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Word</th>
+                <th scope="col">Top Letters Covered</th>
+                <th scope="col">Avg Pool Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) /
+                    Math.max(eliminationMax - eliminationMin, 0.001)) *
+                    80 +
+                  20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>SALE</strong> tops the ranking because it packs four
+          high-frequency letters (A, E, L, S) into four tiles with no repeats —
+          and with only four slots, an opener that wastes one on a duplicate
+          letter costs you a quarter of your information. Don't reuse five-letter
+          openers like CRANE or SLATE here; the math is different for shorter
+          words.
+        </p>
+        <p class="method">
+          📝 Method: for each candidate we computed the average number of answers
+          that would remain consistent with the resulting color feedback. The
+          fewer words left, the higher the elimination percentage. The mean
+          across the whole pool is {meanElim}%, so every word in our top 10 beats
+          the average opener handily. Data source: our
+          {' '}{poolSize.toLocaleString()}-word answer pool, regenerable via
+          <code>scripts/starter-word-analysis.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Walkthrough</p>
+        <h2 class="section-h2">Watch a 4 Letter Wordle Get Solved</h2>
+        <p>
+          Here is a complete round solved in three guesses, so you can see how
+          fast a four-letter puzzle falls. The hidden word is <strong>LANE</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src="/4-letter-wordle-example.svg"
+            width="223"
+            height="329"
+            alt="A 4 Letter Wordle board solving the word LANE in three guesses: SEAT, LEAN, then LANE."
+            loading="lazy"
+          />
+          <figcaption>
+            Three guesses — SEAT → LEAN → LANE — solving the hidden word in three
+            of six tries.
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">SEAT.</strong>
+              <span class="step__text">
+                A vowel-heavy opener. E and A both turn yellow — they are in the
+                word but misplaced — while S and T are gray and ruled out.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">LEAN.</strong>
+              <span class="step__text">
+                This relocates E and A and tests L and N. L lands green in
+                position one; E, A, and N all light up as in-word. With four
+                tiles, that is almost the whole puzzle.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">LANE.</strong>
+              <span class="step__text">
+                Re-ordering the confirmed letters leaves exactly one valid
+                four-letter word — LANE — solved with three guesses to spare.
+              </span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">5 Tips to Win More 4 Letter Wordle Games</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Open with two vowels.</strong>
+              Four-letter words lean heavily on vowels. An opener like SALE or
+              TEAS that tests two vowels at once narrows the pool faster than in
+              the five-letter game.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Never repeat a letter in your opener.</strong>
+              With only four tiles, a duplicate letter wastes 25% of your guess.
+              Keep all four letters different until you have a reason not to.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Watch for double letters in the answer.</strong>
+              Short words make repeats common — BOOK, BELL, EASE, DOLL. If a
+              guess late in the round will not resolve, ask whether a letter
+              could appear twice.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <strong>Never waste a yellow letter.</strong>
+              A yellow tile is a confirmed letter in the wrong spot. With four
+              positions there are only a few places left to try — relocate it
+              rather than dropping it.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <strong>Use it as spelling practice.</strong>
+              Because the words are short and common, 4 Letter Wordle is a great
+              low-stakes way for kids and language learners to build vocabulary
+              and pattern recognition one quick round at a time.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle (5 Letters)</strong>
+            <p class="related-card__body">
+              The classic five-letter game, with a data-backed top-10 starter
+              word ranking.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/6-letter-wordle/" class="related-card">
+            <strong class="related-card__title">6 Letter Wordle</strong>
+            <p class="related-card__body">
+              Ready for a step up? Same six guesses, a longer word, its own
+              starter data.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/unlimited/" class="related-card">
+            <strong class="related-card__title">Wordle Unlimited</strong>
+            <p class="related-card__body">
+              Endless five-letter puzzles with no daily cap and no signup.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 520px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .step__num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .compare-table,
+  .starter-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table__us {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .starter-table th,
+  .starter-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .starter-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .starter-table__rank {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    width: 60px;
+    font-variant-numeric: tabular-nums;
+  }
+  .starter-table__word {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+    text-transform: uppercase;
+    width: 110px;
+  }
+  .letter-tiles { display: inline-flex; gap: 4px; }
+  .letter-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface-raised);
+  }
+  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .elim__pct {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 58px;
+  }
+  .elim__bar {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .elim__fill { display: block; height: 100%; background: var(--accent); }
+
+  .method { font-size: 14px; color: var(--ink-subtle); line-height: 1.6; }
+  .method code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .example {
+    margin: 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .example img { width: 100%; max-width: 220px; height: auto; }
+  .example figcaption {
+    font-size: 14px;
+    color: var(--ink-subtle);
+    text-align: center;
+    max-width: 420px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 700px) {
+    .starter-table__rank { font-size: 18px; width: 40px; }
+    .starter-table__word { font-size: 15px; width: 80px; letter-spacing: 0.1em; }
+  }
+</style>

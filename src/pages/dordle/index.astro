@@ -1,0 +1,464 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MultiGameBoard from '../../components/game/MultiGameBoard.tsx';
+import starterData from '../../data/starter-words.json';
+
+const title = 'Dordle — Play Two Wordles at Once, Free & Unlimited';
+const description =
+  'Play Dordle free and unlimited: solve two hidden five-letter words at the same time in seven guesses. One guess fills both boards. No daily limit, no signup.';
+const keywords =
+  'dordle, dordle unlimited, dordle game, two wordle, double wordle, play dordle free';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const top = starterData.top10NoDuplicateLetters.slice(0, 6);
+const topLetters = starterData.topLetters;
+const eliminationMax = Math.max(...top.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top.map((w) => w.eliminationPct));
+
+const howToSteps = [
+  {
+    name: 'Type one five-letter guess',
+    text: 'Your guess is entered into both boards at the same time. Pick a strong opener that gathers letter clues for two words at once.',
+  },
+  {
+    name: 'Read both boards',
+    text: 'Each board colors your guess independently: green for the right letter in the right spot, yellow for a right letter in the wrong spot, gray for a letter not in that word.',
+  },
+  {
+    name: 'Track two words in parallel',
+    text: 'The same letter can be green on the left board and gray on the right. The keyboard strip under each key shows its status on each board.',
+  },
+  {
+    name: 'Solve both within seven guesses',
+    text: 'You get seven tries — one more than Wordle — but you must crack both hidden words. A board freezes once you solve it.',
+  },
+  {
+    name: 'Start a new Dordle instantly',
+    text: 'Win or lose, click New Game for two fresh words. No daily reset, no waiting.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What is Dordle?',
+    a: 'Dordle is a Wordle variant where you solve two hidden five-letter words at the same time. Every guess you type is entered into both boards at once, and you have seven guesses to crack both.',
+  },
+  {
+    q: 'How many guesses do you get in Dordle?',
+    a: 'Seven — one more than the six you get in standard Wordle. The extra guess accounts for the fact that you are solving two words instead of one, which makes Dordle harder overall despite the larger budget.',
+  },
+  {
+    q: 'Does one guess apply to both boards?',
+    a: 'Yes. There is a single input row; whatever five-letter word you submit is scored against both hidden words independently and appears on both boards at the same time.',
+  },
+  {
+    q: 'What happens when I solve one board?',
+    a: 'The solved board freezes and dims so you can focus on the remaining word. Your later guesses keep filling the unsolved board until you crack it or run out of tries.',
+  },
+  {
+    q: 'How does the keyboard work with two boards?',
+    a: 'Each letter key has a thin status strip split into two segments — the left segment shows that letter’s state on the left board, the right segment shows it on the right board. That lets one key carry clues for both words at once.',
+  },
+  {
+    q: 'Can I play Dordle unlimited?',
+    a: 'Yes. There is no one-puzzle-per-day cap. Click New Game after any round and two fresh words load immediately, so you can play Dordle unlimited times in a row.',
+  },
+  {
+    q: 'Is Dordle harder than Wordle?',
+    a: 'Yes. Even with seven guesses, solving two words from one set of guesses is harder than solving a single word in six. You have to balance information across both boards instead of optimizing for one.',
+  },
+  {
+    q: 'Is this affiliated with the official Wordle?',
+    a: 'No. Dordle is an independent puzzle inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Dordle',
+  url: `${siteUrl}/dordle/`,
+  description:
+    'Play Dordle free and unlimited — solve two hidden five-letter words at once in seven guesses.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play Dordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Dordle', item: `${siteUrl}/dordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">Dordle</h1>
+        <p class="hero__sub">
+          Two hidden words, one set of guesses. Solve both five-letter
+          puzzles in seven tries — unlimited, no signup.
+        </p>
+
+        <div class="game-reservation">
+          <MultiGameBoard
+            client:load
+            gameId="dordle"
+            boardCount={2}
+            maxGuesses={7}
+            shareTitle="Infinite Dordle"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is Dordle?</h2>
+        <p class="lead">
+          Dordle is a free, unlimited Wordle variant where you solve two hidden
+          five-letter words at the same time. Every guess you type is entered
+          into both boards at once, and you have seven guesses to crack both.
+        </p>
+        <p>
+          The color feedback is the classic Wordle system, scored separately for
+          each board: green means the right letter in the right spot, yellow
+          means a right letter in the wrong spot, and gray means the letter is
+          not in that word. Because one guess is judged against two different
+          answers, a letter can come back green on the left and gray on the
+          right. You can play Dordle unlimited times in any modern browser, on
+          desktop or mobile, with no app and no account.
+        </p>
+        <p>
+          Dordle was one of the earliest Wordle twists to catch on, back in early
+          2022, and the two-board format has stayed popular because it doubles
+          the puzzle without changing anything you already know. If you can solve
+          a Wordle, you can play Dordle on your first attempt — the only new
+          skill is splitting your attention across two grids and learning to read
+          a guess two ways at once. That makes it the natural first step from
+          single-board Wordle into the wider world of multi-board word games.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play Dordle in 5 Steps</h2>
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Dordle keeps its own win streak and average-guess stats in your
+              browser, separate from Wordle and Quordle.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">Dordle vs Wordle</h2>
+        <p>
+          Dordle keeps every Wordle rule and changes exactly one thing — the
+          number of words you are solving. Here is the side-by-side:
+        </p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">Dordle</th>
+                <th scope="col">Classic Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Words to solve</th><td class="compare-table__us">2 (side by side)</td><td>1</td></tr>
+              <tr><th scope="row">Guesses allowed</th><td class="compare-table__us">7</td><td>6</td></tr>
+              <tr><th scope="row">Word length</th><td class="compare-table__us">5 letters</td><td>5 letters</td></tr>
+              <tr><th scope="row">One guess, both boards</th><td class="compare-table__us">Yes</td><td>—</td></tr>
+              <tr><th scope="row">Daily limit</th><td class="compare-table__us">None (unlimited)</td><td>1 per day (official)</td></tr>
+              <tr><th scope="row">Difficulty</th><td class="compare-table__us">Harder</td><td>Baseline</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The catch is in the math: you get one extra guess but a second word to
+          solve, and both words must fall to the same sequence of guesses. That
+          forces a different mindset — every guess has to earn its keep on two
+          boards at once, not one.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">The Best Dordle Starter Words (Data-Backed)</h2>
+        <p>
+          In Dordle a strong opener matters twice over — it gathers clues for
+          both boards from a single line. We analyzed our five-letter answer
+          pool to rank the openers that eliminate the most possibilities. Five
+          letters — <strong>{topLetters.join(', ')}</strong> — appear in the
+          vast majority of answers, so a starter covering them does double duty.
+        </p>
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Word</th>
+                <th scope="col">Top Letters Covered</th>
+                <th scope="col">Avg Pool Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) /
+                    Math.max(eliminationMax - eliminationMin, 0.001)) * 80 + 20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A common Dordle plan is to spend your first two guesses on fixed,
+          letter-rich openers like <strong>{top[0]?.word}</strong> and a second
+          word covering the remaining vowels and consonants — building a wide
+          base of clues for both boards before you commit to solving either one.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Layout</p>
+        <h2 class="section-h2">What a Dordle Board Looks Like</h2>
+        <p>
+          Two five-letter grids sit side by side and share one keyboard. The
+          same guess appears on both, colored for each hidden word. Here the
+          guesses TRACE and CRANE have already solved the left word, while the
+          right word is still open:
+        </p>
+
+        <figure class="example">
+          <img
+            src="/dordle-example.svg"
+            width="322"
+            height="128"
+            alt="A Dordle board: two side-by-side grids sharing the guesses TRACE and CRANE, with the left word solved and the right still in progress."
+            loading="lazy"
+          />
+          <figcaption>
+            One guess feeds both grids. A solved board (left) freezes and dims so
+            you can focus on the other.
+          </figcaption>
+        </figure>
+
+        <p>
+          Look at the keyboard while you play: each letter key has a thin strip
+          split into two segments. The left segment shows that letter's status
+          on the left board and the right segment shows it on the right board —
+          so a single key can tell you a letter is confirmed in one word and
+          ruled out in the other. Once you train your eye to read those strips,
+          you stop guessing blind and start every line already knowing which
+          letters are still worth testing on the board you have left to solve.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">5 Tips to Win More Dordle Games</h2>
+        <p>
+          The jump from Wordle to Dordle is less about vocabulary and more about
+          sequencing — which board to attack, and when. These five habits make
+          the biggest difference once you are comfortable with the basics:
+        </p>
+        <ol class="tips">
+          <li class="tip"><span class="tip__num">01</span><div><strong>Open wide, then commit.</strong> Spend your first two guesses on letter-rich openers that serve both boards before you start solving either word. Early information is shared; late guesses are not.</div></li>
+          <li class="tip"><span class="tip__num">02</span><div><strong>Solve the clearer board first.</strong> When one board has more greens, finish it — that frees your remaining guesses to focus entirely on the harder word.</div></li>
+          <li class="tip"><span class="tip__num">03</span><div><strong>Read the keyboard strips.</strong> The split status strip under each key is the fastest way to see which letters are still live on the unsolved board.</div></li>
+          <li class="tip"><span class="tip__num">04</span><div><strong>Mind your guess budget.</strong> Seven guesses for two words is tighter than it sounds. Avoid spending a whole line confirming something you already know on one board.</div></li>
+          <li class="tip"><span class="tip__num">05</span><div><strong>Don't tunnel-vision.</strong> A guess that only helps the board you are staring at can waste a clue the other board badly needed. Check both before you press Enter.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/quordle/" class="related-card">
+            <strong class="related-card__title">Quordle</strong>
+            <p class="related-card__body">
+              The next step up — four words at once in nine guesses.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The classic single-board five-letter game, unlimited.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/6-letter-wordle/" class="related-card">
+            <strong class="related-card__title">6 Letter Wordle</strong>
+            <p class="related-card__body">
+              One board, one longer word — same six guesses.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 520px; margin: 0 0 4px; font-size: 15px; line-height: 1.4; color: var(--ink-muted); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .compare-table, .starter-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare-table th, .compare-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--rule); }
+  .compare-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table__us { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .starter-table th, .starter-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .starter-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .starter-table__rank { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--accent); width: 60px; font-variant-numeric: tabular-nums; }
+  .starter-table__word { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.15em; color: var(--ink); text-transform: uppercase; width: 110px; }
+  .letter-tiles { display: inline-flex; gap: 4px; }
+  .letter-tile { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--rule); border-radius: 2px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink); background: var(--surface-raised); }
+  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .elim__pct { font-family: var(--font-mono); font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 58px; }
+  .elim__bar { flex: 1; height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; min-width: 60px; }
+  .elim__fill { display: block; height: 100%; background: var(--accent); }
+
+  .example { margin: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .example img { width: 100%; max-width: 340px; height: auto; }
+  .example figcaption { font-size: 14px; color: var(--ink-subtle); text-align: center; max-width: 440px; line-height: 1.5; }
+
+  @media (max-width: 700px) {
+    .starter-table__rank { font-size: 18px; width: 40px; }
+    .starter-table__word { font-size: 15px; width: 80px; letter-spacing: 0.1em; }
+  }
+</style>

@@ -1,0 +1,466 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MultiGameBoard from '../../components/game/MultiGameBoard.tsx';
+import starterData from '../../data/starter-words.json';
+
+const title = 'Sedecordle — Play 16 Wordles at Once, Free & Unlimited';
+const description =
+  'Play Sedecordle free and unlimited: solve sixteen hidden five-letter words at the same time in twenty-one guesses. The ultimate multi-board Wordle marathon.';
+const keywords =
+  'sedecordle, sedecordle unlimited, sedecordle game, 16 wordle, sixteen wordle, play sedecordle free';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const top = starterData.top10NoDuplicateLetters.slice(0, 6);
+const topLetters = starterData.topLetters;
+const eliminationMax = Math.max(...top.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top.map((w) => w.eliminationPct));
+
+const howToSteps = [
+  {
+    name: 'Type one five-letter guess',
+    text: 'Your guess is entered into all sixteen boards at the same time, so a single word gathers clues for sixteen hidden answers at once.',
+  },
+  {
+    name: 'Scan all sixteen boards',
+    text: 'Each board scores your guess on its own with the usual green, yellow, and gray feedback. The four-by-four grid scrolls on smaller screens.',
+  },
+  {
+    name: 'Read the keyboard',
+    text: 'With sixteen boards, each key shows its best status across every word still in play — green if the letter is confirmed anywhere, so you always know which letters are live.',
+  },
+  {
+    name: 'Solve all sixteen within twenty-one guesses',
+    text: 'You get twenty-one tries to crack all sixteen words. Each board freezes as you solve it, so the field thins out as you go.',
+  },
+  {
+    name: 'Start a new Sedecordle instantly',
+    text: 'Win or lose, click New Game for sixteen fresh words. No daily reset, no waiting.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'What is Sedecordle?',
+    a: 'Sedecordle is a Wordle variant where you solve sixteen hidden five-letter words at the same time. Every guess is entered into all sixteen boards at once, and you have twenty-one guesses to crack them all. It is the largest of the mainstream multi-board Wordle games.',
+  },
+  {
+    q: 'How many guesses do you get in Sedecordle?',
+    a: 'Twenty-one. The convention is five base guesses plus one for each of the sixteen boards. It is a long game — a single round is a genuine marathon compared to a one-minute Wordle.',
+  },
+  {
+    q: 'How is Sedecordle different from Octordle?',
+    a: 'Sedecordle doubles Octordle again: sixteen boards instead of eight, and twenty-one guesses instead of thirteen. The challenge is less about any single word and more about tracking sixteen sets of clues at once without losing your place.',
+  },
+  {
+    q: 'Does one guess apply to all sixteen boards?',
+    a: 'Yes. There is a single input row; each five-letter word you submit is scored against all sixteen hidden answers independently and appears on all sixteen boards at the same time.',
+  },
+  {
+    q: 'How does the keyboard work with sixteen boards?',
+    a: 'Sixteen separate color segments per key would be too small to read, so the keyboard shows each letter’s best status across all the boards still in play — green if it is correct on any unsolved board, then yellow, then gray. It tells you at a glance which letters are still worth trying.',
+  },
+  {
+    q: 'Can I play Sedecordle unlimited?',
+    a: 'Yes. There is no one-puzzle-per-day cap here. Click New Game after any round and sixteen fresh words load immediately, so you can play Sedecordle unlimited times in a row.',
+  },
+  {
+    q: 'Any tips for such a big board?',
+    a: 'Spend your first four or five guesses on letter-rich words to light up as many boards as possible, then work the grid methodically — top-left to bottom-right — so you never lose track of which words you have already solved.',
+  },
+  {
+    q: 'Is this affiliated with the official Wordle or Sedecordle?',
+    a: 'No. This is an independent puzzle inspired by the sixteen-board mechanic. It is not affiliated with, endorsed by, or sponsored by their creators or The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Sedecordle',
+  url: `${siteUrl}/sedecordle/`,
+  description:
+    'Play Sedecordle free and unlimited — solve sixteen hidden five-letter words at once in twenty-one guesses.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play Sedecordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Sedecordle', item: `${siteUrl}/sedecordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">Sedecordle</h1>
+        <p class="hero__sub">
+          Sixteen hidden words, one set of guesses. Solve all sixteen
+          five-letter puzzles in twenty-one tries — the ultimate Wordle marathon.
+        </p>
+
+        <div class="game-reservation">
+          <MultiGameBoard
+            client:load
+            gameId="sedecordle"
+            boardCount={16}
+            maxGuesses={21}
+            shareTitle="Infinite Sedecordle"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is Sedecordle?</h2>
+        <p class="lead">
+          Sedecordle is a free, unlimited Wordle variant where you solve sixteen
+          hidden five-letter words at the same time. Every guess is entered into
+          all sixteen boards at once, and you have twenty-one guesses to crack
+          them all.
+        </p>
+        <p>
+          The feedback is the classic Wordle color system, scored separately on
+          each of the sixteen boards: green for the right letter in the right
+          spot, yellow for a right letter in the wrong spot, gray for a letter
+          not in that word. Sedecordle is the top of the multi-board ladder —
+          Wordle one word, Quordle four, Octordle eight, Sedecordle sixteen — and
+          it plays less like a puzzle than an endurance run. You can play this
+          unlimited version in any modern browser, on desktop or mobile, with no
+          app and no account.
+        </p>
+        <p>
+          The sixteen grids are laid out four across and four down. A single
+          round can take many minutes, and the real difficulty is not any one
+          word — most are ordinary — but holding sixteen separate trains of
+          thought at once without losing track of which you have already solved.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play Sedecordle in 5 Steps</h2>
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Sedecordle keeps its own win streak and average-guess stats in your
+              browser, separate from every other board size on the site.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">Sedecordle vs Octordle vs Wordle</h2>
+        <p>
+          Sedecordle sits at the very top of the multi-board ladder. Here is how
+          it compares:
+        </p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">Sedecordle</th>
+                <th scope="col">Octordle</th>
+                <th scope="col">Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Words to solve</th><td class="compare-table__us">16</td><td>8</td><td>1</td></tr>
+              <tr><th scope="row">Guesses allowed</th><td class="compare-table__us">21</td><td>13</td><td>6</td></tr>
+              <tr><th scope="row">Layout</th><td class="compare-table__us">4 × 4 grid</td><td>2 × 4 grid</td><td>Single</td></tr>
+              <tr><th scope="row">One guess, all boards</th><td class="compare-table__us">Yes (16)</td><td>Yes (8)</td><td>—</td></tr>
+              <tr><th scope="row">Round length</th><td class="compare-table__us">Marathon</td><td>Long</td><td>Quick</td></tr>
+              <tr><th scope="row">Difficulty</th><td class="compare-table__us">Extreme</td><td>Hardcore</td><td>Baseline</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Twenty-one guesses for sixteen words is actually a touch more generous
+          per word than Octordle — the difficulty is not the math, it is the
+          working memory. Keeping sixteen boards straight is the whole test, and
+          a calm, systematic approach beats raw speed every time. Sedecordle is
+          where the multi-board format stops being a quick puzzle and becomes a
+          sit-down challenge — best saved for when you have the time to give all
+          sixteen words your full attention.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">The Best Sedecordle Starter Words (Data-Backed)</h2>
+        <p>
+          With sixteen boards to light up, a strong opening sequence matters more
+          here than anywhere. We analyzed our five-letter answer pool to rank the
+          openers that eliminate the most possibilities. Five letters —
+          <strong>{topLetters.join(', ')}</strong> — appear in most answers, so a
+          starter covering them advances all sixteen boards at once.
+        </p>
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Word</th>
+                <th scope="col">Top Letters Covered</th>
+                <th scope="col">Avg Pool Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) /
+                    Math.max(eliminationMax - eliminationMin, 0.001)) * 80 + 20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          For Sedecordle, commit to a fixed four- or five-word opening that
+          sweeps the most common letters — begin with
+          <strong>{top[0]?.word}</strong> and chain words that add the remaining
+          vowels and consonants. Five strong openers will usually leave most of
+          the sixteen boards with at least one or two greens before you start
+          solving in earnest.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Layout</p>
+        <h2 class="section-h2">What a Sedecordle Board Looks Like</h2>
+        <p>
+          Sixteen five-letter grids fill a four-by-four layout and share one
+          keyboard. Every guess fills all sixteen at once, colored for each
+          hidden word. Here several boards are already solved while the rest are
+          still open:
+        </p>
+
+        <figure class="example">
+          <img
+            src="/sedecordle-example.svg"
+            width="314"
+            height="202"
+            alt="A Sedecordle board: sixteen 5-letter grids in a 4-by-4 layout sharing the same guesses, several solved and the rest in progress."
+            loading="lazy"
+          />
+          <figcaption>
+            One guess feeds all sixteen grids. Solved boards freeze and dim,
+            thinning the field as you work through it.
+          </figcaption>
+        </figure>
+
+        <p>
+          Because sixteen color segments will not fit on a single key, the
+          keyboard here aggregates: each letter shows its best status across all
+          the boards still in play. A green key means the letter is confirmed
+          somewhere; a gray key means it is dead on every remaining board. It is
+          a quick read that keeps a sixteen-board game manageable.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">5 Tips to Win More Sedecordle Games</h2>
+        <p>
+          Sedecordle is won with patience and a system, not speed. These five
+          habits keep a sixteen-board game from spiraling:
+        </p>
+        <ol class="tips">
+          <li class="tip"><span class="tip__num">01</span><div><strong>Open with four or five fixed words.</strong> Sweep the common letters before solving anything. The more boards you light up early, the less you have to juggle later.</div></li>
+          <li class="tip"><span class="tip__num">02</span><div><strong>Work the grid in a fixed order.</strong> Solve top-left to bottom-right so you never lose track of which of the sixteen words you have already finished.</div></li>
+          <li class="tip"><span class="tip__num">03</span><div><strong>Finish the near-solved boards first.</strong> Lock in every word with four greens before chasing the harder ones — banking easy solves shrinks the field you have to hold in mind.</div></li>
+          <li class="tip"><span class="tip__num">04</span><div><strong>Trust the aggregate keyboard.</strong> A gray key means that letter is dead everywhere; stop trying it. A green key means it lives somewhere — hunt for where.</div></li>
+          <li class="tip"><span class="tip__num">05</span><div><strong>Stay calm and go slow.</strong> Twenty-one guesses is plenty if you do not waste them. The losses come from rushing and mis-reading a board, not from running out of vocabulary.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/octordle/" class="related-card">
+            <strong class="related-card__title">Octordle</strong>
+            <p class="related-card__body">
+              Eight words in thirteen guesses — the step down from sixteen.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/quordle/" class="related-card">
+            <strong class="related-card__title">Quordle</strong>
+            <p class="related-card__body">
+              Four words at once — a much shorter multi-board round.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              Back to a single board — the classic five-letter game, unlimited.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 520px; margin: 0 0 4px; font-size: 15px; line-height: 1.4; color: var(--ink-muted); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .compare-table, .starter-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .compare-table th, .compare-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--rule); }
+  .compare-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table__us { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .starter-table th, .starter-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .starter-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); border-bottom: 1px solid var(--rule); border-top: 1px solid var(--rule); }
+  .starter-table__rank { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: var(--accent); width: 60px; font-variant-numeric: tabular-nums; }
+  .starter-table__word { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: 0.15em; color: var(--ink); text-transform: uppercase; width: 110px; }
+  .letter-tiles { display: inline-flex; gap: 4px; }
+  .letter-tile { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid var(--rule); border-radius: 2px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink); background: var(--surface-raised); }
+  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .elim__pct { font-family: var(--font-mono); font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 58px; }
+  .elim__bar { flex: 1; height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; min-width: 60px; }
+  .elim__fill { display: block; height: 100%; background: var(--accent); }
+
+  .example { margin: 24px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .example img { width: 100%; max-width: 320px; height: auto; }
+  .example figcaption { font-size: 14px; color: var(--ink-subtle); text-align: center; max-width: 440px; line-height: 1.5; }
+
+  @media (max-width: 700px) {
+    .starter-table__rank { font-size: 18px; width: 40px; }
+    .starter-table__word { font-size: 15px; width: 80px; letter-spacing: 0.1em; }
+  }
+</style>

@@ -1,0 +1,689 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+import starterData from '../../data/starter-words-7.json';
+
+const title = '7 Letter Wordle — Play Unlimited Free Online';
+const description =
+  'Play 7 Letter Wordle free and unlimited. Crack the hidden seven-letter word in just six tries — the hard-mode challenge for Wordle veterans.';
+const keywords =
+  '7 letter wordle, seven letter wordle, 7 letter wordle unlimited, 7 letter word game, wordle 7 letters, hard wordle';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const poolSize = starterData.poolSize;
+const topCoveragePct = starterData.topCoveragePct;
+const meanElim = starterData.meanEliminationPct;
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+
+const howToSteps = [
+  {
+    name: 'Type a seven-letter starter word',
+    text: 'Any valid seven-letter English word works for your opening move. Pick one that packs in seven different high-frequency letters — see our data-backed picks below.',
+  },
+  {
+    name: 'Read the color clues',
+    text: 'After you press Enter, each tile flips: green means right letter and right spot, yellow means right letter but wrong spot, and gray means the letter is not in the word.',
+  },
+  {
+    name: 'Refine your next guess',
+    text: 'Lock in the greens, move the yellows, and avoid the grays. With a longer word and the same six guesses, every clue counts.',
+  },
+  {
+    name: 'Solve within six tries',
+    text: 'This is the catch: you still get only six guesses for a seven-letter word. Spend them wisely — there is little room for a wasted line.',
+  },
+  {
+    name: 'Start a new puzzle instantly',
+    text: 'Win or lose, click New Game for a fresh 7 Letter Wordle round. No daily reset, no waiting.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is 7 Letter Wordle free?',
+    a: 'Yes. 7 Letter Wordle is completely free to play with no signup, no app download, and no premium tier. We may show occasional ads to cover hosting, but the game itself is always free.',
+  },
+  {
+    q: 'How many guesses do you get in 7 Letter Wordle?',
+    a: 'Six — the same as the classic five-letter game. Solving a seven-letter word with only six tries is exactly what makes 7 Letter Wordle the hard-mode challenge it is. The longer word with no extra guesses is the whole point.',
+  },
+  {
+    q: 'Is 7 Letter Wordle harder than the 5-letter version?',
+    a: 'Considerably. There are roughly 34,000 seven-letter words in English versus far fewer common five-letter ones, so each guess locks down a smaller share of the answer. With the guess count unchanged, you have to extract more information per line.',
+  },
+  {
+    q: 'Can I play 7 Letter Wordle unlimited?',
+    a: 'Yes. There is no one-puzzle-per-day cap. Click New Game after any round and a fresh seven-letter puzzle starts immediately, so you can play 7 Letter Wordle unlimited times and keep grinding the hard mode.',
+  },
+  {
+    q: 'What is a good seven-letter starting word?',
+    a: 'Our analysis ranks PARTIES first because it covers seven of the most frequent letters with no repeats. RETAINS, PANTIES, and RENTALS are also near-optimal. See the data-backed table above for the full top 10.',
+  },
+  {
+    q: 'How do prefixes and suffixes help?',
+    a: 'A lot. Seven-letter words are long enough to carry whole word-parts — prefixes like RE-, UN-, and PRE-, and endings like -ING, -ERS, -ION, and -ATE. Recognizing a likely ending early often cracks the word faster than chasing individual letters.',
+  },
+  {
+    q: 'Can I play on mobile?',
+    a: 'Yes. The seven-column board scales down to fit phone screens and uses an on-screen keyboard. On very narrow screens the tiles shrink so the full seven-letter row always fits without horizontal scrolling.',
+  },
+  {
+    q: 'Is this affiliated with the official Wordle?',
+    a: 'No. 7 Letter Wordle is an independent word puzzle inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '7 Letter Wordle',
+  url: `${siteUrl}/7-letter-wordle/`,
+  description:
+    'Play 7 Letter Wordle free and unlimited — crack the hidden seven-letter word in six tries, no daily limit, no signup.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play 7 Letter Wordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: '7 Letter Wordle', item: `${siteUrl}/7-letter-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">7 Letter Wordle</h1>
+        <p class="hero__sub">
+          Crack the hidden seven-letter word in just six tries — the
+          unlimited hard-mode challenge for Wordle veterans.
+        </p>
+
+        <div class="game-reservation">
+          <GameBoard client:load wordLength={7} shareTitle="Infinite Wordle (7 Letters)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is 7 Letter Wordle?</h2>
+        <p class="lead">
+          7 Letter Wordle is a free, unlimited word puzzle where you guess a
+          hidden seven-letter word in six tries. It uses the same green, yellow,
+          and gray feedback as the classic Wordle — but the word is two letters
+          longer, which turns it into a genuine hard-mode challenge.
+        </p>
+        <p>
+          The rules carry over unchanged. Green tiles mean the letter is in the
+          right position, yellow tiles mean the letter is in the word but in the
+          wrong place, and gray tiles mean the letter is not in the word at all.
+          With {poolSize.toLocaleString()} common seven-letter answers in our
+          pool — drawn from an English space of roughly 34,000 — every round is
+          a fresh, demanding puzzle. You can play 7 Letter Wordle unlimited times
+          in any modern browser, on desktop or mobile, with no signup.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play 7 Letter Wordle in 5 Steps</h2>
+
+        <ol class="steps">
+          {howToSteps.map((s, i) => (
+            <li class="step">
+              <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong class="step__name">{s.name}.</strong>
+                <span class="step__text"> {s.text}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              7 Letter Wordle keeps its own win streak and average-guess stats in
+              your browser, separate from the other board sizes — so your
+              hard-mode record stands on its own.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Comparison</p>
+        <h2 class="section-h2">7 Letter Wordle vs the Classic 5-Letter Wordle</h2>
+        <p>
+          Mastered the five-letter game? Here is exactly what changes — and what
+          deliberately does not — when you step up to 7 Letter Wordle:
+        </p>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">7 Letter Wordle</th>
+                <th scope="col">Classic 5-Letter Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Word length</th>
+                <td class="compare-table__us">7 letters</td>
+                <td>5 letters</td>
+              </tr>
+              <tr>
+                <th scope="row">Guesses allowed</th>
+                <td class="compare-table__us">6</td>
+                <td>6</td>
+              </tr>
+              <tr>
+                <th scope="row">English word space</th>
+                <td class="compare-table__us">~34,000</td>
+                <td>~13,000</td>
+              </tr>
+              <tr>
+                <th scope="row">Daily limit</th>
+                <td class="compare-table__us">None (unlimited)</td>
+                <td>1 per day (official)</td>
+              </tr>
+              <tr>
+                <th scope="row">Difficulty</th>
+                <td class="compare-table__us">Hard mode</td>
+                <td>Baseline</td>
+              </tr>
+              <tr>
+                <th scope="row">Best for</th>
+                <td class="compare-table__us">Veterans seeking a challenge</td>
+                <td>Daily ritual</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The crucial detail is the second row: you get <strong>the same six
+          guesses</strong> to solve a word that is two letters longer. That is
+          what makes 7 Letter Wordle genuinely hard — the answer space more than
+          doubles while your margin for error stays fixed. The upside is that
+          seven letters leave room for whole prefixes and suffixes, so a player
+          who reads word structure can claw that difficulty back.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">The Best Seven-Letter Starter Words (Data-Backed)</h2>
+        <p>
+          We analyzed all {poolSize.toLocaleString()} common seven-letter answers
+          in our pool to find which opening guesses eliminate the most
+          possibilities. Five letters — <strong>{topLetters.join(', ')}</strong>
+          — appear in {topCoveragePct}% of every answer, so a starter word built
+          around them does the heavy lifting from the first line.
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Word</th>
+                <th scope="col">Top Letters Covered</th>
+                <th scope="col">Avg Pool Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) /
+                    Math.max(eliminationMax - eliminationMin, 0.001)) *
+                    80 +
+                  20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <strong>PARTIES</strong> tops the ranking because seven different
+          high-frequency letters across seven tiles means a single guess can test
+          almost an entire alphabet of common sounds. Because seven-letter
+          openers can cover so many letters at once, the best ones eliminate well
+          over 99% of the pool — far more than any five-letter opener can. Lead
+          with a no-repeat, vowel-rich seven-letter word and you often enter
+          guess two with the puzzle half-solved.
+        </p>
+        <p class="method">
+          📝 Method: for each candidate we computed the average number of answers
+          that would remain consistent with the resulting color feedback. The
+          fewer words left, the higher the elimination percentage. The mean
+          across the whole pool is {meanElim}%, and our top openers push past
+          99.5%. Data source: our {poolSize.toLocaleString()}-word answer pool,
+          regenerable via <code>scripts/starter-word-analysis.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Walkthrough</p>
+        <h2 class="section-h2">Watch a 7 Letter Wordle Get Solved</h2>
+        <p>
+          Here is a complete round solved in three guesses, so you can see how a
+          strong opener and a structure read crack a long word. The hidden word
+          is <strong>CAPTURE</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src="/7-letter-wordle-example.svg"
+            width="354"
+            height="305"
+            alt="A 7 Letter Wordle board solving the word CAPTURE in three guesses: RETAINS, PICTURE, then CAPTURE."
+            loading="lazy"
+          />
+          <figcaption>
+            Three guesses — RETAINS → PICTURE → CAPTURE — solving the hidden word
+            in three of six tries.
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">RETAINS.</strong>
+              <span class="step__text">
+                A near-optimal opener. R, E, T, and A all come back yellow —
+                they are in the word but misplaced — while I, N, and S are gray.
+                Four confirmed letters from one guess.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">PICTURE.</strong>
+              <span class="step__text">
+                This tests the -TURE ending, a common suffix. T, U, R, E all lock
+                in green, and P and C show as in-word. Reading the word structure
+                does most of the work here.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">CAPTURE.</strong>
+              <span class="step__text">
+                With the -TURE ending green and C and P placed, the only
+                seven-letter fit is CAPTURE — solved with three guesses to spare.
+              </span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">5 Tips to Win More 7 Letter Wordle Games</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <strong>Lead with a seven-letter, no-repeat opener.</strong>
+              A word like PARTIES or RETAINS tests seven different common letters
+              at once. With the answer space so large, that first line is your
+              biggest single source of information.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <strong>Hunt the ending first.</strong>
+              Most seven-letter words end in a recognizable suffix — -ING, -ERS,
+              -ION, -ATE, -OUS, -IST. Confirm the last two or three letters early
+              and the front of the word often falls into place.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <strong>Think in prefixes too.</strong>
+              RE-, UN-, PRE-, and DIS- start a huge share of long words. If your
+              greens cluster at the end, test a common prefix on your next line.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <strong>Don't dismiss repeated letters.</strong>
+              Long words carry doubles often — BALLOON, LETTERS, SUCCESS. A gray
+              tile only means that letter is wrong in that spot, not that it can't
+              appear elsewhere in the word.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <strong>Guard your last two guesses.</strong>
+              With only six tries for a long word, never gamble a line on a hunch
+              when two candidates remain. Play a word that splits them, even if it
+              cannot win outright — information beats luck in hard mode.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a">{f.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle (5 Letters)</strong>
+            <p class="related-card__body">
+              The classic five-letter game, with a data-backed top-10 starter
+              word ranking.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/6-letter-wordle/" class="related-card">
+            <strong class="related-card__title">6 Letter Wordle</strong>
+            <p class="related-card__body">
+              A gentler step up from five — same six guesses, one extra letter.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/4-letter-wordle/" class="related-card">
+            <strong class="related-card__title">4 Letter Wordle</strong>
+            <p class="related-card__body">
+              The easy, fast version — great for a warm-up or for younger
+              players.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 520px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .step__num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .compare-table,
+  .starter-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table__us {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .starter-table th,
+  .starter-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .starter-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .starter-table__rank {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    width: 60px;
+    font-variant-numeric: tabular-nums;
+  }
+  .starter-table__word {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--ink);
+    text-transform: uppercase;
+    width: 110px;
+  }
+  .letter-tiles { display: inline-flex; gap: 4px; }
+  .letter-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface-raised);
+  }
+  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .elim__pct {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 58px;
+  }
+  .elim__bar {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .elim__fill { display: block; height: 100%; background: var(--accent); }
+
+  .method { font-size: 14px; color: var(--ink-subtle); line-height: 1.6; }
+  .method code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .example {
+    margin: 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .example img { width: 100%; max-width: 360px; height: auto; }
+  .example figcaption {
+    font-size: 14px;
+    color: var(--ink-subtle);
+    text-align: center;
+    max-width: 420px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 700px) {
+    .starter-table__rank { font-size: 18px; width: 40px; }
+    .starter-table__word { font-size: 15px; width: 80px; letter-spacing: 0.1em; }
+  }
+</style>

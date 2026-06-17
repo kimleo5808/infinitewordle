@@ -12,8 +12,9 @@ import {
 
 let toastIdCounter = 0;
 
-export function initialState(): GameState {
+export function initialState(wordLength: number = WORD_LENGTH): GameState {
   return {
+    wordLength,
     answer: '',
     guesses: [],
     currentGuess: '',
@@ -40,7 +41,7 @@ function mergeKeyStates(
   evaluation: TileState[]
 ): Record<string, KeyState> {
   const next = { ...prev };
-  for (let i = 0; i < WORD_LENGTH; i++) {
+  for (let i = 0; i < guess.length; i++) {
     const letter = guess.charAt(i);
     const tile = evaluation[i];
     if (tile === 'correct' || tile === 'present' || tile === 'absent') {
@@ -81,7 +82,7 @@ export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'INIT':
       return {
-        ...initialState(),
+        ...initialState(action.wordLength),
         answer: action.answer.toUpperCase(),
         status: 'playing',
         startedAt: Date.now(),
@@ -91,7 +92,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'TYPE_LETTER': {
       if (state.status !== 'playing') return state;
-      if (state.currentGuess.length >= WORD_LENGTH) return state;
+      if (state.currentGuess.length >= state.wordLength) return state;
       if (!/^[A-Z]$/.test(action.letter)) return state;
       return { ...state, currentGuess: state.currentGuess + action.letter };
     }
@@ -107,7 +108,7 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'SUBMIT': {
       if (state.status !== 'playing') return state;
-      if (state.currentGuess.length !== WORD_LENGTH) return state;
+      if (state.currentGuess.length !== state.wordLength) return state;
       // Commit the guess and transition to revealing.
       // Win/loss is determined after REVEAL_DONE so animation can play first.
       return {
@@ -158,10 +159,10 @@ export function reducer(state: GameState, action: Action): GameState {
 
     case 'NEW_GAME': {
       const history = [...state.history, state.answer]
-        .filter((w) => w.length === WORD_LENGTH)
+        .filter((w) => w.length === state.wordLength)
         .slice(-20);
       return {
-        ...initialState(),
+        ...initialState(state.wordLength),
         answer: action.answer.toUpperCase(),
         status: 'playing',
         startedAt: Date.now(),

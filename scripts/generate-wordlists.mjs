@@ -1,0 +1,176 @@
+// Generate answer + valid-guess word lists for a given word length.
+//
+// Strategy:
+//   valid-guesses[N] = every length-N lowercase a-z word in a large English
+//                      dictionary (dwyl/english-words words_alpha.txt).
+//   answers[N]       = the most COMMON length-N words — the intersection of
+//                      the dictionary set with a frequency list
+//                      (Norvig count_1w.txt), ranked by frequency and capped.
+//                      Profanity/slur blocklist applied to BOTH.
+//
+// Sources are downloaded once and cached under scripts/.cache/.
+//
+// Run:  node scripts/generate-wordlists.mjs 6        (length, default 6)
+//       node scripts/generate-wordlists.mjs 6 3000   (length, answer cap)
+// Output: src/data/answers-<N>.json, src/data/valid-guesses-<N>.json
+
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+const CACHE = join(__dirname, '.cache');
+
+const LENGTH = parseInt(process.argv[2] || '6', 10);
+const ANSWER_CAP = parseInt(process.argv[3] || '3000', 10);
+
+const SOURCES = {
+  dict: {
+    url: 'https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt',
+    file: join(CACHE, 'words_alpha.txt'),
+  },
+  freq: {
+    url: 'https://norvig.com/ngrams/count_1w.txt',
+    file: join(CACHE, 'count_1w.txt'),
+  },
+  firstNames: {
+    url: 'https://raw.githubusercontent.com/smashew/NameDatabases/master/NamesDatabases/first%20names/all.txt',
+    file: join(CACHE, 'names-first.txt'),
+  },
+  surnames: {
+    url: 'https://raw.githubusercontent.com/smashew/NameDatabases/master/NamesDatabases/surnames/all.txt',
+    file: join(CACHE, 'names-sur.txt'),
+  },
+};
+
+// Proper-noun handling for the ANSWER pool (NOT valid-guesses).
+// A candidate flagged by BOTH the first-name AND surname databases is treated
+// as a proper noun (high precision). These ~20 are legit common words that
+// happen to also be names — keep them as answers.
+const NAME_WHITELIST = new Set([
+  'SILVER', 'SPRING', 'WINTER', 'FOREST', 'CHANCE', 'MARINE', 'MARINA',
+  'GOLDEN', 'PORTAL', 'HUNTER', 'JUNIOR', 'PRINCE', 'BRIGHT', 'TEMPLE',
+  'CHERRY', 'MODEST', 'VIOLET', 'CORONA', 'AUGUST', 'LATINO', 'PASTOR',
+  'SULTAN', 'SHEIKH',
+]);
+
+// Geographic proper nouns common enough to surface in the frequency list but
+// not always double-flagged by the name DBs. Removed from answers.
+const GEO_BLOCKLIST = new Set([
+  'EUROPE', 'AFRICA', 'VENICE', 'MEXICO', 'CANADA', 'RUSSIA', 'BRAZIL',
+  'POLAND', 'NORWAY', 'SWEDEN', 'GREECE', 'TURKEY', 'ATHENS', 'LONDON',
+  'VIENNA', 'MUNICH', 'ZURICH', 'NAPLES', 'OTTAWA', 'BOSTON', 'DENVER',
+  'QUEBEC', 'ALASKA', 'HAWAII', 'NEVADA', 'OREGON', 'KANSAS', 'KUWAIT',
+  'TAIWAN', 'TAIPEI', 'MOSCOW', 'ANGOLA', 'MALAWI', 'ZAMBIA', 'GUINEA',
+  'PANAMA', 'GENEVA', 'PRAGUE', 'WARSAW', 'DUBLIN', 'NORWAY', 'TUCSON',
+  'FRESNO', 'NASSAU', 'MANILA', 'BERGEN', 'DARWIN', 'CANCUN', 'BIKINI',
+  // residual place/brand/ethnonym stragglers surfaced during review
+  'BERLIN', 'MADRID', 'MONACO', 'TOLEDO', 'DURHAM', 'SURREY', 'SUSSEX',
+  'HAVANA', 'MALAGA', 'DURBAN', 'RAMADA', 'DORADO', 'NAVAJO', 'NGUYEN',
+  'SUZUKI', 'HUDSON', 'ALAMOS', 'OBISPO', 'POMONA', 'BLAINE', 'CASPER',
+  'DUNLOP', 'HARMAN', 'BLANCO', 'PADRES', 'BRUINS', 'SOLEIL', 'LAGUNA',
+  'ASIANS', 'KAISER', 'MERCER', 'BECKER', 'HOLDEN', 'MADDEN', 'ABBOTT',
+  'TALBOT', 'CROSBY', 'LAWSON', 'REEVES', 'HUGHES', 'WATSON', 'GIBSON',
+  'MURPHY', 'DAWSON', 'RHODES', 'STEELE', 'FRASER', 'PIERCE', 'CLARKE',
+  // short/long proper-noun stragglers surfaced in 4- and 7-letter pools
+  'SEAN', 'RAVI', 'OPEC', 'ORLEANS',
+]);
+
+// Minimal profanity / slur blocklist — words we never want as answers or
+// accepted guesses. Lowercase, exact match. Keep conservative; the goal is to
+// exclude the obviously offensive, not to over-sanitize valid vocabulary.
+const BLOCKLIST = new Set([
+  // length-agnostic profanity / slurs (applied to answers AND guesses)
+  'fuck', 'shit', 'cunt', 'cock', 'twat', 'piss', 'dick', 'damn', 'slut',
+  'jizz', 'turd', 'clit', 'fags', 'spic', 'kike', 'wank', 'arse', 'crap',
+  'nigger', 'niggas', 'niggaz', 'faggot', 'faggit', 'retard', 'cunted',
+  'fucked', 'fucker', 'fuckup', 'fucks', 'shited', 'shitty', 'bitchy',
+  'whored', 'whores', 'cummed', 'titties', 'pussys', 'wanker', 'bollock',
+  'dildos', 'coitus', 'incest', 'rapist', 'raping', 'molest', 'pedos',
+  'fucking', 'fuckers', 'niggers', 'faggots', 'retards', 'rapists',
+  'assfuck', 'buttfuck', 'jackoff', 'blowjob', 'handjob', 'rimjobs',
+]);
+
+async function ensureSource({ url, file }) {
+  if (existsSync(file)) return readFileSync(file, 'utf8');
+  if (!existsSync(CACHE)) mkdirSync(CACHE, { recursive: true });
+  console.log(`Downloading ${url} ...`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to download ${url}: ${res.status}`);
+  const data = await res.text();
+  writeFileSync(file, data, 'utf8');
+  return data;
+}
+
+function toUpperSet(text) {
+  const s = new Set();
+  for (const line of text.split(/\r?\n/)) {
+    const w = line.trim().toUpperCase();
+    if (w) s.add(w);
+  }
+  return s;
+}
+
+const re = new RegExp(`^[a-z]{${LENGTH}}$`);
+
+// --- 1. Dictionary set (valid guesses) ---
+const dictText = await ensureSource(SOURCES.dict);
+const validSet = new Set();
+for (const line of dictText.split(/\r?\n/)) {
+  const w = line.trim().toLowerCase();
+  if (re.test(w) && !BLOCKLIST.has(w)) validSet.add(w);
+}
+console.log(`Dictionary ${LENGTH}-letter words: ${validSet.size}`);
+
+// --- 2. Proper-noun detection sets ---
+const firstNames = toUpperSet(await ensureSource(SOURCES.firstNames));
+const surnames = toUpperSet(await ensureSource(SOURCES.surnames));
+
+function isProperNoun(W) {
+  if (NAME_WHITELIST.has(W)) return false;
+  if (GEO_BLOCKLIST.has(W)) return true;
+  // High-precision signal: flagged by BOTH a first-name and a surname DB.
+  return firstNames.has(W) && surnames.has(W);
+}
+
+// --- 3. Frequency-ranked common words (answers), proper nouns removed ---
+const freqText = await ensureSource(SOURCES.freq);
+const answers = [];
+let droppedProper = 0;
+for (const line of freqText.split(/\r?\n/)) {
+  const W = line.split(/\s+/)[0]?.trim().toUpperCase();
+  if (!W || !re.test(W.toLowerCase())) continue;
+  if (!validSet.has(W.toLowerCase())) continue; // must be a real dictionary word
+  if (isProperNoun(W)) { droppedProper++; continue; }
+  answers.push(W);                              // count_1w is frequency-sorted
+  if (answers.length >= ANSWER_CAP) break;
+}
+console.log(
+  `Answer pool: ${answers.length} (dropped ${droppedProper} proper nouns)`
+);
+
+// --- 4. Write outputs (uppercase, matches existing 5-letter data) ---
+const answersUpper = answers;
+const validUpper = [...validSet].map((w) => w.toUpperCase()).sort();
+
+// Sanity: every answer must be guessable.
+const validUpperSet = new Set(validUpper);
+for (const a of answersUpper) {
+  if (!validUpperSet.has(a)) throw new Error(`answer ${a} not in valid set`);
+}
+
+writeFileSync(
+  join(ROOT, `src/data/answers-${LENGTH}.json`),
+  JSON.stringify(answersUpper, null, 0),
+  'utf8'
+);
+writeFileSync(
+  join(ROOT, `src/data/valid-guesses-${LENGTH}.json`),
+  JSON.stringify(validUpper, null, 0),
+  'utf8'
+);
+
+console.log(`\nWrote src/data/answers-${LENGTH}.json (${answersUpper.length})`);
+console.log(`Wrote src/data/valid-guesses-${LENGTH}.json (${validUpper.length})`);
+console.log(`\nSample answers: ${answersUpper.slice(0, 12).join(', ')}`);

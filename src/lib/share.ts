@@ -7,12 +7,15 @@ export interface BuildShareTextOptions {
   guesses: readonly string[];
   answer: string;
   won: boolean;
+  /** Header label, e.g. "Infinite Wordle" or "Infinite Wordle (6 Letters)". */
+  title?: string;
 }
 
 export function buildShareText({
   guesses,
   answer,
   won,
+  title = 'Infinite Wordle',
 }: BuildShareTextOptions): string {
   const score = won ? `${guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
   const grid = guesses
@@ -24,7 +27,7 @@ export function buildShareText({
         .join('')
     )
     .join('\n');
-  return `Infinite Wordle ${score}\n\n${grid}\n\n${SITE_URL}`;
+  return `${title} ${score}\n\n${grid}\n\n${SITE_URL}`;
 }
 
 export type ShareResult = 'shared' | 'copied' | 'failed';
