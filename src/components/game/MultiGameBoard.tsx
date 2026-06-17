@@ -212,11 +212,13 @@ export function MultiGameBoard({
         </div>
       )}
 
-      <MultiKeyboard
-        boards={state.boards}
-        onKey={handleKey}
-        disabled={state.status !== 'playing'}
-      />
+      <div className={styles.multiKbDock}>
+        <MultiKeyboard
+          boards={state.boards}
+          onKey={handleKey}
+          disabled={state.status !== 'playing'}
+        />
+      </div>
 
       <hr className={styles.divider} aria-hidden="true" />
 

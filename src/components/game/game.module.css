@@ -551,13 +551,27 @@
 }
 .multiBoardsOcto {
   /* 2 columns × 4 rows of boards (tall, scrolls — standard for Octordle) */
-  --tile-size: min(calc((100vw - 64px) / 11), 34px);
+  --tile-size: min(calc((100vw - 64px) / 11), 30px);
 }
 .multiBoardsSede {
   /* 4 columns × 4 rows of boards */
   grid-template-columns: repeat(4, auto);
-  gap: 12px 14px;
-  --tile-size: min(calc((100vw - 56px) / 21), 26px);
+  gap: 10px 12px;
+  --tile-size: min(calc((100vw - 56px) / 21), 23px);
+}
+
+/* Keyboard docked to the bottom of the viewport so it stays reachable while
+   the (often very tall) multi-board grid scrolls above it. */
+.multiKbDock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: var(--surface);
+  padding: 8px 0 6px;
+  box-shadow: 0 -10px 18px -10px rgba(0, 0, 0, 0.14);
 }
 .multiBoard {
   display: flex;
