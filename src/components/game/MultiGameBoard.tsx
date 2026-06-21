@@ -11,7 +11,8 @@ import { MultiKeyboard } from './MultiKeyboard';
 import { Toast } from './Toast';
 import { StatsPanel } from './StatsPanel';
 import { initialState, reducer, MULTI_WORD_LENGTH } from './multiReducer';
-import { isValidGuess, getRandomAnswer } from '../../lib/words';
+import { isValidGuess, getRandomAnswer, prefetchValidGuesses } from '../../lib/words';
+import { onIdle } from '../../lib/idle';
 import {
   loadStatsById,
   saveStatsById,
@@ -69,8 +70,11 @@ export function MultiGameBoard({
         dispatch({ type: 'INIT', answers, stats, history, boardCount, maxGuesses });
       }
     });
+    // Warm the valid-guess list on idle so the first submit is instant.
+    const cancelPrefetch = onIdle(() => prefetchValidGuesses(MULTI_WORD_LENGTH));
     return () => {
       cancelled = true;
+      cancelPrefetch();
     };
   }, [gameId, boardCount, maxGuesses]);
 

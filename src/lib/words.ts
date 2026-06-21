@@ -46,6 +46,18 @@ function loadValidGuesses(length: number): Promise<ReadonlySet<string>> {
   return cached;
 }
 
+/**
+ * Warm the valid-guess set for `length` ahead of the first submit. The guess
+ * list is the largest payload (7-letter is ~269KB) and is otherwise only
+ * fetched lazily on the first guess, causing a visible stall. Calling this on
+ * idle after mount hides that cost. Safe to call repeatedly (the promise is
+ * cached); errors are swallowed since the real load on submit surfaces them.
+ */
+export function prefetchValidGuesses(length: number): void {
+  if (!GUESS_LOADERS[length]) return;
+  void loadValidGuesses(length).catch(() => {});
+}
+
 export async function getRandomAnswer(
   length: number,
   recentHistory: readonly string[] = []

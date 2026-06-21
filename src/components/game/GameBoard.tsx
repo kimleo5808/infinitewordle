@@ -14,7 +14,8 @@ import { StatsPanel } from './StatsPanel';
 import { GameOverModal } from './GameOverModal';
 import { initialState, reducer } from './reducer';
 import { WORD_LENGTH } from './types';
-import { isValidGuess, getRandomAnswer } from '../../lib/words';
+import { isValidGuess, getRandomAnswer, prefetchValidGuesses } from '../../lib/words';
+import { onIdle } from '../../lib/idle';
 import {
   loadStats,
   saveStats,
@@ -53,8 +54,11 @@ export function GameBoard({
         dispatch({ type: 'INIT', answer, stats, history, wordLength });
       }
     });
+    // Warm the (large) valid-guess list on idle so the first submit is instant.
+    const cancelPrefetch = onIdle(() => prefetchValidGuesses(wordLength));
     return () => {
       cancelled = true;
+      cancelPrefetch();
     };
   }, [wordLength]);
 
