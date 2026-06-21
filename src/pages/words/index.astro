@@ -12,11 +12,11 @@ import {
 } from '../../lib/wordlist';
 
 const siteUrl = 'https://infinitewordle.net';
-const title = 'Wordle Word Lists — 5-Letter Words by Starting Letter';
+const title = 'Wordle Word Lists — 5-Letter Words by Letter';
 const description =
-  'Filterable, playable lists of every five-letter word, grouped by starting letter. Best Wordle openers and real answer words flagged. Free, no signup.';
+  'Filterable, playable lists of every five-letter word, by starting and ending letter. Best Wordle openers and real answer words flagged. Free, no signup.';
 const keywords =
-  '5 letter words, wordle word lists, 5 letter words starting with, wordle words by letter';
+  '5 letter words, wordle word lists, 5 letter words starting with, 5 letter words ending in, wordle words by letter';
 
 // build the live letter cards with their counts
 const cards = ROLLOUT.map((l) => {
@@ -60,7 +60,7 @@ const collectionSchema = {
         <p class="eyebrow">Word Lists</p>
         <h1 class="hero__title">Wordle Word Lists</h1>
         <p class="hero__sub">
-          Filterable, playable lists of every five-letter word — grouped by starting letter,
+          Filterable, playable lists of every five-letter word — by starting and ending letter,
           with the best Wordle openers and real answer words flagged.
         </p>
       </div>
@@ -82,11 +82,22 @@ const collectionSchema = {
           ))}
         </div>
 
-        <p class="section-meta" style="margin-top:32px">All letters</p>
+        <p class="section-meta" style="margin-top:32px">Starting with — all letters</p>
         <div class="matrix__row">
           {ALL_LETTERS.map((l) =>
             LIVE.has(l) ? (
               <a class="matrix__link" href={`/5-letter-words-starting-with-${l}/`}>{l.toUpperCase()}</a>
+            ) : (
+              <span class="matrix__dim" title="Coming soon">{l.toUpperCase()}</span>
+            )
+          )}
+        </div>
+
+        <p class="section-meta" style="margin-top:28px">Ending in — all letters</p>
+        <div class="matrix__row">
+          {ALL_LETTERS.map((l) =>
+            LIVE.has(l) ? (
+              <a class="matrix__link" href={`/5-letter-words-ending-in-${l}/`}>{l.toUpperCase()}</a>
             ) : (
               <span class="matrix__dim" title="Coming soon">{l.toUpperCase()}</span>
             )

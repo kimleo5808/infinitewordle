@@ -9,10 +9,13 @@ export interface WordEntry {
 }
 
 export interface WordListExplorerProps {
-  /** Starting letter, uppercase (e.g. "S"). */
+  /** The fixed letter for this page, uppercase (e.g. "S"). */
   letter: string;
-  /** Every valid word starting with `letter`, pre-sorted A–Z. */
+  /** Every valid word for this page, pre-sorted A–Z. */
   words: WordEntry[];
+  /** Which axis the secondary chips/groups use. 'second' = the 2nd letter
+   *  (starting-with pages); 'penultimate' = the 4th letter (ending-in pages). */
+  groupBy?: 'second' | 'penultimate';
 }
 
 type Sort = 'az' | 'answers';
@@ -24,7 +27,17 @@ function vowelCount(w: string): number {
   return c;
 }
 
-export function WordListExplorer({ letter, words }: WordListExplorerProps) {
+export function WordListExplorer({
+  letter,
+  words,
+  groupBy = 'second',
+}: WordListExplorerProps) {
+  const wordLen = words[0]?.w.length ?? 5;
+  const groupIdx = groupBy === 'penultimate' ? wordLen - 2 : 1;
+  // label a group/chip: prefix form "SA" (starting) vs suffix form "SE" (ending)
+  const groupLabel = (key: string) =>
+    groupBy === 'penultimate' ? `${key}${letter}` : `${letter}${key}`;
+
   const [secondLetter, setSecondLetter] = useState<string | null>(null);
   const [answersOnly, setAnswersOnly] = useState(false);
   const [vowels, setVowels] = useState<0 | 1 | 2 | 3>(0); // 0 = any
@@ -33,19 +46,19 @@ export function WordListExplorer({ letter, words }: WordListExplorerProps) {
   const [sort, setSort] = useState<Sort>('az');
   const [selected, setSelected] = useState<string | null>(null);
 
-  // distinct second letters present (for the chip row)
+  // distinct letters at the grouping position (for the chip row)
   const secondLetters = useMemo(() => {
     const set = new Set<string>();
-    for (const { w } of words) if (w[1]) set.add(w[1]!);
+    for (const { w } of words) if (w[groupIdx]) set.add(w[groupIdx]!);
     return Array.from(set).sort();
-  }, [words]);
+  }, [words, groupIdx]);
 
   const filtered = useMemo(() => {
     const c = contains.toUpperCase().replace(/[^A-Z]/g, '');
     const x = excludes.toUpperCase().replace(/[^A-Z]/g, '');
     let list = words.filter(({ w, a }) => {
       if (answersOnly && !a) return false;
-      if (secondLetter && w[1] !== secondLetter) return false;
+      if (secondLetter && w[groupIdx] !== secondLetter) return false;
       if (c && !w.includes(c)) return false;
       if (x && w.includes(x)) return false;
       if (vowels !== 0) {
@@ -72,12 +85,14 @@ export function WordListExplorer({ letter, words }: WordListExplorerProps) {
     }
     const map = new Map<string, WordEntry[]>();
     for (const e of filtered) {
-      const k = letter + (e.w[1] ?? '');
+      const k = groupLabel(e.w[groupIdx] ?? '');
       if (!map.has(k)) map.set(k, []);
       map.get(k)!.push(e);
     }
-    return Array.from(map.entries()).map(([label, items]) => ({ label, items }));
-  }, [filtered, secondLetter, sort, letter]);
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([label, items]) => ({ label, items }));
+  }, [filtered, secondLetter, sort, letter, groupIdx]);
 
   const hasFilter =
     answersOnly || secondLetter || vowels !== 0 || contains || excludes;
@@ -107,8 +122,7 @@ export function WordListExplorer({ letter, words }: WordListExplorerProps) {
               aria-pressed={secondLetter === sl}
               onClick={() => setSecondLetter(secondLetter === sl ? null : sl)}
             >
-              {letter}
-              {sl}
+              {groupLabel(sl)}
             </button>
           ))}
         </div>

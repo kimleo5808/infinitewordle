@@ -139,7 +139,77 @@ writeFileSync(
   'utf8'
 );
 
+// === Ending-in data (T2) — keyed on the LAST letter, grouped by penultimate ===
+// Global ending-frequency ranking, so each page can state where its ending ranks.
+const endFreq = Object.create(null);
+for (const w of VALID) {
+  const e = w[LEN - 1];
+  endFreq[e] = (endFreq[e] || 0) + 1;
+}
+const endRanking = Object.entries(endFreq)
+  .map(([l, count]) => ({ l: l.toLowerCase(), count }))
+  .sort((a, b) => b.count - a.count);
+const rankOf = {};
+endRanking.forEach((e, i) => (rankOf[e.l] = i + 1));
+
+const lettersEnd = {};
+for (const L of LETTERS) {
+  const validForLetter = VALID.filter((w) => w[LEN - 1] === L);
+  const answersForLetter = validForLetter.filter((w) => ANSWER_SET.has(w));
+
+  const openers = answersForLetter
+    .map((w) => ({ w, pct: +eliminationPct(w).toFixed(1) }))
+    .sort((a, b) => b.pct - a.pct)
+    .slice(0, 3);
+
+  const vowels = { 1: 0, 2: 0, 3: 0 };
+  for (const w of validForLetter) {
+    const v = vowelCount(w);
+    if (v <= 1) vowels[1]++;
+    else if (v === 2) vowels[2]++;
+    else vowels[3]++;
+  }
+
+  // top penultimate (4th) letters — the ending-page analogue of T1's groups
+  const penCount = Object.create(null);
+  for (const w of validForLetter) {
+    const p = w[LEN - 2];
+    penCount[p] = (penCount[p] || 0) + 1;
+  }
+  const penults = Object.entries(penCount)
+    .map(([l, count]) => ({ l, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+
+  lettersEnd[L.toLowerCase()] = {
+    n: validForLetter.length,
+    m: answersForLetter.length,
+    rank: rankOf[L.toLowerCase()],
+    openers,
+    vowels,
+    penults,
+    words: validForLetter.map((w) => ({ w, a: ANSWER_SET.has(w) })),
+  };
+
+  console.log(
+    `  …${L}: end n=${validForLetter.length} m=${answersForLetter.length} rank=${rankOf[L.toLowerCase()]}`
+  );
+}
+
+writeFileSync(
+  join(ROOT, 'src/data/wordlist-ending.json'),
+  JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    poolAnswers: N_ANSWERS,
+    poolValid: VALID.length,
+    endingRanking: endRanking,
+    letters: lettersEnd,
+  }),
+  'utf8'
+);
+
 console.log(
   `\nDone in ${Math.round((Date.now() - t0) / 1000)}s — ` +
-    `${VALID.length} valid words, ${N_ANSWERS} answers across 26 letters.`
+    `${VALID.length} valid words, ${N_ANSWERS} answers across 26 letters ` +
+    `(starting + ending).`
 );
