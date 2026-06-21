@@ -19,10 +19,13 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      // No global `lastmod`: a single build-time date on every URL just tells
-      // search engines "the whole site changed" on each deploy, which dilutes
-      // the lastmod signal. We omit it (serialize returns no lastmod) and let
-      // crawlers judge freshness. Priority/changefreq are tiered by page type.
+      // Global lastmod = build time. This lands on the sitemap *index* entry,
+      // which is the signal Search Console uses to decide whether to re-download
+      // the child sitemap — useful and accurate (the child really is rebuilt
+      // each deploy). We then strip lastmod from each *URL* in serialize(), so
+      // individual pages aren't all stamped "changed" on every deploy (a fake
+      // per-page signal Google would just ignore). Priority/changefreq tiered.
+      lastmod: new Date(),
       serialize(item) {
         const path = new URL(item.url).pathname;
         let priority = 0.6;
