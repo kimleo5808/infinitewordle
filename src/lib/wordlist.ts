@@ -19,13 +19,10 @@ export interface LetterData {
 
 export const ALL_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
-/** Rollout batch — letters live now. Rule: answer-eligible count (m) ≥ 80,
- *  i.e. enough real answer words to carry a substantive page. Scale by adding
- *  letters here as each batch is reviewed. Thin letters (j/k/q/u/x/y/z/…) are
- *  deferred until their template content is fleshed out. */
-export const ROLLOUT: string[] = [
-  's', 'c', 'b', 't', 'p', 'a', 'f', 'g', 'd', 'm', 'r', 'l', 'w',
-];
+/** Rollout batch — letters live now. Full A–Z: every page carries the same
+ *  ~1,500-word templated body plus its own per-letter data, so even the thin
+ *  letters (q/x/z/…) clear the content floor. */
+export const ROLLOUT: string[] = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
 export const LIVE = new Set(ROLLOUT);
 

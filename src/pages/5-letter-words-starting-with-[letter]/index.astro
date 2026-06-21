@@ -212,11 +212,20 @@ const pct = (x: number) => Math.round((x / vowelTotal) * 100);
             </aside>
           </>
         ) : (
-          <p>
-            Very few answer words start with {U}, so it rarely makes an efficient first guess.
-            Save {U}-words for when a clue already points there, and open with a word rich in
-            E, A, R, O, and T to rule out more of the board.
-          </p>
+          <>
+            <p>
+              Very few answer words start with {U}, so it rarely makes an efficient first guess.
+              A strong opener works by testing high-frequency letters in common positions, and
+              {U} simply does not appear often enough at the start of answers to earn that first
+              slot. Save {U}-words for when a clue already points there.
+            </p>
+            <p>
+              Until then, open with a word rich in the letters that show up most across answers
+              — E, A, R, O, T, and S — so each guess rules out as much of the board as possible.
+              Once the grid tells you the answer really does begin with {U}, this list becomes
+              the fastest way to see every candidate that fits and pick the most likely one.
+            </p>
+          </>
         )}
       </div>
     </section>
@@ -266,11 +275,21 @@ const pct = (x: number) => Math.round((x / vowelTotal) * 100);
             </p>
           </>
         ) : (
-          <p>
-            None of the {U}-words in our dictionary are in the answer pool, so while you can
-            guess them freely, the daily puzzle will not land on one. That itself is useful —
-            if your clues force a {U} opening, the answer is likely a less common word.
-          </p>
+          <>
+            <p>
+              None of the {U}-words in our dictionary are in the answer pool, so while you can
+              guess them freely, the daily puzzle will not land on one. That itself is useful
+              information: if your clues force a {U} opening, you know the answer is one of the
+              rarer words the game keeps out of rotation, and you can adjust your guessing
+              accordingly rather than burning a turn on a word that cannot win.
+            </p>
+            <p>
+              It also means {U}-words are best used as probes — guesses you play to test letters
+              and positions rather than to win outright. Every word in the list above is a valid,
+              accepted guess, so you can deploy them to expose new clues even when none of them
+              can be the final answer.
+            </p>
+          </>
         )}
       </div>
     </section>
@@ -365,7 +384,9 @@ const pct = (x: number) => Math.round((x / vowelTotal) * 100);
           the recall for you, so your attention stays on the logic: which letters are confirmed,
           which are ruled out, and which untested letter would teach you the most next. Treat
           the list as a thinking aid rather than an answer key and your unaided play improves
-          over time too.
+          over time too. The best players are not the ones who have memorized every word — they
+          are the ones who reason cleanly about the clues in front of them, and a well-built
+          list frees you to do exactly that.
         </p>
         <p>
           Want to go deeper on openings and endgame tactics? Our
