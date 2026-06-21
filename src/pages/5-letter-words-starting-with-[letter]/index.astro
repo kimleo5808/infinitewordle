@@ -1,0 +1,492 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WordListExplorer from '../../components/game/WordListExplorer.tsx';
+import {
+  ROLLOUT,
+  ALL_LETTERS,
+  LIVE,
+  getLetterData,
+  POOL_ANSWERS,
+} from '../../lib/wordlist';
+
+export function getStaticPaths() {
+  return ROLLOUT.map((letter) => ({
+    params: { letter },
+    props: { letter, data: getLetterData(letter) },
+  }));
+}
+
+const { letter, data } = Astro.props;
+const U = letter.toUpperCase();
+const siteUrl = 'https://infinitewordle.net';
+
+const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
+const distinct = (w: string) => new Set(w.split('')).size === w.length;
+
+// derived samples / stats for the prose + FAQ
+const answerWords = data.words.filter((e) => e.a).map((e) => e.w);
+const endsInE = data.words.filter((e) => e.w.endsWith('E'));
+const twoVowel = data.words.filter(
+  (e) => e.w.split('').filter((c) => VOWELS.has(c)).length === 2
+);
+const noRepeatCount = data.words.filter((e) => distinct(e.w)).length;
+const topOpener = data.openers[0];
+const sample = (arr: { w: string }[], n: number) =>
+  arr.slice(0, n).map((e) => e.w).join(', ');
+const sampleStr = (arr: string[], n: number) => arr.slice(0, n).join(', ');
+
+const title = `5 Letter Words Starting With ${U} — Wordle List & Tool`;
+const description = `All ${data.n} five-letter words starting with ${U}, filterable and playable. Best Wordle openers plus ${data.m} real answer words flagged. Free, no signup.`;
+const keywords = `5 letter words starting with ${letter}, 5 letter words that start with ${letter}, 5 letter words beginning with ${letter}, wordle words starting with ${letter}`;
+
+// ---- Schema ----
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `5-Letter Words Starting With ${U}`,
+  numberOfItems: data.n,
+  itemListElement: (answerWords.length ? answerWords : data.words.map((e) => e.w))
+    .slice(0, 25)
+    .map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w })),
+};
+
+const faqs = [
+  {
+    q: `How many 5-letter words start with ${U}?`,
+    a: `There are ${data.n} valid five-letter words starting with ${U} in our Wordle dictionary, and ${data.m} of them can appear as a daily answer. Use the "Answers only" filter above to narrow the list to answer-eligible words.`,
+  },
+  {
+    q: `What are the best 5-letter Wordle starting words beginning with ${U}?`,
+    a: topOpener
+      ? `${data.openers.map((o) => o.w).join(', ')} are the strongest openers. ${topOpener.w} eliminates about ${topOpener.pct}% of the answer pool on average, because it pairs common letters in frequent positions.`
+      : `Few answer words start with ${U}, so it is rarely an ideal opener — words rich in E, A, R, O, and T eliminate more possibilities.`,
+  },
+  {
+    q: `Which 5-letter ${U} words have been Wordle answers?`,
+    a: `${data.m} five-letter words starting with ${U} are in the answer pool${answerWords.length ? `, including ${sampleStr(answerWords, 6)}` : ''}. These are the everyday words the daily game actually draws from, so they make safer guesses than obscure ones.`,
+  },
+  {
+    q: `What 5-letter words start with ${U} and end in E?`,
+    a: endsInE.length
+      ? `There are ${endsInE.length}, such as ${sample(endsInE, 5)}. Turn on the "Contains" filter or sort the list to spot the pattern quickly.`
+      : `None in our dictionary — a useful clue to rule that pattern out while solving.`,
+  },
+  {
+    q: `Are there 5-letter ${U} words with no repeating letters?`,
+    a: `Yes — ${noRepeatCount} of the ${data.n} words use five different letters. Words without repeats reveal more of the board per guess, which matters most in hard mode.`,
+  },
+  {
+    q: `What 5-letter words start with ${U} and have two vowels?`,
+    a: twoVowel.length
+      ? `There are ${twoVowel.length}, like ${sample(twoVowel, 5)}. Use the "Vowels" filter set to 2 to see them all.`
+      : `None in this set, which is itself a strong clue when you are narrowing answers.`,
+  },
+  {
+    q: `Where can I play Wordle with these words?`,
+    a: `Tap any word to preview it, then hit "Play full game" for an unlimited board, or send it to the Wordle Solver to narrow your current puzzle.`,
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Word Lists', item: `${siteUrl}/words/` },
+    { '@type': 'ListItem', position: 3, name: `5-Letter Words Starting With ${U}` },
+  ],
+};
+
+const vowelTotal = data.n;
+const pct = (x: number) => Math.round((x / vowelTotal) * 100);
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Word Lists · 5 Letters</p>
+        <h1 class="hero__title">5 Letter Words Starting With {U}</h1>
+        <p class="hero__sub">
+          Every five-letter word beginning with {U} — filter it, sort it, and tap any
+          word to play. Answer-eligible words are flagged in green.
+        </p>
+      </div>
+      <div class="container-wide hero__tool">
+        <WordListExplorer client:load letter={U} words={data.words} />
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">How Many 5-Letter Words Start With {U}?</h2>
+        <p class="lead">
+          There are <strong>{data.n} valid five-letter words starting with {U}</strong>,
+          and <strong>{data.m}</strong> of them can be a Wordle answer.
+        </p>
+        <p>
+          That gap matters. Wordle accepts thousands of obscure words as guesses, but it
+          only ever picks its daily answer from a much smaller pool of everyday vocabulary.
+          The list above lets you see both at once: green-dotted words are answer-eligible,
+          hollow-dotted words are valid guesses you can play but will never be the solution.
+          Flip on <strong>Answers only</strong> when you want to focus on words that could
+          actually win the board.
+        </p>
+        <p>
+          Everything here is filterable in place — by second letter, vowel count, or a
+          letter the word must contain or avoid — so you can match it to the clues already
+          on your board instead of scrolling a dead list.
+        </p>
+        <p>
+          The list is drawn from the same dictionary the games on this site run on: a
+          hand-checked pool of common answers plus the wider set of words Wordle accepts as
+          valid guesses. Proper nouns, abbreviations, and the most obscure entries are kept
+          out of the answer pool, which is why a green-dotted word here is genuinely a fair
+          candidate for the daily solution rather than a dictionary curiosity that would never
+          appear. When you are choosing a guess to win on, that distinction is the whole game.
+        </p>
+        <p>
+          Five-letter words are the heart of Wordle for a reason: five squares and six guesses
+          strike a balance where most puzzles are solvable but few are trivial. Words starting
+          with {U} are a natural slice of that space to study, because the opening letter anchors
+          everything that follows — it shapes which vowels and consonant clusters can come next,
+          and it is often the first tile you lock down. Browsing words by their shared starting
+          letter is, in effect, studying one branch of the Wordle tree at a time.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Openers</p>
+        <h2 class="section-h2">Best Wordle Starting Words Beginning With {U}</h2>
+        {topOpener ? (
+          <>
+            <p>
+              A strong opener covers high-frequency letters in common positions. These three
+              {' '}{U}-words rank highest by how much of the answer pool they rule out, measured
+              across all {POOL_ANSWERS} possible answers:
+            </p>
+            <ol class="steps">
+              {data.openers.map((o, i) => (
+                <li class="step">
+                  <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <strong class="step__name">{o.w}</strong>
+                    <span class="step__text">
+                      {' '}— eliminates about <strong>{o.pct}%</strong> of remaining answers on average.
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <aside class="callout callout--tip">
+              <span class="callout__icon" aria-hidden="true">💡</span>
+              <div>
+                <strong class="callout__title">Pro tip</strong>
+                <p class="callout__body">
+                  Starting with {U} only pays off if you suspect the answer begins with {U}.
+                  As a blind opener, a vowel-and-consonant-rich word like the ones above still
+                  works well because it tests common letters everywhere on the board.
+                </p>
+              </div>
+            </aside>
+          </>
+        ) : (
+          <p>
+            Very few answer words start with {U}, so it rarely makes an efficient first guess.
+            Save {U}-words for when a clue already points there, and open with a word rich in
+            E, A, R, O, and T to rule out more of the board.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Browse</p>
+        <h2 class="section-h2">The Full List, Grouped by Second Letter</h2>
+        <p>
+          When you already know the first two letters, the second-letter chips above jump
+          straight to that group — {U}A, {U}E, {U}O, and so on. Grouping by the second letter
+          mirrors the real moment in a game where you have locked the opening of the word and
+          need every candidate that fits.
+        </p>
+        <p>
+          The full set runs to {data.n} words. Sort by <strong>Answers first</strong> to float
+          the {data.m} answer-eligible words to the top, or keep it alphabetical to scan a
+          specific stretch.
+        </p>
+        <p>
+          The second letter is the highest-value clue you can act on. Once a yellow or green
+          tile has fixed the first two squares, the field of possible answers shrinks
+          dramatically — often from hundreds of words down to a few dozen. Jumping straight to
+          the matching {U}-group lets you read every remaining candidate at a glance instead of
+          guessing blind. Pair that with the contains and excludes filters and you can usually
+          reproduce your exact board state in two or three taps.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Answer words</p>
+        <h2 class="section-h2">{U} Words That Have Been (or Could Be) Wordle Answers</h2>
+        {data.m > 0 ? (
+          <>
+            <p>
+              Of the {data.n} words starting with {U}, <strong>{data.m}</strong> sit in the
+              answer pool — the curated list of common words the daily puzzle draws from.
+              Knowing which words are answer-eligible is a quiet edge: when you are down to a
+              few candidates, the everyday word is almost always the safer bet over the obscure one.
+            </p>
+            <p>
+              A representative slice: <strong>{sampleStr(answerWords, 14)}</strong>
+              {answerWords.length > 14 ? ', and more.' : '.'} Toggle
+              <strong> Answers only</strong> above to see the complete answer-eligible set.
+            </p>
+          </>
+        ) : (
+          <p>
+            None of the {U}-words in our dictionary are in the answer pool, so while you can
+            guess them freely, the daily puzzle will not land on one. That itself is useful —
+            if your clues force a {U} opening, the answer is likely a less common word.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Patterns</p>
+        <h2 class="section-h2">5-Letter {U} Words by Vowel Count &amp; Ending</h2>
+        <p>
+          Vowel structure is one of the fastest ways to narrow a board. Here is how the {data.n}
+          {' '}{U}-words split by how many vowels they contain:
+        </p>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr><th>Vowels</th><th>Words</th><th>Share</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1 or fewer</td><td>{data.vowels['1']}</td><td>{pct(data.vowels['1'])}%</td></tr>
+              <tr><td>Exactly 2</td><td>{data.vowels['2']}</td><td>{pct(data.vowels['2'])}%</td></tr>
+              <tr><td>3 or more</td><td>{data.vowels['3']}</td><td>{pct(data.vowels['3'])}%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          And the most common ending letters among {U}-words — handy when you have a green or
+          grey tile on the last square:
+        </p>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr><th>Ends in</th><th>Words</th></tr>
+            </thead>
+            <tbody>
+              {data.endings.map((e) => (
+                <tr><td>{U}…{e.l}</td><td>{e.count}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          These two breakdowns answer most "is there a word that…" questions before you even
+          ask them. If your board shows two vowels and a fixed final letter, you can read the
+          likely shape straight off the tables, then use the filters above to pull the exact
+          matches. It is the difference between hunting and confirming.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">How to Use These Words to Win Wordle</h2>
+        <p>
+          A word list is only useful if you turn it into better guesses. Here is how seasoned
+          players work a list like this one:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Match the clues, don't memorize.</strong> Use the contains and excludes
+            filters to mirror your board — add a known letter to "contains", drop a grey letter
+            into "excludes", and the list collapses to real candidates instantly.
+          </li>
+          <li>
+            <strong>Prefer answer words when guessing for the win.</strong> If you think you
+            know it, pick a green-dotted word. Save valid-only words for probing new letters.
+          </li>
+          <li>
+            <strong>Spend a guess on coverage, not a long shot.</strong> With several candidates
+            left, a word that tests new high-frequency letters often beats guessing one of the
+            candidates directly — the same logic our
+            <a href="/wordle-solver/"> Wordle Solver</a> uses to rank next guesses.
+          </li>
+          <li>
+            <strong>Mind repeats and vowels.</strong> Early on, favor the {noRepeatCount} words
+            here with five distinct letters; they reveal more of the board per guess.
+          </li>
+          <li>
+            <strong>Use endings as a tiebreaker.</strong> When two candidates feel equally
+            likely, the ending-letter table below tells you which final letters are common
+            among {U}-words — a green tile on the last square often points to the more
+            frequent ending.
+          </li>
+          <li>
+            <strong>Keep one guess in reserve.</strong> If you have the letters but not the
+            order, spend a guess that rearranges them rather than repeating a near-miss. The
+            list above makes those anagram-style alternatives easy to spot.
+          </li>
+        </ul>
+        <p>
+          None of this requires memorizing word lists. The point of a tool like this is to do
+          the recall for you, so your attention stays on the logic: which letters are confirmed,
+          which are ruled out, and which untested letter would teach you the most next. Treat
+          the list as a thinking aid rather than an answer key and your unaided play improves
+          over time too.
+        </p>
+        <p>
+          Want to go deeper on openings and endgame tactics? Our
+          <a href="/how-to-play/"> how-to-play guide</a> breaks down the full strategy, and you
+          can practice any time on the <a href="/">unlimited Wordle board</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a.replace(
+                /Wordle Solver|Answers only/g,
+                (m) => m === 'Wordle Solver' ? '<a href="/wordle-solver/">Wordle Solver</a>' : m
+              )} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More</p>
+        <h2 class="section-h2">Related Tools &amp; Lists</h2>
+        <div class="related-grid">
+          <a class="related-card" href="/wordle-solver/">
+            <span class="related-card__title">Wordle Solver</span>
+            <p class="related-card__body">Enter your clues, get every possible answer and the best next guess.</p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a class="related-card" href="/">
+            <span class="related-card__title">Play 5-Letter Wordle</span>
+            <p class="related-card__body">Unlimited classic boards — no daily limit, no signup.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a class="related-card" href="/words/">
+            <span class="related-card__title">All Word Lists</span>
+            <p class="related-card__body">Browse five-letter words by their starting letter.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section section--rule matrix" aria-label="Word lists by starting letter">
+      <div class="container-wide">
+        <p class="section-meta">5-Letter Words Starting With</p>
+        <div class="matrix__row">
+          {ALL_LETTERS.map((l) =>
+            l === letter ? (
+              <span class="matrix__cur">{l.toUpperCase()}</span>
+            ) : LIVE.has(l) ? (
+              <a class="matrix__link" href={`/5-letter-words-starting-with-${l}/`}>{l.toUpperCase()}</a>
+            ) : (
+              <span class="matrix__dim">{l.toUpperCase()}</span>
+            )
+          )}
+        </div>
+        <p class="matrix__note">
+          More letters and word-list types are rolling out. Browse the
+          <a href="/words/"> word-list hub</a> or jump to the
+          <a href="/wordle-solver/"> solver</a>.
+        </p>
+      </div>
+    </nav>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 560px; margin: 0 0 4px; font-size: 15px; line-height: 1.45; color: var(--ink-muted); }
+  .hero__tool { margin-top: 20px; }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  /* programmatic mini-tables */
+  .ptable { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ptable th, .ptable td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+  .ptable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
+  .ptable td { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .ptable td:first-child { color: var(--ink); font-family: var(--font-mono); }
+
+  /* footer link matrix */
+  .matrix__row { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 16px; }
+  .matrix__link, .matrix__cur, .matrix__dim {
+    font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+    width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 4px; text-decoration: none;
+  }
+  .matrix__link { color: var(--ink-muted); border: 1px solid var(--rule); }
+  .matrix__link:hover { color: var(--ink); border-color: var(--ink); }
+  .matrix__cur { color: var(--surface); background: var(--accent); border: 1px solid var(--accent); }
+  .matrix__dim { color: var(--ink-subtle); opacity: 0.45; }
+  .matrix__note { font-size: 14px; color: var(--ink-muted); }
+  .matrix__note a { color: var(--accent); }
+</style>

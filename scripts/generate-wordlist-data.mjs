@@ -1,0 +1,145 @@
+// Per-letter data for the programmatic word-list pages
+// (T1: "5 letter words starting with [X]").
+//
+// For each letter A–Z it computes, over the existing 5-letter word lists:
+//   n        — count of valid 5-letter words starting with the letter
+//   m        — count of those that are answer-eligible (can be a daily answer)
+//   openers  — top 3 answer words starting with the letter, ranked by how many
+//              possibilities they eliminate across the full answer pool
+//   vowels   — distribution of words by vowel count (1/2/3+)
+//   endings  — top 5 ending letters among the valid words
+//   words    — every valid word starting with the letter, A–Z, flagged a=isAnswer
+//
+// Run:    node scripts/generate-wordlist-data.mjs
+// Input:  src/data/answers.json + src/data/valid-guesses.json
+// Output: src/data/wordlist-starting.json
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+const LEN = 5;
+
+const ANSWERS = JSON.parse(
+  readFileSync(join(ROOT, 'src/data/answers.json'), 'utf8')
+).map((w) => w.toUpperCase());
+
+const VALID_EXTRA = JSON.parse(
+  readFileSync(join(ROOT, 'src/data/valid-guesses.json'), 'utf8')
+).map((w) => w.toUpperCase());
+
+// The full set of acceptable 5-letter guesses = valid-guesses ∪ answers.
+const ANSWER_SET = new Set(ANSWERS);
+const VALID = Array.from(new Set([...VALID_EXTRA, ...ANSWERS])).sort();
+const N_ANSWERS = ANSWERS.length;
+
+// --- evaluateGuess (mirrors src/lib/evaluate.ts) ---
+function evalString(guess, answer) {
+  const result = new Array(LEN).fill(0); // 2=correct, 1=present, 0=absent
+  const remaining = answer.split('');
+  for (let i = 0; i < LEN; i++) {
+    if (guess[i] === answer[i]) {
+      result[i] = 2;
+      remaining[i] = null;
+    }
+  }
+  for (let i = 0; i < LEN; i++) {
+    if (result[i] === 2) continue;
+    const idx = remaining.indexOf(guess[i]);
+    if (idx !== -1) {
+      result[i] = 1;
+      remaining[idx] = null;
+    }
+  }
+  return result.join('');
+}
+
+const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
+function vowelCount(w) {
+  let c = 0;
+  for (const ch of w) if (VOWELS.has(ch)) c++;
+  return c;
+}
+
+// elimination % of a guess across the full answer pool
+function eliminationPct(guess) {
+  const buckets = Object.create(null);
+  for (let j = 0; j < N_ANSWERS; j++) {
+    const pat = evalString(guess, ANSWERS[j]);
+    buckets[pat] = (buckets[pat] || 0) + 1;
+  }
+  let sumSq = 0;
+  for (const k in buckets) sumSq += buckets[k] * buckets[k];
+  const avgRemaining = sumSq / N_ANSWERS;
+  return 100 * (N_ANSWERS - avgRemaining) / N_ANSWERS;
+}
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const t0 = Date.now();
+const letters = {};
+
+for (const L of LETTERS) {
+  const validForLetter = VALID.filter((w) => w[0] === L);
+  const answersForLetter = validForLetter.filter((w) => ANSWER_SET.has(w));
+
+  // openers: rank answer-eligible words by elimination across full pool, top 3
+  const openers = answersForLetter
+    .map((w) => ({ w, pct: +eliminationPct(w).toFixed(1) }))
+    .sort((a, b) => b.pct - a.pct)
+    .slice(0, 3);
+
+  // vowel-count distribution
+  const vowels = { 1: 0, 2: 0, 3: 0 };
+  for (const w of validForLetter) {
+    const v = vowelCount(w);
+    if (v <= 1) vowels[1]++;
+    else if (v === 2) vowels[2]++;
+    else vowels[3]++;
+  }
+
+  // top ending letters
+  const endCount = Object.create(null);
+  for (const w of validForLetter) {
+    const e = w[LEN - 1];
+    endCount[e] = (endCount[e] || 0) + 1;
+  }
+  const endings = Object.entries(endCount)
+    .map(([l, count]) => ({ l, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
+
+  letters[L.toLowerCase()] = {
+    n: validForLetter.length,
+    m: answersForLetter.length,
+    openers,
+    vowels,
+    endings,
+    words: validForLetter.map((w) => ({ w, a: ANSWER_SET.has(w) })),
+  };
+
+  console.log(
+    `  ${L}: n=${validForLetter.length} m=${answersForLetter.length} ` +
+      `top=${openers.map((o) => o.w).join(',') || '—'} ` +
+      `(${Math.round((Date.now() - t0) / 1000)}s)`
+  );
+}
+
+const out = {
+  generatedAt: new Date().toISOString(),
+  poolAnswers: N_ANSWERS,
+  poolValid: VALID.length,
+  letters,
+};
+
+writeFileSync(
+  join(ROOT, 'src/data/wordlist-starting.json'),
+  JSON.stringify(out),
+  'utf8'
+);
+
+console.log(
+  `\nDone in ${Math.round((Date.now() - t0) / 1000)}s — ` +
+    `${VALID.length} valid words, ${N_ANSWERS} answers across 26 letters.`
+);

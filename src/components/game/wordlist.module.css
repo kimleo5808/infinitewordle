@@ -1,0 +1,418 @@
+/* === Word-list explorer (programmatic word-list pages) ===
+   The only new interactive surface for the /…-words-starting-with-X/ cluster.
+   Reuses global design tokens; game-board visuals come from game.module.css. */
+
+.explorer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* --- Filter bar --- */
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filterLabel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+  margin-right: 4px;
+}
+
+/* second-letter chips — geometry mirrors global .eyebrow */
+.chipRow {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chip {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  padding: 5px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+}
+
+.chipActive {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* dark mode: --accent lightens, so white text loses contrast → use ink */
+:global([data-theme='dark']) .chipActive {
+  color: var(--surface);
+}
+
+/* toggles + segment + text inputs share one flowing row */
+.controlRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.controlGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggleTrack {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--rule);
+  position: relative;
+  transition: background-color 160ms ease;
+  flex-shrink: 0;
+}
+
+.toggleTrack::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 160ms ease;
+}
+
+.toggleOn .toggleTrack {
+  background: var(--color-game-correct);
+}
+
+.toggleOn .toggleTrack::after {
+  transform: translateX(14px);
+}
+
+/* segmented vowel control */
+.segment {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmentBtn {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-muted);
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--rule);
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.segmentBtn:first-child {
+  border-left: none;
+}
+
+.segmentActive {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* single-char contains / excludes inputs */
+.charInput {
+  width: 38px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 5px 0;
+}
+
+.charInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.sortSelect {
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+
+.clearBtn {
+  font-size: 13px;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* --- Result meta + legend --- */
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+.count {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.count strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--ink-subtle);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legendDotAnswer {
+  background: var(--color-game-correct);
+}
+
+.legendDotValid {
+  border: 1.5px solid var(--ink-subtle);
+}
+
+/* --- Grouped grid --- */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.groupLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-subtle);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* word pill */
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 9px 10px 9px 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: border-color 150ms ease, transform 120ms ease;
+}
+
+.pill:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.pillAnswer {
+  border-color: color-mix(in srgb, var(--color-game-correct) 45%, var(--rule));
+}
+
+.pillSelected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dotAnswer {
+  background: var(--color-game-correct);
+}
+
+.dotValid {
+  border: 1.5px solid var(--ink-subtle);
+}
+
+.empty {
+  font-size: 15px;
+  color: var(--ink-muted);
+  padding: 24px 0;
+  text-align: center;
+}
+
+/* --- Play panel (seeded mini board appears on tap) --- */
+.playPanel {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: playReveal 220ms ease;
+}
+
+@keyframes playReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.playCaption {
+  font-size: 14px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.playCaption strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+/* signature flip-tile preview of the tapped word */
+.previewRow {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.previewTile {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--color-game-correct);
+  border-radius: 4px;
+  transform: rotateX(-90deg);
+  animation: tileFlipIn 320ms ease forwards;
+}
+
+@keyframes tileFlipIn {
+  to { transform: rotateX(0); }
+}
+
+.playLinks {
+  display: flex;
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.playLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.playLink:hover {
+  text-decoration: underline;
+}
+
+.dismiss {
+  font-size: 13px;
+  color: var(--ink-subtle);
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
