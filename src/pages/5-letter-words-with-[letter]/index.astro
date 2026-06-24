@@ -1,0 +1,548 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WordListExplorer from '../../components/game/WordListExplorer.tsx';
+import {
+  ROLLOUT,
+  ALL_LETTERS,
+  LIVE,
+  getContainsLetterData,
+  POOL_ANSWERS,
+} from '../../lib/wordlist';
+
+export function getStaticPaths() {
+  return ROLLOUT.map((letter) => ({
+    params: { letter },
+    props: { letter, data: getContainsLetterData(letter) },
+  }));
+}
+
+const { letter, data } = Astro.props;
+const U = letter.toUpperCase();
+const siteUrl = 'https://infinitewordle.net';
+
+const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
+const distinct = (w: string) => new Set(w.split('')).size === w.length;
+const occCount = (w: string) => w.split('').filter((c) => c === U).length;
+
+const answerWords = data.words.filter((e) => e.a).map((e) => e.w);
+const doubleWords = data.words.filter((e) => occCount(e.w) >= 2);
+const twoVowel = data.words.filter(
+  (e) => e.w.split('').filter((c) => VOWELS.has(c)).length === 2
+);
+const noRepeatCount = data.words.filter((e) => distinct(e.w)).length;
+const topOpener = data.openers[0];
+const sample = (arr: { w: string }[], n: number) =>
+  arr.slice(0, n).map((e) => e.w).join(', ');
+const sampleStr = (arr: string[], n: number) => arr.slice(0, n).join(', ');
+
+const ORD = ['1st', '2nd', '3rd', '4th', '5th'];
+const ord = (n: number) => ORD[n - 1] ?? `${n}th`;
+
+// position-frequency: posDist counts each occurrence (doubles count twice)
+const posRows = [1, 2, 3, 4, 5].map((p) => ({
+  p,
+  count: data.posDist[String(p)] ?? 0,
+}));
+const totalOcc = posRows.reduce((s, r) => s + r.count, 0);
+const posPct = (x: number) =>
+  totalOcc ? Math.round((x / totalOcc) * 100) : 0;
+const topPos = [...posRows].sort((a, b) => b.count - a.count)[0];
+const rarePos = [...posRows].sort((a, b) => a.count - b.count)[0];
+
+const title = `5 Letter Words With ${U} — Wordle List & Tool`;
+const description = `All ${data.n} five-letter words with ${U} in them, filterable by position and playable. ${data.m} real Wordle answer words flagged. Free, no signup.`;
+const keywords = `5 letter words with ${letter}, 5 letter words containing ${letter}, 5 letter words with ${letter} in them, wordle words with ${letter}`;
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `5-Letter Words With ${U}`,
+  numberOfItems: data.n,
+  itemListElement: (answerWords.length ? answerWords : data.words.map((e) => e.w))
+    .slice(0, 25)
+    .map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w })),
+};
+
+const faqs = [
+  {
+    q: `How many 5-letter words contain ${U}?`,
+    a: `There are ${data.n} valid five-letter words with ${U} in them in our Wordle dictionary, and ${data.m} of those can appear as a daily answer. Use the "Answers only" filter above to narrow the list to answer-eligible words.`,
+  },
+  {
+    q: `What are the best 5-letter Wordle words with ${U} in them?`,
+    a: topOpener
+      ? `${data.openers.map((o) => o.w).join(', ')} are the strongest. ${topOpener.w} eliminates about ${topOpener.pct}% of the answer pool on average, so it is a great follow-up once a yellow ${U} tells you the letter is in the word but not where.`
+      : `Words rich in E, A, R, O, and T tend to rule out the most possibilities; pick one that also places your ${U} in an untested spot.`,
+  },
+  {
+    q: `Where does ${U} most often appear in 5-letter words?`,
+    a: `Across the ${data.n} words, ${U} sits in the ${ord(topPos.p)} position most often (${topPos.count} times) and the ${ord(rarePos.p)} position least. A yellow ${U} rules out the square you played it on, so the position table above tells you which remaining slot is the most likely home for it.`,
+  },
+  {
+    q: `Which 5-letter ${U} words have been Wordle answers?`,
+    a: `${data.m} five-letter words containing ${U} are answer-eligible${answerWords.length ? `, including ${sampleStr(answerWords, 6)}` : ''}. These everyday words are the safer guesses when you are playing to win rather than to probe.`,
+  },
+  {
+    q: `Are there 5-letter words with two ${U}'s?`,
+    a:
+      doubleWords.length === 1
+        ? `Just one: ${doubleWords[0]!.w} is the only five-letter word in our dictionary that uses ${U} twice. If a yellow ${U} keeps coming back, that is the word to consider.`
+        : doubleWords.length
+          ? `Yes — ${doubleWords.length} of the ${data.n} words use ${U} twice, such as ${sample(doubleWords, 5)}. If a yellow ${U} keeps coming back, a double ${U} is worth considering.`
+          : `No five-letter word in our dictionary uses ${U} twice, which itself rules out an entire class of guesses.`,
+  },
+  {
+    q: `I have a yellow ${U} — how do I find where it goes?`,
+    a: `Tap the position chips above to see only the words with ${U} in a given square, and rule out the square you already tried. Tap other confirmed letters in the "Also contains" row and drop greys into "Excludes" to collapse the list to real candidates.`,
+  },
+  {
+    q: `Where can I play Wordle with these words?`,
+    a: `Tap any word to preview it, then hit "Play full game" for an unlimited board, or send it to the Wordle Solver to narrow your current puzzle.`,
+  },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Word Lists', item: `${siteUrl}/words/` },
+    { '@type': 'ListItem', position: 3, name: `5-Letter Words With ${U}` },
+  ],
+};
+
+const pct = (x: number) => Math.round((x / data.n) * 100);
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(itemListSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Word Lists · 5 Letters</p>
+        <h1 class="hero__title">5 Letter Words With {U}</h1>
+        <p class="hero__sub">
+          Every five-letter word that contains {U} — filter it by where the {U} sits, sort it,
+          and tap any word to play. Answer-eligible words are flagged in green.
+        </p>
+      </div>
+      <div class="container-wide hero__tool">
+        <WordListExplorer client:load letter={U} words={data.words} groupBy="position" />
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">How Many 5-Letter Words Contain {U}?</h2>
+        <p class="lead">
+          There are <strong>{data.n} valid five-letter words with {U} in them</strong>, and
+          <strong> {data.m}</strong> of them can be a Wordle answer.
+        </p>
+        <p>
+          Most people reach a page like this mid-puzzle, holding a <strong>yellow {U}</strong>:
+          you know the answer contains {U}, but the square you tried it on came back wrong. That
+          is a different problem from a known first or last letter — the {U} could be in any of
+          the remaining slots. The list above is built for exactly that moment. Green-dotted
+          words are answer-eligible — words the daily puzzle can actually land on — while
+          hollow-dotted words are valid guesses you can play to probe letters. Flip on
+          <strong> Answers only</strong> to focus on words that could win.
+        </p>
+        <p>
+          The real power here is the <strong>position filter</strong>. A yellow {U} rules out one
+          square, so the chips above let you show only the words with {U} in a specific slot —
+          jump to "{U} in 2nd position" or "{U} in 4th position" and you instantly see every
+          candidate that fits, instead of scrolling a list where {U} could be anywhere.
+        </p>
+        <p>
+          The list is drawn from the same dictionary the games on this site run on: a hand-checked
+          pool of common answers plus the wider set of words Wordle accepts as valid guesses.
+          Proper nouns, abbreviations, and the most obscure entries are kept out of the answer
+          pool, which is why a green-dotted word here is genuinely a fair candidate for the daily
+          solution rather than a dictionary curiosity. When you are choosing a word to win on,
+          that distinction is the whole game.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Strong guesses</p>
+        <h2 class="section-h2">Best Wordle Words Containing {U}</h2>
+        {topOpener ? (
+          <>
+            <p>
+              A yellow {U} is a gift: it tells you a high-value letter is in the word. The trick is
+              to keep {U} while testing fresh letters in new spots. These words containing {U} rule
+              out the most remaining answers — measured across all {POOL_ANSWERS} possible solutions:
+            </p>
+            <ol class="steps">
+              {data.openers.map((o, i) => (
+                <li class="step">
+                  <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <strong class="step__name">{o.w}</strong>
+                    <span class="step__text">
+                      {' '}— eliminates about <strong>{o.pct}%</strong> of remaining answers on average.
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <aside class="callout callout--tip">
+              <span class="callout__icon" aria-hidden="true">💡</span>
+              <div>
+                <strong class="callout__title">Pro tip</strong>
+                <p class="callout__body">
+                  When you place a yellow {U} on your next guess, put it in a <em>different</em>
+                  square than last time. You confirm a new position while still testing four other
+                  letters — the fastest way to turn a yellow into a green.
+                </p>
+              </div>
+            </aside>
+          </>
+        ) : (
+          <>
+            <p>
+              Few answer words contain {U}, so there is no standout guess that leans on it. When a
+              clue forces a {U} into the word, you are usually looking at a rarer entry.
+            </p>
+            <p>
+              Lean on the filters instead: pick the position your yellow {U} has <em>not</em> ruled
+              out, add any other known letters, and let the list collapse to the handful of
+              candidates that fit. Every word shown is an accepted guess, even when none are
+              answer-eligible.
+            </p>
+          </>
+        )}
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Browse</p>
+        <h2 class="section-h2">The Full List, Grouped by Where {U} Sits</h2>
+        <p>
+          A yellow tile is really two clues in one: the letter is in the word, and it is
+          <em> not</em> in the square you played. The chips above turn the second half into action —
+          group every word by the position of its {U}, then skip the group you have already ruled
+          out. No other word-list site organizes a "contains" list this way, yet it maps exactly
+          onto how a Wordle board narrows after a yellow tile.
+        </p>
+        <p>
+          The full set runs to {data.n} words. Sort by <strong>Answers first</strong> to float the
+          {data.m} answer-eligible words to the top, or keep it alphabetical to scan a stretch. At
+          this volume the grouping does double duty — it shards a long list into human-sized,
+          jump-able sections instead of one endless scroll.
+        </p>
+        <p>
+          Combine the position chips with the "Also contains" letter chips and the "Excludes" filter
+          and you can usually reproduce your exact board in two or three taps: pin the slot your {U}
+          belongs in, tap a second known letter, drop your grey letters into "Excludes", and what
+          remains is the set of words still in play. That is the difference between hunting through a static list and
+          reading your answer straight off the board.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Position data</p>
+        <h2 class="section-h2">Where {U} Usually Appears in 5-Letter Words</h2>
+        <p>
+          This is the clue a yellow {U} is really asking about. Here is how often {U} lands in each
+          of the five squares across every word that contains it (a word with two {U}'s counts in
+          both squares):
+        </p>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr><th>Position</th><th>Words</th><th>Share</th></tr>
+            </thead>
+            <tbody>
+              {posRows.map((r) => (
+                <tr>
+                  <td>{ord(r.p)} position</td>
+                  <td>{r.count}</td>
+                  <td>{posPct(r.count)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          {U} appears most often in the <strong>{ord(topPos.p)} position</strong> and least in the
+          <strong> {ord(rarePos.p)} position</strong>. That ordering is genuinely useful: once a
+          yellow {U} has ruled out the square you tried, the position with the highest share among
+          what is left is your best next bet for placing it. Nobody else publishes this breakdown
+          per letter, but it answers the exact question a yellow tile poses — not "is {U} in the
+          word" (you already know it is) but "where does it most likely go?"
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Answer words</p>
+        <h2 class="section-h2">{U} Words That Can Be Wordle Answers</h2>
+        {data.m > 0 ? (
+          <>
+            <p>
+              Of the {data.n} words containing {U}, <strong>{data.m}</strong> sit in the answer
+              pool — the curated list of common words the daily puzzle draws from. When you are
+              down to a few candidates, the everyday word is almost always the safer bet over the
+              obscure one, and knowing which words are answer-eligible is a quiet edge.
+            </p>
+            <p>
+              A representative slice: <strong>{sampleStr(answerWords, 14)}</strong>
+              {answerWords.length > 14 ? ', and more.' : '.'} Toggle
+              <strong> Answers only</strong> above to see the complete answer-eligible set, then
+              narrow it by position to match your board.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              None of the {U}-containing words in our dictionary are in the answer pool, so while
+              you can guess them freely, the daily puzzle will not land on one. That is useful to
+              know: if your clues force a {U} into the word, the answer is one of the rarer words
+              the game keeps out of rotation.
+            </p>
+            <p>
+              Treat these as probing guesses — words you play to expose new letters rather than to
+              win outright. Every entry above is a valid, accepted guess.
+            </p>
+          </>
+        )}
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Patterns</p>
+        <h2 class="section-h2">Double {U}, Vowel Counts &amp; Other Patterns</h2>
+        <p>
+          {doubleWords.length > 0 ? (
+            <>
+              A yellow {U} that refuses to turn green is sometimes a hint that the word uses {U}
+              <strong> twice</strong>. {doubleWords.length === 1 ? (
+                <>The only five-letter word with two {U}'s is <strong>{doubleWords[0]!.w}</strong>.</>
+              ) : (
+                <>There are <strong>{doubleWords.length}</strong> five-letter words with two {U}'s,
+                such as {sample(doubleWords, 6)}.</>
+              )} It is an easy class to forget — if you have placed {U} correctly in one square but
+              another {U} keeps coming back yellow, a double is worth a look.
+            </>
+          ) : (
+            <>
+              No five-letter word in our dictionary uses {U} twice. That is a clue in itself: a
+              second yellow {U} can never happen here, so you never have to consider a double-{U}
+              word while solving.
+            </>
+          )}
+        </p>
+        <p>
+          Vowel structure is the other fast way to narrow a board. Here is how the {data.n}
+          {' '}{U}-words split by how many vowels they contain:
+        </p>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr><th>Vowels</th><th>Words</th><th>Share</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1 or fewer</td><td>{data.vowels['1']}</td><td>{pct(data.vowels['1'])}%</td></tr>
+              <tr><td>Exactly 2</td><td>{data.vowels['2']}</td><td>{pct(data.vowels['2'])}%</td></tr>
+              <tr><td>3 or more</td><td>{data.vowels['3']}</td><td>{pct(data.vowels['3'])}%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          There are also <strong>{noRepeatCount}</strong> words here that use five different
+          letters, and <strong>{twoVowel.length}</strong> with exactly two vowels. Read your board
+          against these splits and you can often guess the shape of the answer before you open the
+          list — then use the filters above to confirm the exact matches.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Strategy</p>
+        <h2 class="section-h2">How to Turn a Yellow {U} Into a Win</h2>
+        <p>
+          A yellow letter is one of the most actionable clues in Wordle — here is how to spend it
+          well:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Move it, don't drop it.</strong> A yellow {U} means {U} is in the word but
+            wrong where you put it. Your next guess should place {U} in a new square, never abandon
+            it — the position chips above show you every word that does this.
+          </li>
+          <li>
+            <strong>Rule out the square you tried.</strong> Pin the position you have <em>not</em>
+            tested yet; the highest-share remaining slot from the table above is the statistically
+            best place to retry {U}.
+          </li>
+          <li>
+            <strong>Mirror your board with the filters.</strong> Tap confirmed letters in the
+            "Also contains" row, drop greys into "Excludes", and the list narrows to real candidates
+            the same way our <a href="/wordle-solver/">Wordle Solver</a> does it.
+          </li>
+          <li>
+            <strong>Prefer answer words to win.</strong> When you think you have it, pick a
+            green-dotted word; save valid-only words for guesses meant to expose new letters.
+          </li>
+          <li>
+            <strong>Remember doubles.</strong> If {U} keeps coming back yellow after you have
+            placed one correctly, check the double-{U} words above before assuming you are stuck.
+          </li>
+        </ul>
+        <p>
+          None of this requires memorizing word lists — the point of a tool like this is to do the
+          recall for you, so your attention stays on the logic: which letters are confirmed, which
+          are ruled out, and which untested square would teach you the most next. Treat the list as
+          a thinking aid rather than an answer key and your unaided play sharpens over time too. The
+          best players are not the ones who have memorized every word; they are the ones who reason
+          cleanly about the clues in front of them, and a well-built list frees you to do exactly
+          that.
+        </p>
+        <p>
+          For a full walkthrough of openings and endgame tactics, see our
+          <a href="/how-to-play/"> how-to-play guide</a>, or practice any time on the
+          <a href="/"> unlimited Wordle board</a>. And if your clue is a fixed position rather than
+          a floating one, the companion lists of words
+          <a href={`/5-letter-words-starting-with-${letter}/`}> starting with {U}</a> and
+          <a href={`/5-letter-words-ending-in-${letter}/`}> ending in {U}</a> narrow things even
+          faster.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a.replace(
+                'Wordle Solver',
+                '<a href="/wordle-solver/">Wordle Solver</a>'
+              )} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · More</p>
+        <h2 class="section-h2">Related Tools &amp; Lists</h2>
+        <div class="related-grid">
+          <a class="related-card" href={`/5-letter-words-starting-with-${letter}/`}>
+            <span class="related-card__title">Words Starting With {U}</span>
+            <p class="related-card__body">Every 5-letter word that begins with {U}, grouped by second letter.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+          <a class="related-card" href={`/5-letter-words-ending-in-${letter}/`}>
+            <span class="related-card__title">Words Ending In {U}</span>
+            <p class="related-card__body">Every 5-letter word that ends in {U}, grouped by the letter before it.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+          <a class="related-card" href="/wordle-solver/">
+            <span class="related-card__title">Wordle Solver</span>
+            <p class="related-card__body">Enter your clues, get every possible answer and the best next guess.</p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section section--rule matrix" aria-label="Word lists by contained letter">
+      <div class="container-wide">
+        <p class="section-meta">5-Letter Words With</p>
+        <div class="matrix__row">
+          {ALL_LETTERS.map((l) =>
+            l === letter ? (
+              <span class="matrix__cur">{l.toUpperCase()}</span>
+            ) : LIVE.has(l) ? (
+              <a class="matrix__link" href={`/5-letter-words-with-${l}/`}>{l.toUpperCase()}</a>
+            ) : (
+              <span class="matrix__dim">{l.toUpperCase()}</span>
+            )
+          )}
+        </div>
+        <p class="matrix__note">
+          Looking for a fixed position? Browse words by
+          <a href={`/5-letter-words-starting-with-${letter}/`}> starting letter</a> or
+          <a href={`/5-letter-words-ending-in-${letter}/`}> ending letter</a>, the
+          <a href="/words/"> word-list hub</a>, or the
+          <a href="/wordle-solver/"> solver</a>.
+        </p>
+      </div>
+    </nav>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display); font-optical-sizing: auto; font-style: italic;
+    font-weight: 400; font-size: clamp(34px, 5vw, 44px); line-height: 1.05;
+    letter-spacing: -0.01em; margin: 0; color: var(--ink);
+  }
+  .hero__sub { max-width: 560px; margin: 0 0 4px; font-size: 15px; line-height: 1.45; color: var(--ink-muted); }
+  .hero__tool { margin-top: 20px; }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .ptable { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ptable th, .ptable td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+  .ptable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
+  .ptable td { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .ptable td:first-child { color: var(--ink); font-family: var(--font-mono); }
+
+  .matrix__row { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-bottom: 16px; }
+  .matrix__link, .matrix__cur, .matrix__dim {
+    font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+    width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 4px; text-decoration: none;
+  }
+  .matrix__link { color: var(--ink-muted); border: 1px solid var(--rule); }
+  .matrix__link:hover { color: var(--ink); border-color: var(--ink); }
+  .matrix__cur { color: var(--surface); background: var(--accent); border: 1px solid var(--accent); }
+  .matrix__dim { color: var(--ink-subtle); opacity: 0.45; }
+  .matrix__note { font-size: 14px; color: var(--ink-muted); }
+  .matrix__note a { color: var(--accent); }
+</style>

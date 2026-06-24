@@ -456,8 +456,10 @@ const pct = (x: number) => Math.round((x / vowelTotal) * 100);
           )}
         </div>
         <p class="matrix__note">
-          More letters and word-list types are rolling out. Browse the
-          <a href="/words/"> word-list hub</a> or jump to the
+          Looking for a different position? Browse words
+          <a href={`/5-letter-words-ending-in-${letter}/`}> ending in {U}</a> or
+          <a href={`/5-letter-words-with-${letter}/`}> containing {U}</a>, the
+          <a href="/words/"> word-list hub</a>, or the
           <a href="/wordle-solver/"> solver</a>.
         </p>
       </div>

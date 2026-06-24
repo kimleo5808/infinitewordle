@@ -4,6 +4,7 @@
 
 import data from '../data/wordlist-starting.json';
 import endData from '../data/wordlist-ending.json';
+import withData from '../data/wordlist-contains.json';
 
 export interface WordEntry {
   w: string;
@@ -58,3 +59,25 @@ export function getEndingLetterData(letter: string): EndingLetterData {
 
 /** Global ending-frequency ranking (e.g. S is the #1 ending). */
 export const ENDING_RANKING = endData.endingRanking as { l: string; count: number }[];
+
+// === Contains / with (T3) ===
+export interface ContainsLetterData {
+  n: number;
+  m: number;
+  openers: { w: string; pct: number }[];
+  vowels: Record<string, number>;
+  /** position-frequency: how often the letter sits in each slot (1–5);
+   *  counts each occurrence, so double-letter words contribute twice. */
+  posDist: Record<string, number>;
+  /** count of words containing the letter at least twice. */
+  doubles: number;
+  words: WordEntry[];
+}
+
+const LETTERS_WITH = withData.letters as Record<string, ContainsLetterData>;
+
+export function getContainsLetterData(letter: string): ContainsLetterData {
+  const d = LETTERS_WITH[letter.toLowerCase()];
+  if (!d) throw new Error(`No contains word-list data for letter "${letter}"`);
+  return d;
+}

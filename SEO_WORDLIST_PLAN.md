@@ -197,3 +197,24 @@ Engineering note (planning only): generate per-page data via a script over exist
 ## Next step
 
 → Step 3 of the per-page flow: `frontend-design` skill to spec the UI (interactive list layout, filter chips, word-tile + badge design, click-to-play mini-board, responsive/dark — consistent with existing game.module.css and the "Quiet Editorial" system).
+
+---
+
+## 11. T3 — "5 letter words with [X]" (contains) — SHIPPED
+
+Built on this same template with contains-specific differences. The "yellow tile" cluster: you know a letter is in the word but not where.
+
+**Architecture decision (user-approved):** single page per letter + **on-page position filter** (no 26×5 thin position sub-pages — avoids thin content + cannibalization). Large lists (S=5214) render **fully into SSR HTML** for crawlers, with groups over 120 words collapsed via CSS until "Show all".
+
+**Unique per-letter assets** (0–1 competitors do these): position-frequency distribution (where X sits across all words containing it), double-X word subset, answer-eligible subset, best Wordle words containing X.
+
+**H2 order** (9 sections, contains-specific): 01 How Many Contain X · 02 Best Words Containing X (yellow-tile follow-up) · 03 Full List Grouped by Position · 04 ⭐Where X Usually Appears (position table) · 05 Answer words · 06 ⭐Double-X + vowels · 07 How to Turn a Yellow X Into a Win (strategy, curated) · 08 FAQ (7Q) · 09 Related. Floor cleared comfortably — thinnest letter (Q) renders ~1,800 prose words.
+
+**The differentiator — dual-row chips** (the contains page's filter UI, vs single chip row on starting/ending):
+- Row 1 "**[X] is in**": position chips `1st · 2nd · 3rd · 4th · 5th` — filters to words with X in that square (double-letter words span multiple buckets; default groups by first occurrence).
+- Row 2 "**Also contains**": the 25 other letters as chips — narrows to words that also contain the tapped letter (replaces the single-char "Contains" input on these pages; "Excludes" input stays).
+- Both axes stack: e.g. X in 1st position **and** also contains T.
+
+**Engineering:** `WordListExplorer` gained `groupBy: 'position'` + `alsoLetters` chip row; data script appends a contains block → `wordlist-contains.json` (per letter: n/m/openers/vowels/posDist/doubles/words); `lib/wordlist.ts` exposes `getContainsLetterData`. Schema: ItemList + FAQPage + BreadcrumbList. `/words/` hub gained a third "Containing — all letters" A–Z matrix; starting/ending leaf pages now cross-link to their contains sibling. Reuse ~85% — only the script block, the island's position mode, and the page template are new.
+
+**Verified (browser, built dist):** position filter (3rd → 465 words, all S at index 2), letter filter (T → 1250, all contain S+T), stacked (1st+T → 397), collapse (5214 in DOM, 563 visible initially), click-to-preview, no horizontal overflow, dual-row chip labels. tsc clean, 14 tests pass, build 97 pages.

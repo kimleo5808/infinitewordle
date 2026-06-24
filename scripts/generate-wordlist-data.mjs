@@ -208,8 +208,73 @@ writeFileSync(
   'utf8'
 );
 
+// === Contains data (T3) — every word that CONTAINS the letter, any position ===
+// The "yellow tile" cluster: you know a letter is in the word but not where.
+// Unique per-letter assets: position-frequency distribution + double-letter count.
+const lettersWith = {};
+for (const L of LETTERS) {
+  const validForLetter = VALID.filter((w) => w.includes(L));
+  const answersForLetter = validForLetter.filter((w) => ANSWER_SET.has(w));
+
+  // openers: best answer-eligible words containing L, by elimination, top 3
+  const openers = answersForLetter
+    .map((w) => ({ w, pct: +eliminationPct(w).toFixed(1) }))
+    .sort((a, b) => b.pct - a.pct)
+    .slice(0, 3);
+
+  const vowels = { 1: 0, 2: 0, 3: 0 };
+  for (const w of validForLetter) {
+    const v = vowelCount(w);
+    if (v <= 1) vowels[1]++;
+    else if (v === 2) vowels[2]++;
+    else vowels[3]++;
+  }
+
+  // position-frequency distribution — counts each occurrence, so a word with
+  // the letter twice (e.g. ALARM for A) contributes to two positions. The sum
+  // can exceed the word count; doubles below quantifies that overlap.
+  const posDist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  let doubles = 0;
+  for (const w of validForLetter) {
+    let count = 0;
+    for (let i = 0; i < LEN; i++) {
+      if (w[i] === L) {
+        posDist[i + 1]++;
+        count++;
+      }
+    }
+    if (count >= 2) doubles++;
+  }
+
+  lettersWith[L.toLowerCase()] = {
+    n: validForLetter.length,
+    m: answersForLetter.length,
+    openers,
+    vowels,
+    posDist,
+    doubles,
+    words: validForLetter.map((w) => ({ w, a: ANSWER_SET.has(w) })),
+  };
+
+  console.log(
+    `  ·${L}: with n=${validForLetter.length} m=${answersForLetter.length} ` +
+      `doubles=${doubles}`
+  );
+}
+
+writeFileSync(
+  join(ROOT, 'src/data/wordlist-contains.json'),
+  JSON.stringify({
+    generatedAt: new Date().toISOString(),
+    poolAnswers: N_ANSWERS,
+    poolValid: VALID.length,
+    letters: lettersWith,
+  }),
+  'utf8'
+);
+
 console.log(
   `\nDone in ${Math.round((Date.now() - t0) / 1000)}s — ` +
     `${VALID.length} valid words, ${N_ANSWERS} answers across 26 letters ` +
-    `(starting + ending).`
+    `(starting + ending + contains).`
 );

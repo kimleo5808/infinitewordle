@@ -25,6 +25,13 @@
   margin-right: 4px;
 }
 
+/* a labelled row of chips (contains pages stack two: position + letter) */
+.chipStack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 /* second-letter chips — geometry mirrors global .eyebrow */
 .chipRow {
   display: flex;
@@ -327,6 +334,28 @@
 
 .dotValid {
   border: 1.5px solid var(--ink-subtle);
+}
+
+/* rendered into the DOM (ships in SSR HTML) but hidden until the group expands */
+.pillHidden {
+  display: none;
+}
+
+.showMore {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.showMore:hover {
+  text-decoration: underline;
 }
 
 .empty {

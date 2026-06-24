@@ -90,6 +90,12 @@ infinitewordle.net (Cloudflare DNS)
 
 > 变体扩展路线 (字母数变体 ✅ → 多格变体 ✅ → 工具页 ✅) 见 `SEO_6LETTER_PLAN.md` / `UI_6LETTER_PLAN.md`。单板词库 `scripts/generate-wordlists.mjs <length>`；起手词 `scripts/starter-word-analysis.mjs <length>`。多格变体与 solver 复用 5 字母词库。难度阶梯互链：Wordle → Quordle → Octordle → Sedecordle。
 
+**程序化词表集群** (Tier-1 hub `/words/` + 78 个叶页)，方案见 `SEO_WORDLIST_PLAN.md` / `UI_WORDLIST_PLAN.md`：
+- `/5-letter-words-starting-with-[a-z]/` ×26 — chips 按第 2 字母分组
+- `/5-letter-words-ending-in-[a-z]/` ×26 — chips 按倒数第 2 字母分组
+- `/5-letter-words-with-[a-z]/` ×26 (contains/「黄格」) — **双行 chips**：位置 (1st–5th) + 「Also contains」A–Z 字母；独有数据 = 字母位置频率分布 + double-letter 子集
+- 三套页面共用 React 岛 `WordListExplorer`（`groupBy: 'second' | 'penultimate' | 'position'`）；数据由 `scripts/generate-wordlist-data.mjs` 一次生成 `wordlist-{starting,ending,contains}.json`，build 时按字母切片进 HTML（全 SSR + 超 120/组 CSS 折叠）。`lib/wordlist.ts` 的 `ROLLOUT` 控制上线字母（现全 A–Z）。
+
 ### 3.2 URL 规范
 
 - 全部小写

@@ -13,9 +13,11 @@ export interface WordListExplorerProps {
   letter: string;
   /** Every valid word for this page, pre-sorted A–Z. */
   words: WordEntry[];
-  /** Which axis the secondary chips/groups use. 'second' = the 2nd letter
-   *  (starting-with pages); 'penultimate' = the 4th letter (ending-in pages). */
-  groupBy?: 'second' | 'penultimate';
+  /** Which axis the secondary chips/groups use.
+   *  'second'      = the 2nd letter (starting-with pages),
+   *  'penultimate' = the 4th letter (ending-in pages),
+   *  'position'    = where the page letter sits in the word (contains pages). */
+  groupBy?: 'second' | 'penultimate' | 'position';
 }
 
 type Sort = 'az' | 'answers';
@@ -27,38 +29,83 @@ function vowelCount(w: string): number {
   return c;
 }
 
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+const ord = (n: number) => ORD[n - 1] ?? `${n}th`;
+
+/** Words per group shown before the "Show all" control; the rest are rendered
+ *  into the DOM (so they ship in the SSR HTML for crawlers) but hidden via CSS
+ *  until expanded — keeps the initial paint small on big letters like S. */
+const COLLAPSE_LIMIT = 120;
+
 export function WordListExplorer({
   letter,
   words,
   groupBy = 'second',
 }: WordListExplorerProps) {
   const wordLen = words[0]?.w.length ?? 5;
+  const isPosition = groupBy === 'position';
   const groupIdx = groupBy === 'penultimate' ? wordLen - 2 : 1;
-  // label a group/chip: prefix form "SA" (starting) vs suffix form "SE" (ending)
-  const groupLabel = (key: string) =>
-    groupBy === 'penultimate' ? `${key}${letter}` : `${letter}${key}`;
 
-  const [secondLetter, setSecondLetter] = useState<string | null>(null);
+  // positions (1-indexed) where the page letter appears in a word
+  const positionsOf = (w: string): number[] => {
+    const out: number[] = [];
+    for (let i = 0; i < w.length; i++) if (w[i] === letter) out.push(i + 1);
+    return out;
+  };
+
+  // label a group/chip: prefix "SA" (starting), suffix "SE" (ending),
+  // ordinal "1st" (contains/position)
+  const chipLabel = (key: string) =>
+    isPosition
+      ? ord(Number(key))
+      : groupBy === 'penultimate'
+        ? `${key}${letter}`
+        : `${letter}${key}`;
+  const groupHeader = (key: string) =>
+    isPosition ? `${letter} in ${ord(Number(key))} position` : chipLabel(key);
+
+  const [sel, setSel] = useState<string | null>(null);
   const [answersOnly, setAnswersOnly] = useState(false);
   const [vowels, setVowels] = useState<0 | 1 | 2 | 3>(0); // 0 = any
   const [contains, setContains] = useState('');
   const [excludes, setExcludes] = useState('');
   const [sort, setSort] = useState<Sort>('az');
   const [selected, setSelected] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
-  // distinct letters at the grouping position (for the chip row)
-  const secondLetters = useMemo(() => {
+  // distinct keys for the chip row
+  const chipKeys = useMemo(() => {
+    if (isPosition) {
+      const set = new Set<number>();
+      for (const { w } of words) for (const p of positionsOf(w)) set.add(p);
+      return Array.from(set).sort((a, b) => a - b).map(String);
+    }
     const set = new Set<string>();
     for (const { w } of words) if (w[groupIdx]) set.add(w[groupIdx]!);
     return Array.from(set).sort();
-  }, [words, groupIdx]);
+  }, [words, isPosition, groupIdx]);
+
+  // contains pages get a second chip row: every OTHER letter that co-occurs
+  // with the page letter, so you can narrow to words that also contain it.
+  const alsoLetters = useMemo(() => {
+    if (!isPosition) return [];
+    const set = new Set<string>();
+    for (const { w } of words) for (const ch of w) if (ch !== letter) set.add(ch);
+    return Array.from(set).sort();
+  }, [words, isPosition, letter]);
 
   const filtered = useMemo(() => {
     const c = contains.toUpperCase().replace(/[^A-Z]/g, '');
     const x = excludes.toUpperCase().replace(/[^A-Z]/g, '');
     let list = words.filter(({ w, a }) => {
       if (answersOnly && !a) return false;
-      if (secondLetter && w[groupIdx] !== secondLetter) return false;
+      if (sel) {
+        if (isPosition) {
+          if (w[Number(sel) - 1] !== letter) return false;
+        } else if (w[groupIdx] !== sel) {
+          return false;
+        }
+      }
       if (c && !w.includes(c)) return false;
       if (x && w.includes(x)) return false;
       if (vowels !== 0) {
@@ -75,30 +122,34 @@ export function WordListExplorer({
       );
     }
     return list;
-  }, [words, answersOnly, secondLetter, contains, excludes, vowels, sort]);
+  }, [words, answersOnly, sel, isPosition, letter, contains, excludes, vowels, sort, groupIdx]);
 
-  // group by second letter (skip grouping when a single group is already pinned
-  // or when sorting answers-first, where a flat list reads better)
+  // group the filtered list. When a chip is pinned or sorting answers-first, a
+  // flat list reads better. Otherwise group by the axis; for 'position' each
+  // word lands in the group of its FIRST occurrence (so no duplicate tiles).
   const groups = useMemo(() => {
-    if (secondLetter || sort === 'answers') {
-      return [{ label: null as string | null, items: filtered }];
+    if (sel || sort === 'answers') {
+      return [{ key: null as string | null, items: filtered }];
     }
     const map = new Map<string, WordEntry[]>();
     for (const e of filtered) {
-      const k = groupLabel(e.w[groupIdx] ?? '');
+      const k = isPosition
+        ? String(positionsOf(e.w)[0] ?? 1)
+        : e.w[groupIdx] ?? '';
       if (!map.has(k)) map.set(k, []);
       map.get(k)!.push(e);
     }
     return Array.from(map.entries())
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([label, items]) => ({ label, items }));
-  }, [filtered, secondLetter, sort, letter, groupIdx]);
+      .sort((a, b) =>
+        isPosition ? Number(a[0]) - Number(b[0]) : a[0].localeCompare(b[0])
+      )
+      .map(([key, items]) => ({ key, items }));
+  }, [filtered, sel, sort, isPosition, letter, groupIdx]);
 
-  const hasFilter =
-    answersOnly || secondLetter || vowels !== 0 || contains || excludes;
+  const hasFilter = answersOnly || sel || vowels !== 0 || contains || excludes;
 
   function reset() {
-    setSecondLetter(null);
+    setSel(null);
     setAnswersOnly(false);
     setVowels(0);
     setContains('');
@@ -109,23 +160,64 @@ export function WordListExplorer({
     ? words.find((e) => e.w === selected) ?? null
     : null;
 
+  const chipAria = isPosition
+    ? `Filter by position of ${letter}`
+    : 'Filter by second letter';
+
   return (
     <div className={styles.explorer}>
       {/* ---- Filters ---- */}
       <div className={styles.filters}>
-        <div className={styles.chipRow} role="group" aria-label="Filter by second letter">
-          {secondLetters.map((sl) => (
-            <button
-              key={sl}
-              type="button"
-              className={`${styles.chip} ${secondLetter === sl ? styles.chipActive : ''}`}
-              aria-pressed={secondLetter === sl}
-              onClick={() => setSecondLetter(secondLetter === sl ? null : sl)}
-            >
-              {groupLabel(sl)}
-            </button>
-          ))}
-        </div>
+        {isPosition ? (
+          <>
+            <div className={styles.chipStack}>
+              <span className={styles.filterLabel}>{letter} is in</span>
+              <div className={styles.chipRow} role="group" aria-label={chipAria}>
+                {chipKeys.map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className={`${styles.chip} ${sel === k ? styles.chipActive : ''}`}
+                    aria-pressed={sel === k}
+                    onClick={() => setSel(sel === k ? null : k)}
+                  >
+                    {chipLabel(k)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={styles.chipStack}>
+              <span className={styles.filterLabel}>Also contains</span>
+              <div className={styles.chipRow} role="group" aria-label="Filter by another letter the word contains">
+                {alsoLetters.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    className={`${styles.chip} ${contains === l ? styles.chipActive : ''}`}
+                    aria-pressed={contains === l}
+                    onClick={() => setContains(contains === l ? '' : l)}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className={styles.chipRow} role="group" aria-label={chipAria}>
+            {chipKeys.map((k) => (
+              <button
+                key={k}
+                type="button"
+                className={`${styles.chip} ${sel === k ? styles.chipActive : ''}`}
+                aria-pressed={sel === k}
+                onClick={() => setSel(sel === k ? null : k)}
+              >
+                {chipLabel(k)}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className={styles.controlRow}>
           <label className={`${styles.toggle} ${answersOnly ? styles.toggleOn : ''}`}>
@@ -156,16 +248,18 @@ export function WordListExplorer({
             </span>
           </span>
 
-          <label className={styles.controlGroup}>
-            <span className={styles.filterLabel}>Contains</span>
-            <input
-              className={styles.charInput}
-              maxLength={1}
-              value={contains}
-              onChange={(e) => setContains(e.target.value.replace(/[^a-zA-Z]/g, ''))}
-              aria-label="Must contain letter"
-            />
-          </label>
+          {!isPosition && (
+            <label className={styles.controlGroup}>
+              <span className={styles.filterLabel}>Contains</span>
+              <input
+                className={styles.charInput}
+                maxLength={1}
+                value={contains}
+                onChange={(e) => setContains(e.target.value.replace(/[^a-zA-Z]/g, ''))}
+                aria-label="Must contain letter"
+              />
+            </label>
+          )}
 
           <label className={styles.controlGroup}>
             <span className={styles.filterLabel}>Excludes</span>
@@ -219,30 +313,46 @@ export function WordListExplorer({
         <p className={styles.empty}>No words match these filters.</p>
       ) : (
         <div className={styles.groups}>
-          {groups.map((g) => (
-            <div className={styles.group} key={g.label ?? 'all'}>
-              {g.label && <span className={styles.groupLabel}>{g.label}</span>}
-              <div className={styles.grid}>
-                {g.items.map((e) => (
+          {groups.map((g) => {
+            const gkey = g.key ?? 'all';
+            const isOpen = expanded.has(gkey);
+            const overflow = g.items.length > COLLAPSE_LIMIT;
+            return (
+              <div className={styles.group} key={gkey}>
+                {g.key && <span className={styles.groupLabel}>{groupHeader(g.key)}</span>}
+                <div className={styles.grid}>
+                  {g.items.map((e, i) => (
+                    <button
+                      key={e.w}
+                      type="button"
+                      className={`${styles.pill} ${e.a ? styles.pillAnswer : ''} ${
+                        selected === e.w ? styles.pillSelected : ''
+                      } ${overflow && !isOpen && i >= COLLAPSE_LIMIT ? styles.pillHidden : ''}`}
+                      onClick={() => setSelected(e.w)}
+                      title={e.a ? 'Answer word — tap to preview' : 'Valid guess — tap to preview'}
+                    >
+                      {e.w}
+                      <span
+                        className={`${styles.dot} ${e.a ? styles.dotAnswer : styles.dotValid}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                </div>
+                {overflow && !isOpen && (
                   <button
-                    key={e.w}
                     type="button"
-                    className={`${styles.pill} ${e.a ? styles.pillAnswer : ''} ${
-                      selected === e.w ? styles.pillSelected : ''
-                    }`}
-                    onClick={() => setSelected(e.w)}
-                    title={e.a ? 'Answer word — tap to preview' : 'Valid guess — tap to preview'}
+                    className={styles.showMore}
+                    onClick={() =>
+                      setExpanded((prev) => new Set(prev).add(gkey))
+                    }
                   >
-                    {e.w}
-                    <span
-                      className={`${styles.dot} ${e.a ? styles.dotAnswer : styles.dotValid}`}
-                      aria-hidden="true"
-                    />
+                    Show all {g.items.length} ▾
                   </button>
-                ))}
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
