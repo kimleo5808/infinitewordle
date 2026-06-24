@@ -204,18 +204,23 @@ export function WordListExplorer({
             </div>
           </>
         ) : (
-          <div className={styles.chipRow} role="group" aria-label={chipAria}>
-            {chipKeys.map((k) => (
-              <button
-                key={k}
-                type="button"
-                className={`${styles.chip} ${sel === k ? styles.chipActive : ''}`}
-                aria-pressed={sel === k}
-                onClick={() => setSel(sel === k ? null : k)}
-              >
-                {chipLabel(k)}
-              </button>
-            ))}
+          <div className={styles.chipStack}>
+            <span className={styles.filterLabel}>
+              {groupBy === 'penultimate' ? `Letter before ${letter}` : `Letter after ${letter}`}
+            </span>
+            <div className={styles.chipRow} role="group" aria-label={chipAria}>
+              {chipKeys.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`${styles.chip} ${sel === k ? styles.chipActive : ''}`}
+                  aria-pressed={sel === k}
+                  onClick={() => setSel(sel === k ? null : k)}
+                >
+                  {chipLabel(k)}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

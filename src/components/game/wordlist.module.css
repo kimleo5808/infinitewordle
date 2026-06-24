@@ -32,14 +32,13 @@
   gap: 6px;
 }
 
-/* second-letter chips — geometry mirrors global .eyebrow */
+/* second-letter chips — geometry mirrors global .eyebrow.
+   Wrap onto multiple rows so every letter is visible at once (no horizontal
+   scroll, which hid most of the A–Z options). */
 .chipRow {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
 }
 
 .chip {

@@ -126,6 +126,14 @@ const pct = (x: number) => Math.round((x / data.n) * 100);
   <Header />
 
   <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <a href="/words/">Wordle Word Lists</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">5 Letter Words Ending In {U}</span>
+    </nav>
+
     <section class="hero">
       <div class="container-prose hero__inner">
         <p class="eyebrow">Word Lists · 5 Letters</p>
@@ -135,6 +143,20 @@ const pct = (x: number) => Math.round((x / data.n) * 100);
           and playable. Answer-eligible words are flagged in green.
         </p>
       </div>
+      <nav class="container-wide switcher" aria-label="Jump to another ending letter">
+        <span class="switcher__label">Words ending in — jump to a letter</span>
+        <div class="matrix__row switcher__row">
+          {ALL_LETTERS.map((l) =>
+            l === letter ? (
+              <span class="matrix__cur">{l.toUpperCase()}</span>
+            ) : LIVE.has(l) ? (
+              <a class="matrix__link" href={`/5-letter-words-ending-in-${l}/`}>{l.toUpperCase()}</a>
+            ) : (
+              <span class="matrix__dim">{l.toUpperCase()}</span>
+            )
+          )}
+        </div>
+      </nav>
       <div class="container-wide hero__tool">
         <WordListExplorer client:load letter={U} words={data.words} groupBy="penultimate" />
       </div>
@@ -469,6 +491,22 @@ const pct = (x: number) => Math.round((x / data.n) * 100);
   }
   .hero__sub { max-width: 560px; margin: 0 0 4px; font-size: 15px; line-height: 1.45; color: var(--ink-muted); }
   .hero__tool { margin-top: 20px; }
+
+  .switcher { margin-top: 16px; }
+  .switcher__label {
+    display: block; text-align: center; margin-bottom: 8px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+  .switcher__row { justify-content: center; row-gap: 6px; margin-bottom: 0; }
+
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
 
   .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
   .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
