@@ -84,6 +84,43 @@ function freq(counts: Map<string, number>, total: number): LetterStat[] {
     .sort((a, b) => b.count - a.count || a.letter.localeCompare(b.letter));
 }
 
+export interface RepeatEntry {
+  word: string;
+  /** The immediately-previous time this word was the answer. */
+  prevNum: number;
+  prevDate: string;
+  /** The puzzle number where it came back. */
+  repeatNum: number;
+  repeatDate: string;
+  /** Puzzles between the two appearances. */
+  gap: number;
+}
+
+/**
+ * Every answer that has appeared more than once, in order of the repeat.
+ * The NYT began recycling solutions on 2026-02-02 (#1689) after the original
+ * ~2,300-word pool ran low — this powers /wordle-repeated-answers/.
+ */
+export function computeRepeats(): RepeatEntry[] {
+  const seen = new Map<string, { n: number; d: string }>();
+  const out: RepeatEntry[] = [];
+  for (const r of ANSWERS) {
+    const prev = seen.get(r.w);
+    if (prev) {
+      out.push({
+        word: r.w,
+        prevNum: prev.n,
+        prevDate: prev.d,
+        repeatNum: r.n,
+        repeatDate: r.d,
+        gap: r.n - prev.n,
+      });
+    }
+    seen.set(r.w, { n: r.n, d: r.d }); // update to latest so 3rd+ repeats gap correctly
+  }
+  return out;
+}
+
 /** Compute all archive-wide statistics. Cheap; run once at build. */
 export function computeArchiveStats(): ArchiveStats {
   const total = ANSWERS.length;

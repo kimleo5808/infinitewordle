@@ -1,0 +1,435 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { computeRepeats, latestAnswer } from '../../lib/wordle-answers';
+
+const siteUrl = 'https://infinitewordle.net';
+const repeats = computeRepeats();
+const latest = latestAnswer();
+const count = repeats.length;
+
+// Newest repeat first for the table; the first-ever recycle drives the narrative.
+const rowsDesc = [...repeats].sort((a, b) => b.repeatNum - a.repeatNum);
+const firstRecycle = repeats[0]; // earliest repeat = CIGAR at #1689
+const gaps = repeats.map((r) => r.gap);
+const avgGap = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
+const longest = repeats.length
+  ? repeats.reduce((m, r) => (r.gap > m.gap ? r : m))
+  : null;
+const shortest = repeats.length
+  ? repeats.reduce((m, r) => (r.gap < m.gap ? r : m))
+  : null;
+
+const pretty = (d: string) =>
+  new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+
+// Share of answers since recycling began that were repeats.
+const sinceStart = firstRecycle ? latest.n - firstRecycle.repeatNum + 1 : 0;
+const recyclePct = sinceStart > 0 ? Math.round((count / sinceStart) * 100) : 0;
+
+const title = 'Repeated Wordle Answers — Every Recycled Solution';
+const description = `Wordle started reusing old answers on February 2, 2026. Here's every repeated Wordle answer so far — ${count} and counting — with the gap between each appearance.`;
+const keywords =
+  'wordle repeated answers, repeated wordle answers, wordle recycled answers, has wordle repeated an answer, wordle reused words';
+
+const faqs = [
+  {
+    q: 'Does Wordle repeat answers?',
+    a: `Yes. The New York Times began recycling older solutions on <strong>February 2, 2026</strong>. Since then, <strong>${count}</strong> past answers have appeared for a second time — the full list is in the table above.`,
+  },
+  {
+    q: 'What was the first repeated Wordle answer?',
+    a: firstRecycle
+      ? `<strong>${firstRecycle.word}</strong> — which was also the very first Wordle answer ever (#${firstRecycle.prevNum}). It returned as puzzle #${firstRecycle.repeatNum} on ${pretty(firstRecycle.repeatDate)}, ${firstRecycle.gap.toLocaleString()} puzzles later.`
+      : 'No answer has repeated yet.',
+  },
+  {
+    q: 'Why did Wordle start reusing words?',
+    a: 'The original Wordle answer list held only about 2,300 curated everyday words. After more than four and a half years of daily puzzles, that pool ran low, so the NYT began drawing from previously used solutions rather than reaching for obscure words.',
+  },
+  {
+    q: 'How often does Wordle repeat an answer now?',
+    a: `Roughly ${recyclePct}% of answers since February 2026 have been repeats — about one every couple of weeks on average. You can expect the rate to climb slowly as the fresh-word pool continues to shrink.`,
+  },
+  {
+    q: 'Does this change how I should play Wordle?',
+    a: 'A little. Checking recent answers to rule a word out is still useful, but a very old answer is now fair game again, so do not eliminate a word just because it appeared years ago. See our <a href="/wordle-answers/">full answer archive</a> to check any word.',
+  },
+  {
+    q: 'Is a repeated Wordle answer easier to solve?',
+    a: 'Only if you remember it. To anyone who solved it the first time, a repeat can be very easy — that memory advantage is real. To newer players who never saw the original, a recycled answer plays exactly like a fresh puzzle, since they are meeting the word for the first time.',
+  },
+  {
+    q: "Where can I see today's answer and every past one?",
+    a: 'Today\'s solution is on the <a href="/wordle-answer-today/">answer page</a>, and every answer since 2021 is searchable in the <a href="/wordle-answers/">past answers archive</a>.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Repeated Wordle Answers — Every Recycled Solution',
+  dateModified: latest.d,
+  author: { '@type': 'Organization', name: 'Infinite Wordle Editorial' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Infinite Wordle',
+    logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` },
+  },
+  mainEntityOfPage: `${siteUrl}/wordle-repeated-answers/`,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Past Wordle Answers', item: `${siteUrl}/wordle-answers/` },
+    { '@type': 'ListItem', position: 3, name: 'Repeated Answers' },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <a href="/wordle-answers/">Past Answers</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Repeated Answers</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Archive · Recycled Answers</p>
+        <h1 class="hero__title">Repeated Wordle Answers</h1>
+        <p class="hero__sub">
+          Wordle started reusing old solutions on February 2, 2026. Here is every repeated Wordle
+          answer so far — and how long each one took to come back.
+        </p>
+        <aside class="leadstat">
+          As of {pretty(latest.d)}, <strong>{count} past answers</strong> have been recycled — about
+          <strong> {recyclePct}%</strong> of every solution since the reuse era began.
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · The list</p>
+        <h2 class="section-h2">Every Repeated Wordle Answer</h2>
+        <p>
+          Each of these words has been the Wordle answer twice. The table shows when it first appeared,
+          when it returned, and the gap in puzzles between the two — newest repeat first.
+        </p>
+        <div class="table-wrap">
+          <table class="rtable">
+            <thead>
+              <tr><th>Word</th><th>First seen</th><th>Repeated</th><th>Gap</th></tr>
+            </thead>
+            <tbody>
+              {rowsDesc.map((r) => (
+                <tr>
+                  <td class="rtable__word">{r.word}</td>
+                  <td>#{r.prevNum} · {r.prevDate}</td>
+                  <td>#{r.repeatNum} · {r.repeatDate}</td>
+                  <td>{r.gap.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          This list of repeated Wordle answers updates automatically as new puzzles run, so it is always
+          current. To check whether any specific word has been used — once or twice — search the
+          <a href="/wordle-answers/"> full answer archive</a>, where every solution carries the date and
+          puzzle number it appeared on.
+        </p>
+        <p>
+          A quick way to read the table: the <strong>Gap</strong> column is the real story. A large gap
+          means the NYT reached far back into the archive for that answer, which is the pattern so far —
+          these are old solutions returning after years, not recent ones cycling quickly. If you ever
+          suspect today's puzzle is one you have solved before, this is the fastest place to confirm it,
+          and the archive will show you exactly when you first met the word.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Why</p>
+        <h2 class="section-h2">Why Wordle Is Reusing Old Answers</h2>
+        <p class="lead">
+          Wordle did not always repeat. For its first four and a half years, every solution was brand new.
+        </p>
+        <p>
+          The reason for the change is simple arithmetic. Wordle's answer pool was a hand-curated list of
+          roughly <strong>2,300 common five-letter words</strong> — deliberately kept small so the daily
+          answer would always be something you actually know, never an obscure dictionary entry. At one
+          puzzle a day, that pool was always going to run out, and by early 2026 it had nearly done so.
+        </p>
+        <p>
+          Rather than start serving rare or awkward words, the New York Times chose to recycle. On
+          <strong> February 2, 2026</strong>, it began drawing from previously used answers again. From a
+          player's point of view that is the better trade: a familiar repeat is far more satisfying to
+          solve than a word you have never heard of, even if it means the occasional flash of déjà vu.
+        </p>
+        <p>
+          The maths is worth spelling out, because it explains why Wordle repeated answers were always
+          inevitable. Roughly 2,300 answers, one per day, works out to a little over six years of unique
+          puzzles. Wordle launched to the public in late 2021, which put the exhaustion point somewhere
+          around 2027 — but the curated pool was trimmed and pruned over the years, and the NYT chose to
+          begin recycling comfortably ahead of the wall rather than scrape the barrel at the end. That is
+          why repeated Wordle answers arrived in early 2026 rather than a year later.
+        </p>
+        <p>
+          It is worth noting that the guess list — the far larger set of words Wordle <em>accepts</em> —
+          never had this problem. That list runs to more than ten thousand words, but the NYT has always
+          kept the <em>answer</em> pool small on purpose, precisely so the solution is always fair. Reusing
+          old answers protects that principle. The alternative, expanding into obscure vocabulary, would
+          have made the game harder and less fun, which is exactly what the small pool was designed to
+          avoid in the first place.
+        </p>
+      </div>
+    </section>
+
+    {firstRecycle && (
+      <section class="section section--rule">
+        <div class="container-prose">
+          <p class="section-meta">Section 03 · The first</p>
+          <h2 class="section-h2">{firstRecycle.word}: The First Answer to Come Back</h2>
+          <p>
+            There is a neat symmetry to which word went first. The very first recycled Wordle answer was
+            <strong> {firstRecycle.word}</strong> — and {firstRecycle.word} was also the
+            <strong> very first Wordle answer ever</strong>, puzzle #{firstRecycle.prevNum} back on
+            {' '}{pretty(firstRecycle.prevDate)}.
+          </p>
+          <p>
+            It returned as puzzle #{firstRecycle.repeatNum} on {pretty(firstRecycle.repeatDate)},
+            <strong> {firstRecycle.gap.toLocaleString()} puzzles</strong> after its debut — more than four
+            and a half years later. For long-time players who remember opening the game for the very first
+            time, seeing {firstRecycle.word} come back around was a small full-circle moment, and a clear
+            signal that the reuse era had officially begun.
+          </p>
+        </div>
+      </section>
+    )}
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Patterns</p>
+        <h2 class="section-h2">Repeated Answer Stats</h2>
+        <p>
+          A few patterns stand out across the {count} repeats so far:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Average gap:</strong> repeated words waited about <strong>{avgGap.toLocaleString()} puzzles</strong>
+            {' '}— well over a year — between their two appearances. The NYT is reaching back to old answers,
+            not recent ones.
+          </li>
+          {longest && (
+            <li>
+              <strong>Longest wait:</strong> <strong>{longest.word}</strong> took {longest.gap.toLocaleString()} puzzles
+              to return (#{longest.prevNum} → #{longest.repeatNum}).
+            </li>
+          )}
+          {shortest && (
+            <li>
+              <strong>Shortest wait:</strong> <strong>{shortest.word}</strong> came back after {shortest.gap.toLocaleString()} puzzles
+              (#{shortest.prevNum} → #{shortest.repeatNum}) — the quickest turnaround so far.
+            </li>
+          )}
+          <li>
+            <strong>Frequency:</strong> since February 2026, roughly <strong>{recyclePct}%</strong> of answers
+            have been recycled — a rate that should rise gradually as fresh words grow scarcer.
+          </li>
+        </ul>
+        <p>
+          Because every figure here is computed straight from the answer archive, it stays accurate as new
+          repeats appear — no manual updating, no stale numbers.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Strategy</p>
+        <h2 class="section-h2">Does This Change How You Play Wordle?</h2>
+        <p>
+          A little, and mostly in one specific habit. Many players glance at recent answers to rule a word
+          out, on the logic that Wordle never repeats. That logic no longer fully holds.
+        </p>
+        <p>
+          It also sets Wordle apart from its NYT siblings. Connections, Strands, and the Spelling Bee are
+          generated fresh each day and do not recycle a whole puzzle, so Wordle is now the game where
+          knowing the history genuinely pays off. If you want to know whether the current puzzle is one of
+          these repeats, the quickest check is to compare it against the table above — or just read
+          <a href="/wordle-answer-today/"> today's answer</a> and see whether it already carries an earlier
+          date in the <a href="/wordle-answers/">archive</a>. A repeated answer will show two entries; a
+          fresh one will show only today's.
+        </p>
+        <p>
+          The good news is the practical impact is small. Repeats reach back well over a year on average,
+          so recent answers are still very unlikely to reappear tomorrow — checking the last couple of
+          weeks to eliminate a word remains a fine tactic. What has changed is the far edge: a word from
+          2021 or 2022 is now a genuine candidate again, so you should no longer cross it off just because
+          it was an answer years ago.
+        </p>
+        <p>
+          In practice, the safest move is to stop treating "has this ever been an answer?" as a hard filter
+          and treat it as a soft signal instead. If you want to check a specific word, the
+          <a href="/wordle-answers/"> archive</a> shows every date it has appeared, and the
+          <a href="/wordle-solver/"> Wordle Solver</a> will rank your remaining candidates regardless of
+          their history.
+        </p>
+        <p>
+          There is one more group this affects: streak-keepers and stats-watchers. If you track your own
+          guess distribution, repeated Wordle answers can quietly flatter your numbers — the second time a
+          word comes around, anyone who remembers it solves in one or two guesses. That is not cheating,
+          exactly, but it is worth knowing when you compare averages with friends. A run of recycled
+          answers can make an ordinary fortnight look like a hot streak, and this page is the quickest way
+          to see whether a suspiciously easy solve was one you had simply met before.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Ahead</p>
+        <h2 class="section-h2">Will Wordle Repeat More Answers?</h2>
+        <p>
+          Almost certainly, yes — and gradually more often. The fresh-word pool does not refill, so every
+          new puzzle either uses one of the shrinking number of never-before-seen words or reaches back for
+          a repeat. Over time the balance tips further toward repeats.
+        </p>
+        <p>
+          That does not mean the game gets worse. Because the NYT recycles familiar, solvable words rather
+          than scraping the bottom of the dictionary, a repeated answer plays exactly like any other good
+          Wordle — you simply might get the quiet satisfaction of recognising an old friend. We will keep
+          this page current automatically, so bookmark it if you want to watch the reuse era unfold one
+          answer at a time.
+        </p>
+        <p>
+          There is also a nice side effect for newer players. If you started Wordle in, say, 2024, the
+          entire back catalogue of 2021–2022 answers is unseen territory for you — so a repeat from that
+          era is, in effect, a brand-new puzzle. Wordle repeated answers only feel repetitive to the
+          veterans who were there the first time. For everyone who joined later, the reuse era simply opens
+          up thousands of good words the game had already retired, which is arguably a better experience
+          than a slow drift into obscure vocabulary would have been.
+        </p>
+        <p>
+          Either way, the trend is now a permanent feature of the game rather than a one-off. Wordle
+          repeated answers are here to stay, and tracking them is part of following the puzzle closely —
+          the same way regulars watch letter frequencies or debate the
+          <a href="/best-wordle-starting-words/"> best starting words</a>. This page is simply the
+          scoreboard for that particular corner of the game.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More</p>
+        <h2 class="section-h2">Related Pages</h2>
+        <div class="related-grid">
+          <a class="related-card" href="/wordle-answers/">
+            <span class="related-card__title">Answer Archive</span>
+            <p class="related-card__body">Every Wordle answer since 2021, searchable by word or date.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+          <a class="related-card" href="/wordle-answer-today/">
+            <span class="related-card__title">Today's Answer</span>
+            <p class="related-card__body">The current Wordle answer with staged, spoiler-safe hints.</p>
+            <span class="related-card__cta">Reveal →</span>
+          </a>
+          <a class="related-card" href="/best-wordle-starting-words/">
+            <span class="related-card__title">Best Starting Words</span>
+            <p class="related-card__body">Openers ranked by how much of the answer pool they eliminate.</p>
+            <span class="related-card__cta">See →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 560px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+  .leadstat {
+    max-width: 560px; margin: 8px auto 0; padding: 14px 18px;
+    background: var(--code-bg); border-left: 3px solid var(--accent); border-radius: 4px;
+    font-size: 15px; line-height: 1.6; color: var(--ink-muted); text-align: left;
+  }
+  .leadstat strong { color: var(--ink); }
+
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  .rtable { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rtable th, .rtable td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+  .rtable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
+  .rtable td { color: var(--ink-muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 14px; }
+  .rtable__word { color: var(--ink) !important; font-family: var(--font-display) !important; letter-spacing: 0.04em; font-size: 16px; }
+</style>
