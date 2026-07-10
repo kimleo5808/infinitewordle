@@ -1,0 +1,248 @@
+/* === Best-starting-word ranking (interactive) ===
+   Reuses global tokens; chip/toggle/play-panel geometry mirrors
+   wordlist.module.css for a consistent feel across the site's tools. */
+
+.ranking {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* --- Controls --- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.controlGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+.chipRow {
+  display: inline-flex;
+  gap: 6px;
+}
+.chip {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  width: 32px;
+  height: 30px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.chip:hover {
+  border-color: var(--accent);
+}
+.chipActive {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+:global([data-theme='dark']) .chipActive {
+  color: var(--surface);
+}
+
+/* toggle (mirrors wordlist toggle) */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.toggleTrack {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--rule);
+  position: relative;
+  transition: background-color 160ms ease;
+  flex-shrink: 0;
+}
+.toggleTrack::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 160ms ease;
+}
+.toggleOn .toggleTrack {
+  background: var(--color-game-correct);
+}
+.toggleOn .toggleTrack::after {
+  transform: translateX(14px);
+}
+
+/* --- Ranked list --- */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 30px 92px 1fr 56px;
+  align-items: center;
+  gap: 12px;
+}
+.rank {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.word {
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.word:hover,
+.wordSel {
+  color: var(--accent);
+}
+.barTrack {
+  height: 16px;
+  background: var(--code-bg);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transform-origin: left;
+  animation: barGrow 600ms ease both;
+}
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.pct {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.method {
+  font-size: 12px;
+  color: var(--ink-subtle);
+  line-height: 1.55;
+  margin: 0;
+}
+.method strong {
+  color: var(--ink-muted);
+}
+
+/* --- Play panel (mirrors wordlist explorer) --- */
+.playPanel {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: playReveal 220ms ease;
+}
+@keyframes playReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dismiss {
+  font-size: 13px;
+  color: var(--ink-subtle);
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+.previewRow {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+.previewTile {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--color-game-correct);
+  border-radius: 4px;
+  transform: rotateX(-90deg);
+  animation: tileFlipIn 320ms ease forwards;
+}
+@keyframes tileFlipIn {
+  to { transform: rotateX(0); }
+}
+.playCaption {
+  font-size: 14px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.playCaption strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.playLinks {
+  display: flex;
+  gap: 18px;
+  margin-top: 4px;
+}
+.playLink {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.playLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: 26px 76px 1fr 48px;
+    gap: 8px;
+  }
+  .word { font-size: 16px; }
+}

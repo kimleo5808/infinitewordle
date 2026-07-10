@@ -1,0 +1,460 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import StarterRanking from '../../components/game/StarterRanking.tsx';
+import { STARTERS, rankingPayloads } from '../../lib/starters';
+
+const siteUrl = 'https://infinitewordle.net';
+const d5 = STARTERS[5]!;
+const best = d5.top10All[0]!;
+const bestNoDup = d5.top10NoDuplicateLetters[0]!;
+const topLetters = d5.topLetters.join(', ');
+const payloads = rankingPayloads();
+
+const top1 = (n: number) => STARTERS[n]!.top10All[0]!;
+const b4 = top1(4);
+const b6 = top1(6);
+const b7 = top1(7);
+
+const title = 'Best Wordle Starting Words (Ranked by Data)';
+const description = `The best Wordle starting words, ranked by how many answers each eliminates — ${best.word} clears ${Math.round(best.eliminationPct)}%. Real data, no-repeat picks, and 4/6/7-letter openers.`;
+const keywords =
+  'best wordle starting words, best wordle starting word, best wordle opening word, best first word wordle, best wordle starter';
+
+const faqs = [
+  {
+    q: 'What is the best Wordle starting word?',
+    a: `By our data, the best Wordle starting word is <strong>${best.word}</strong>, which eliminates about <strong>${best.eliminationPct.toFixed(1)}%</strong> of the ${d5.poolSize.toLocaleString()} possible answers on average. It pairs the most common letters — ${topLetters} — without wasting a slot on a rare letter.`,
+  },
+  {
+    q: 'Is RAISE or SLATE a better Wordle starting word?',
+    a: `Both are elite openers. On our elimination metric, ${best.word} edges ahead because it front-loads the vowels A and E alongside R, but SLATE is within a fraction of a percent and a perfectly good choice. Pick one and stick with it — consistency matters more than the tiny gap.`,
+  },
+  {
+    q: 'Does the Wordle starting word actually matter?',
+    a: `Yes. The average five-letter word eliminates about ${Math.round(d5.meanEliminationPct)}% of the pool, while the best openers clear ${Math.round(best.eliminationPct)}%+. That gap of several percent compounds over a game and measurably improves your solve rate.`,
+  },
+  {
+    q: 'What is the best starting word with no repeated letters?',
+    a: `<strong>${bestNoDup.word}</strong> tops our no-repeat ranking. Words with five different letters test more of the alphabet per guess, which reveals more of the board early — use the "No repeated letters" toggle above to see the full list.`,
+  },
+  {
+    q: 'What is the best Wordle starting word for hard mode?',
+    a: 'In hard mode you must reuse every clue, so a high-coverage word with no repeated letters is safest — it maximises information while keeping your later guesses flexible. The no-repeat list above is the right place to start.',
+  },
+  {
+    q: 'Can I use the same Wordle starting word every day?',
+    a: 'Yes — and you should. A fixed, strong opener removes a decision and lets you focus on the mid-game. The best players almost all open with the same word every day.',
+  },
+  {
+    q: 'What is the best 6-letter Wordle starting word?',
+    a: `For six-letter games, <strong>${b6.word}</strong> leads, eliminating about ${b6.eliminationPct.toFixed(1)}%. Switch the length control above to 6 for the full ranking, or play a round of <a href="/6-letter-wordle/">6-letter Wordle</a>.`,
+  },
+  {
+    q: 'Should I change my second word based on the first guess?',
+    a: 'Yes. If your opener returns mostly greys, play a second word that tests five brand-new common letters rather than chasing one yellow. Once you have real clues, feed them to the <a href="/wordle-solver/">Wordle Solver</a> for the best next guess.',
+  },
+];
+
+const rankedList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Best Wordle Starting Words',
+  itemListElement: d5.top10All.map((o, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: o.word,
+  })),
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Best Wordle Starting Words, Ranked by Data',
+  author: { '@type': 'Organization', name: 'Infinite Wordle Editorial' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Infinite Wordle',
+    logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` },
+  },
+  mainEntityOfPage: `${siteUrl}/best-wordle-starting-words/`,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Best Wordle Starting Words' },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(rankedList)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Best Starting Words</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Strategy · Data-Ranked</p>
+        <h1 class="hero__title">Best Wordle Starting Words</h1>
+        <p class="hero__sub">
+          Ranked by the one thing that matters — how much of the answer pool each opener rules out.
+          Real numbers, not opinions.
+        </p>
+        <aside class="leadstat">
+          The best Wordle starting word is <strong>{best.word}</strong>, which eliminates about
+          <strong> {Math.round(best.eliminationPct)}%</strong> of possible answers on average —
+          measured across all {d5.poolSize.toLocaleString()} words the game can choose from.
+        </aside>
+      </div>
+      <div class="container-prose hero__tool">
+        <StarterRanking client:load payloads={payloads} defaultLength={5} />
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Method</p>
+        <h2 class="section-h2">What Makes a Good Wordle Starting Word?</h2>
+        <p class="lead">
+          A great opener does one job better than any other: it rules out as many wrong answers as
+          possible in a single guess.
+        </p>
+        <p>
+          Everything else follows from that. The strongest Wordle starting words are built from the
+          letters that appear most often in answers — <strong>{topLetters}</strong> lead the list — and
+          they place those letters where they tend to sit. A word like <strong>{best.word}</strong> wins
+          not because it scores greens, but because whatever the puzzle is, its five letters carve the
+          field of possibilities down the fastest.
+        </p>
+        <p>
+          Three principles separate a top opener from an average one:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Common letters over clever ones.</strong> Vowels A and E plus R, O, T and S appear in
+            a huge share of answers. Testing them beats testing rare letters like J, Q, X or Z.
+          </li>
+          <li>
+            <strong>Coverage over greens.</strong> A guess that returns three greys can be more useful
+            than one that returns a green, because grey letters eliminate whole branches of possibilities.
+          </li>
+          <li>
+            <strong>No wasted slots.</strong> Repeating a letter early spends a square you could have used
+            to test a new one — which is why no-repeat words rank so highly.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Ranking</p>
+        <h2 class="section-h2">Top 10 Best Wordle Starting Words, Ranked</h2>
+        <p>
+          These are the ten strongest five-letter openers by how much of the answer pool each one
+          eliminates on average. The interactive version above lets you switch word length and filter to
+          no-repeat words; the table below is the classic five-letter ranking.
+        </p>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr><th>#</th><th>Word</th><th>Eliminates</th><th>Top letters</th></tr>
+            </thead>
+            <tbody>
+              {d5.top10All.map((o, i) => (
+                <tr>
+                  <td>{i + 1}</td>
+                  <td class="ptable__word">{o.word}</td>
+                  <td>{o.eliminationPct.toFixed(1)}%</td>
+                  <td>{o.topLettersCovered.join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The spread is tight at the top — every word here clears well over 96% of the pool — so any of
+          them makes an excellent daily opener. The differences matter more to streak-chasers than to
+          casual players, but they are real, and they are measured, not guessed.
+        </p>
+        <p>
+          This is worth keeping in perspective. Once you are inside the top handful of openers, the choice
+          between them is almost cosmetic — a fraction of a percent, which over a lifetime of puzzles might
+          save you a guess here and there. What actually moves your solve rate is picking a genuinely
+          strong opener and then playing the mid-game well: reading greys, not repeating ruled-out letters,
+          and committing at the right moment. A great first guess buys you a head start, but it does not
+          win the puzzle on its own. Treat this list as a way to lock in that head start once, then forget
+          about it and focus your attention where the real decisions are.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · No repeats</p>
+        <h2 class="section-h2">Best Starting Words With No Repeated Letters</h2>
+        <p>
+          Early in a game, a word with five <em>different</em> letters is usually the smarter play,
+          because it tests five letters instead of four. Here are the top openers that never repeat a
+          letter:
+        </p>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr><th>#</th><th>Word</th><th>Eliminates</th><th>Top letters</th></tr>
+            </thead>
+            <tbody>
+              {d5.top10NoDuplicateLetters.map((o, i) => (
+                <tr>
+                  <td>{i + 1}</td>
+                  <td class="ptable__word">{o.word}</td>
+                  <td>{o.eliminationPct.toFixed(1)}%</td>
+                  <td>{o.topLettersCovered.join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>{bestNoDup.word}</strong> leads this list. If you only memorise one Wordle starting
+          word, a no-repeat opener like this is the safest single choice — it maximises what you learn
+          from the very first guess and keeps every option open for the second.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · How we ranked</p>
+        <h2 class="section-h2">How We Ranked These Words</h2>
+        <p>
+          Most "best starting word" lists quote someone else's number. Ours is computed directly, and you
+          can see the method:
+        </p>
+        <aside class="callout">
+          <span class="callout__icon" aria-hidden="true">🧮</span>
+          <div>
+            <strong class="callout__title">The method</strong>
+            <p class="callout__body">
+              For every candidate opener, we simulate it against all {d5.poolSize.toLocaleString()} words
+              in the real Wordle answer pool and record what fraction of that pool it would eliminate on
+              average. The higher the number, the fewer possibilities you are left guessing among.
+            </p>
+          </div>
+        </aside>
+        <p>
+          For reference, the average five-letter word eliminates about
+          <strong> {Math.round(d5.meanEliminationPct)}%</strong> of the pool, and the top five letters
+          ({topLetters}) alone appear in roughly <strong>{d5.topCoveragePct}%</strong> of answers. That
+          is why openers built around those letters dominate the ranking. Because the numbers come from
+          the answer pool itself rather than an opinion, they hold up whichever way you slice them — and
+          they update automatically if the pool changes.
+        </p>
+        <p>
+          That last point matters more than it used to. In early 2026 the New York Times began recycling
+          older solutions, because the original list of roughly 2,300 everyday words was running low. A
+          ranking pinned to the live answer pool absorbs that kind of shift automatically, where a
+          hand-picked "best opener" published years ago slowly drifts out of date. It is also why we show
+          the raw elimination percentage next to every word rather than a tidy score out of a hundred:
+          you can see exactly how much daylight there is between the top pick and the tenth, and decide
+          for yourself whether the gap is worth caring about.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Other lengths</p>
+        <h2 class="section-h2">Best Starting Words for 6-, 4-, and 7-Letter Wordle</h2>
+        <p>
+          Most guides stop at the classic five-letter game. But the same logic applies to every board
+          length — and the best opener changes with it. Here are the top picks for each:
+        </p>
+        <div class="table-wrap">
+          <table class="ptable">
+            <thead>
+              <tr><th>Game</th><th>Best opener</th><th>Eliminates</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><a href="/4-letter-wordle/">4-letter Wordle</a></td><td class="ptable__word">{b4.word}</td><td>{b4.eliminationPct.toFixed(1)}%</td></tr>
+              <tr><td>5-letter Wordle</td><td class="ptable__word">{best.word}</td><td>{best.eliminationPct.toFixed(1)}%</td></tr>
+              <tr><td><a href="/6-letter-wordle/">6-letter Wordle</a></td><td class="ptable__word">{b6.word}</td><td>{b6.eliminationPct.toFixed(1)}%</td></tr>
+              <tr><td><a href="/7-letter-wordle/">7-letter Wordle</a></td><td class="ptable__word">{b7.word}</td><td>{b7.eliminationPct.toFixed(1)}%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Notice the elimination percentage climbs with length: a longer word simply tests more letters
+          at once, so a strong seven-letter opener like <strong>{b7.word}</strong> can rule out almost the
+          entire pool in one guess. Use the length control in the tool above to see the full ranking for
+          each board, then put it to work on the game itself.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Second word</p>
+        <h2 class="section-h2">What to Play as Your Second Word</h2>
+        <p>
+          Your opener does half the work; the second guess does the other half. The trick is to let the
+          first result decide your approach:
+        </p>
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">Mostly greys? Test five new letters.</strong>
+              <span class="step__text"> If your opener came back nearly blank, play a second word made of five entirely different common letters rather than reusing any. You will have tested ten of the most likely letters in two guesses.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">A couple of yellows? Reposition, don't repeat.</strong>
+              <span class="step__text"> Keep the known letters but move them to new squares, and fill the rest with untested common letters to keep learning.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">Several greens? Now commit.</strong>
+              <span class="step__text"> With the shape locked, stop gathering information and guess the most likely word that fits. This is where the <a href="/wordle-solver/">Wordle Solver</a> earns its keep — it ranks the remaining candidates for you.</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Hard mode</p>
+        <h2 class="section-h2">Best Wordle Starting Words for Hard Mode</h2>
+        <p>
+          Hard mode forces you to reuse every revealed clue on your next guess, which removes your freedom
+          to play a pure information word later. That makes your opener even more important: you want to
+          learn as much as possible <em>before</em> the constraints kick in.
+        </p>
+        <p>
+          The best Wordle starting words for hard mode are the high-coverage, no-repeat openers from the
+          list above — a word like <strong>{bestNoDup.word}</strong>. Because it uses five different
+          common letters, it front-loads information while leaving you the most room to manoeuvre once the
+          hard-mode rules take over. Avoid openers with repeated letters here; wasting a square hurts far
+          more when you cannot recover it on a later free guess.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · More</p>
+        <h2 class="section-h2">Related Tools</h2>
+        <div class="related-grid">
+          <a class="related-card" href="/wordle-solver/">
+            <span class="related-card__title">Wordle Solver</span>
+            <p class="related-card__body">Enter your clues, get every possible answer and the best next guess.</p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a class="related-card" href="/">
+            <span class="related-card__title">Play Wordle</span>
+            <p class="related-card__body">Put your opener to work — unlimited boards, no signup.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a class="related-card" href="/wordle-answer-today/">
+            <span class="related-card__title">Today's Answer</span>
+            <p class="related-card__body">The current Wordle answer with staged, spoiler-safe hints.</p>
+            <span class="related-card__cta">Reveal →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 540px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+  .leadstat {
+    max-width: 560px; margin: 8px auto 0; padding: 14px 18px;
+    background: var(--code-bg); border-left: 3px solid var(--accent); border-radius: 4px;
+    font-size: 15px; line-height: 1.6; color: var(--ink-muted); text-align: left;
+  }
+  .leadstat strong { color: var(--ink); }
+  .hero__tool { margin-top: 24px; }
+
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .ptable { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ptable th, .ptable td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+  .ptable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
+  .ptable td { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .ptable__word { color: var(--ink) !important; font-family: var(--font-display); letter-spacing: 0.04em; }
+  .ptable a { color: var(--accent); }
+</style>
