@@ -38,7 +38,7 @@ export default defineConfig({
           priority = 0.9;
           changefreq = 'daily';
         } else if (
-          /^\/(unlimited|unblocked|games|wordle-solver|words|wordle-answers|wordle-repeated-answers|best-wordle-starting-words|hardest-wordle-answers|nerdle|dordle|quordle|octordle|sedecordle|[467]-letter-wordle)\/$/.test(
+          /^\/(unlimited|unblocked|games|wordle-solver|words|wordle-answers|wordle-repeated-answers|best-wordle-starting-words|hardest-wordle-answers|connections|nerdle|dordle|quordle|octordle|sedecordle|[467]-letter-wordle)\/$/.test(
             path
           )
         ) {

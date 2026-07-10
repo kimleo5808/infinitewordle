@@ -1,0 +1,391 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import ConnectionsGame from '../../components/game/ConnectionsGame.tsx';
+import { PUZZLES, latestPuzzle } from '../../lib/connections';
+
+const siteUrl = 'https://infinitewordle.net';
+// Ship a recent slice as the unlimited practice bank (keeps the island payload
+// small while still offering plenty of real, high-quality NYT puzzles).
+const bank = PUZZLES.slice(-200);
+const latest = latestPuzzle();
+const totalPuzzles = PUZZLES.length;
+
+const title = 'Connections Unlimited — Play Past Puzzles Free';
+const description = `Play Connections unlimited with ${totalPuzzles.toLocaleString()}+ real past NYT puzzles. Group 16 words into 4 categories, four mistakes allowed. Free, no signup.`;
+const keywords =
+  'connections unlimited, connections game, connections puzzle, play connections, connections practice';
+
+const faqs = [
+  {
+    q: 'What is Connections Unlimited?',
+    a: `Connections Unlimited lets you play as many Connections puzzles as you want, instead of waiting for one a day. Every puzzle here is a real past NYT Connections puzzle — ${totalPuzzles.toLocaleString()} of them and counting — so the difficulty and quality match the original game.`,
+  },
+  {
+    q: 'How do you play Connections?',
+    a: 'You get 16 words and must sort them into four hidden groups of four. Select four words you think belong together and submit. Guess all four groups before you make four mistakes. The colours run from yellow (easiest) to purple (trickiest).',
+  },
+  {
+    q: 'What do the Connections colours mean?',
+    a: 'Each group has a difficulty colour: <strong>yellow</strong> is the most straightforward, <strong>green</strong> is medium, <strong>blue</strong> is tricky, and <strong>purple</strong> is the trickiest — usually wordplay or a hidden pattern rather than a simple theme.',
+  },
+  {
+    q: 'How many mistakes do you get in Connections?',
+    a: 'Four. Each wrong group of four costs one mistake, and the game ends when you run out. If three of your four picks share a group, you will see a "one away" nudge.',
+  },
+  {
+    q: 'Is this the official NYT Connections?',
+    a: 'These are real past NYT puzzles played here for practice. Infinite Wordle is an independent site and is not affiliated with The New York Times. For the official daily puzzle, play it on the NYT.',
+  },
+  {
+    q: 'Can I play Connections without an account?',
+    a: 'Yes — it is completely free with no signup. Just start a puzzle and hit "Play another puzzle" whenever you finish. If you also like word-guessing games, try <a href="/">Infinite Wordle</a>.',
+  },
+  {
+    q: 'Where do these Connections puzzles come from?',
+    a: `Every board is a real past NYT Connections puzzle, pulled from the full archive going back to the game's launch in June 2023. That means the categories, the difficulty balance, and the sneaky purple wordplay are all authentic — you are practising on the same puzzles millions of people have played, not on machine-made imitations.`,
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+const gameSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Game',
+  name: 'Connections Unlimited',
+  url: `${siteUrl}/connections/`,
+  genre: 'Word puzzle',
+  gamePlatform: 'Web browser',
+  applicationCategory: 'Game',
+  isAccessibleForFree: true,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: 'Connections Unlimited' },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(gameSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <a href="/games/">Games</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Connections</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Word Game · Unlimited</p>
+        <h1 class="hero__title">Connections Unlimited</h1>
+        <p class="hero__sub">
+          Group 16 words into four hidden categories — no daily limit. Every puzzle is a real past NYT
+          Connections, free and with no signup.
+        </p>
+      </div>
+      <div class="container-game hero__game">
+        <ConnectionsGame client:load puzzles={bank} startId={latest.id} />
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is Connections?</h2>
+        <p class="lead">
+          Connections is a daily word-grouping puzzle: sixteen words, four hidden groups, one satisfying
+          click when a category finally falls into place.
+        </p>
+        <p>
+          Where Wordle asks you to guess a single word, Connections asks you to see relationships. The
+          board shows sixteen words, and four of them share a theme — maybe they are all types of rug, or
+          all words that follow "fire", or all anagrams of something. Your job is to find all four groups.
+          The catch is the overlap: the puzzle is deliberately built so words <em>look</em> like they
+          belong in more than one group, and untangling those red herrings is the whole game.
+        </p>
+        <p>
+          This page is <strong>Connections Unlimited</strong> — the same game, but you can play as many
+          rounds as you like instead of waiting a day between puzzles. Every board is a genuine past NYT
+          puzzle, so the difficulty curve and the clever purple-group wordplay are exactly what regular
+          players expect, not a watered-down imitation.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play Connections</h2>
+        <p>
+          The rules are quick to learn and hard to master:
+        </p>
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">Find a group of four.</strong>
+              <span class="step__text"> Look at the sixteen words and pick four you think share a category. Tap to select them.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">Submit your guess.</strong>
+              <span class="step__text"> If all four belong together, the group locks in with its colour and moves to the top. If not, you lose one of four mistakes.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">Watch for "one away".</strong>
+              <span class="step__text"> If three of your four picks are correct, the game tells you — a strong hint that you have one word in the wrong group.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">04</span>
+            <div>
+              <strong class="step__name">Solve all four before four mistakes.</strong>
+              <span class="step__text"> Clear every group to win. Run out of mistakes and the puzzle reveals its answers — then hit "Play another" for a fresh board.</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Colours</p>
+        <h2 class="section-h2">The Four Difficulty Colours</h2>
+        <p>
+          Every Connections puzzle sorts its four groups by difficulty, and the colours are a map of how
+          the setter thinks:
+        </p>
+        <ul class="features">
+          <li><strong>Yellow — straightforward.</strong> The most obvious category, usually a plain theme like "types of dog".</li>
+          <li><strong>Green — medium.</strong> A clear connection, but with a word or two that could mislead.</li>
+          <li><strong>Blue — tricky.</strong> A more specific or less obvious link that takes a second look.</li>
+          <li><strong>Purple — trickiest.</strong> Almost always wordplay: hidden words, anagrams, "___ + a word", or a pun. This is where the puzzle earns its reputation.</li>
+        </ul>
+        <p>
+          You do not have to solve in colour order, but knowing the pattern helps. If a group feels too
+          easy, it is probably yellow or green; if four words seem connected by a trick rather than a
+          theme, you have likely found purple.
+        </p>
+        <p>
+          The purple group deserves special attention, because it is where most losses happen. Purple is
+          rarely a category in the normal sense — it is a mechanism. Common purple patterns include words
+          that can precede or follow a shared word ("___ BOARD"), words hiding a smaller word inside them,
+          homophones, anagrams, or members of a set you would never group by meaning (say, four words that
+          are each a hidden body part). When the other three groups seem obvious but one word refuses to
+          fit, that word almost always belongs to a purple trick you have not spotted yet. Training your
+          eye for these mechanisms is the single biggest jump in Connections skill, and it is exactly the
+          kind of pattern recognition that unlimited play builds fastest.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Strategy</p>
+        <h2 class="section-h2">How to Win Connections</h2>
+        <p>
+          Connections rewards patience over instinct. The players who rarely lose share a few habits:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Solve the purple group first — in your head.</strong> The trickiest group is where the
+            overlaps hide. If you can spot the wordplay early, the safe words fall out of the other groups
+            automatically.
+          </li>
+          <li>
+            <strong>Don't guess your first idea.</strong> The obvious four are usually a trap with one
+            ringer swapped in. Before submitting, ask which of your four could belong somewhere else.
+          </li>
+          <li>
+            <strong>Count the candidates.</strong> If five or six words all seem to fit one theme, that
+            theme is real but you have not found the odd ones out yet — resolve the overlap before guessing.
+          </li>
+          <li>
+            <strong>Use "one away" as data.</strong> A near miss means three are right. Swap your least
+            confident word rather than rebuilding the whole group.
+          </li>
+          <li>
+            <strong>Save your mistakes.</strong> With four groups and four mistakes, there is no margin for
+            careless guesses. Only submit a group you would bet on.
+          </li>
+        </ul>
+        <p>
+          The best way to build these instincts is volume, which is exactly what unlimited play is for —
+          a dozen puzzles teaches the setter's tricks faster than a dozen days.
+        </p>
+        <p>
+          There is one more mental shift worth making: treat Connections as a game of elimination, not
+          recognition. Beginners look for groups they <em>recognise</em> and guess as soon as they find
+          four that fit. Strong players work the other way — they look for the words that are hardest to
+          place and figure out where those <em>must</em> go, which often locks the rest of the board by
+          process of elimination. If two words each seem to fit the same easy group, neither is safe until
+          you have worked out which one the puzzle actually wants. Slowing down at exactly that moment,
+          rather than submitting your first clean four, is what separates a lost board from a solved one.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04b · Connections vs Wordle</p>
+        <h2 class="section-h2">Connections vs Wordle: What&rsquo;s the Difference?</h2>
+        <p>
+          If you found this page through Wordle, the two games test very different skills. Wordle is
+          deduction under a fixed structure — five letters, six guesses, and a clear feedback loop of
+          greens, yellows, and greys. Connections is lateral thinking under ambiguity: there is no partial
+          "right letter, wrong place" feedback, only whether a whole group is correct, so a single
+          misplaced word tells you far less.
+        </p>
+        <p>
+          That makes Connections feel harder to some players and more forgiving to others. There is no
+          vocabulary barrier — you know every word on the board — but the puzzle lives entirely in the
+          relationships between them. Many people enjoy playing both back to back for exactly that reason:
+          Wordle warms up your letter instincts, Connections stretches your pattern instincts. You can play
+          <a href="/"> unlimited Wordle</a> here too, and switch between them whenever one gets stale.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Why unlimited</p>
+        <h2 class="section-h2">Why Play Connections Unlimited?</h2>
+        <p>
+          The official game gives you one puzzle a day, and once it is solved, that is it until tomorrow.
+          Connections Unlimited removes that wait. Because the puzzles here are the real archive, you can
+          work back through boards you missed, replay favourites, or simply keep playing when one is not
+          enough.
+        </p>
+        <p>
+          It is also the best way to <em>improve</em>. Connections has a distinct rhythm — the way purple
+          groups hide, the way setters reuse certain tricks — and you only internalise it by playing a lot
+          of puzzles close together. A daily habit takes months to build that intuition; an afternoon of
+          unlimited play gets you a long way there. When you want a different kind of challenge, the rest
+          of our <a href="/games/">word games</a> — from <a href="/">Wordle</a> to
+          <a href="/quordle/"> Quordle</a> — are a click away.
+        </p>
+        <p>
+          Playing from the archive also has a quieter benefit: no pressure. With the daily puzzle, a single
+          careless guess can break a streak you have kept for months, so it can feel stressful rather than
+          fun. Unlimited play removes that stake entirely. You can experiment with a risky group, test a
+          purple theory you are only half sure of, and learn from being wrong without losing anything. That
+          freedom to fail is where real improvement comes from — and when you are ready to protect a streak
+          again, you will bring sharper instincts back to the official board.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+        <p class="disclaimer">
+          Infinite Wordle is an independent website and is not affiliated with, endorsed by, or sponsored
+          by The New York Times. Connections is a trademark of The New York Times Company. Past puzzles are
+          offered here as a community practice archive.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · More</p>
+        <h2 class="section-h2">More Word Games</h2>
+        <div class="related-grid">
+          <a class="related-card" href="/">
+            <span class="related-card__title">Infinite Wordle</span>
+            <p class="related-card__body">Unlimited five-letter word guessing — no daily limit.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a class="related-card" href="/quordle/">
+            <span class="related-card__title">Quordle</span>
+            <p class="related-card__body">Four Wordle boards at once — every guess counts on all of them.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a class="related-card" href="/games/">
+            <span class="related-card__title">All Games</span>
+            <p class="related-card__body">Every word game on the site in one place.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 560px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+  .hero__game { margin-top: 24px; }
+
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .disclaimer {
+    font-size: 13px !important; color: var(--ink-subtle) !important; line-height: 1.6 !important;
+    border-left: 3px solid var(--rule); padding-left: 16px; margin-top: 24px !important;
+  }
+</style>
