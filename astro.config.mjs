@@ -33,8 +33,12 @@ export default defineConfig({
         if (path === '/') {
           priority = 1.0;
           changefreq = 'weekly';
+        } else if (path === '/wordle-answer-today/' || path === '/wordle-hint-today/') {
+          // Daily-refreshed pages — signal high change frequency.
+          priority = 0.9;
+          changefreq = 'daily';
         } else if (
-          /^\/(unlimited|unblocked|games|wordle-solver|words|nerdle|dordle|quordle|octordle|sedecordle|[467]-letter-wordle)\/$/.test(
+          /^\/(unlimited|unblocked|games|wordle-solver|words|wordle-answers|nerdle|dordle|quordle|octordle|sedecordle|[467]-letter-wordle)\/$/.test(
             path
           )
         ) {

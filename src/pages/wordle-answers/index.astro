@@ -1,0 +1,505 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import AnswerArchive from '../../components/game/AnswerArchive.tsx';
+import {
+  ANSWERS,
+  latestAnswer,
+  computeArchiveStats,
+} from '../../lib/wordle-answers';
+
+const siteUrl = 'https://infinitewordle.net';
+const stats = computeArchiveStats();
+const latest = latestAnswer();
+const rows = ANSWERS.map((r) => ({ n: r.n, d: r.d, w: r.w }));
+
+// Human-friendly first date, e.g. "June 19, 2021"
+const firstDatePretty = new Date(stats.firstDate + 'T00:00:00Z').toLocaleDateString(
+  'en-US',
+  { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }
+);
+
+const topStart = stats.startFreq.slice(0, 8);
+const topEnd = stats.endFreq.slice(0, 8);
+const maxStart = topStart[0]?.count ?? 1;
+const maxEnd = topEnd[0]?.count ?? 1;
+const maxVowel = Math.max(...stats.vowelDist.map((v) => v.words), 1);
+const vowelWord = ['zero', 'one', 'two', 'three', 'four', 'five'];
+
+const title = 'Past Wordle Answers — Full Archive & Word List';
+const description = `Every past Wordle answer since #0, searchable by date, puzzle number, or word. Plus answer stats: most common letters, vowels, and repeats.`;
+const keywords =
+  'past wordle answers, wordle answers list, all wordle answers, wordle answer archive, previous wordle answers, wordle words list';
+
+const faqs = [
+  {
+    q: 'How many Wordle answers are there so far?',
+    a: `There have been <strong>${stats.total.toLocaleString()}</strong> official Wordle answers, starting from puzzle #0 on ${firstDatePretty} through #${latest.n} on ${latest.d}. The full list of past Wordle answers is searchable in the archive above.`,
+  },
+  {
+    q: 'Does Wordle ever repeat answers?',
+    a: `Yes, but rarely. ${stats.repeatCount > 0 ? `${stats.repeatCount} words have appeared more than once` : 'Repeats are extremely uncommon'} — the New York Times generally avoids reusing a solution for a long stretch. Use the <strong>Repeated</strong> filter above to see every answer that has come up more than once.`,
+  },
+  {
+    q: 'What was the first Wordle answer?',
+    a: `The very first Wordle answer was <strong>${ANSWERS[0]?.w ?? 'CIGAR'}</strong> (puzzle #0, ${firstDatePretty}), from the original pre-NYT version of the game. Every answer since is listed in the archive.`,
+  },
+  {
+    q: 'Can I search past Wordle answers by letter or date?',
+    a: 'Yes. Type any letter, whole word, date (YYYY-MM-DD), or puzzle number into the filter box and the archive narrows instantly. It is the fastest way to check whether a specific word has already been a Wordle answer.',
+  },
+  {
+    q: 'What is the most common Wordle answer letter?',
+    a: `Across all ${stats.total.toLocaleString()} answers, <strong>${stats.mostCommonStart.letter}</strong> is the most common starting letter and <strong>${stats.mostCommonEnd.letter}</strong> is the most common ending letter. See the full breakdown in the statistics section above.`,
+  },
+  {
+    q: 'Are these the official NYT Wordle answers?',
+    a: 'Yes — every entry mirrors the official puzzle number and solution from the New York Times feed. Infinite Wordle is an independent site and is not affiliated with The New York Times.',
+  },
+  {
+    q: "Where is today's Wordle answer?",
+    a: 'Today\'s answer stays masked in the archive so you are not spoiled by accident. Head to <a href="/wordle-answer-today/">today\'s Wordle answer</a> for the solution plus staged hints, or <a href="/wordle-hint-today/">today\'s hints</a> for clues only.',
+  },
+  {
+    q: 'How do past answers help me win Wordle?',
+    a: 'Knowing which words and letter patterns have already appeared sharpens your guessing. Pair the archive with our <a href="/wordle-solver/">Wordle Solver</a> or practice on an <a href="/">unlimited board</a> to put the patterns to work.',
+  },
+];
+
+// ---- Schema ----
+const datasetSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dataset',
+  name: 'Wordle Answer Archive',
+  description: `A complete, searchable archive of every official Wordle answer from puzzle #0 (${firstDatePretty}) onward, with puzzle number and date.`,
+  url: `${siteUrl}/wordle-answers/`,
+  temporalCoverage: `${stats.firstDate}/${stats.latestDate}`,
+  creator: { '@type': 'Organization', name: 'Infinite Wordle' },
+  isAccessibleForFree: true,
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Past Wordle Answers' },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(datasetSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Past Wordle Answers</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Archive · Since 2021</p>
+        <h1 class="hero__title">Past Wordle Answers</h1>
+        <p class="hero__sub">
+          Every official Wordle answer since {firstDatePretty} — {stats.total.toLocaleString()} in
+          all, searchable and analysed. Today's answer stays hidden unless you reveal it.
+        </p>
+        <p class="hero__updated">Updated daily · Last answer #{latest.n} ({latest.d})</p>
+      </div>
+      <div class="container-wide hero__tool">
+        <AnswerArchive client:load rows={rows} todayNum={latest.n} />
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">The Complete Wordle Answer Archive</h2>
+        <p class="lead">
+          This is every past Wordle answer, from puzzle <strong>#0</strong> on {firstDatePretty} to
+          the most recent one — <strong>{stats.total.toLocaleString()} solutions</strong> and counting.
+        </p>
+        <p>
+          Each row lists the puzzle number, the answer, and the date it ran, exactly matching the
+          official New York Times sequence. The archive updates automatically every day, so the list
+          of past Wordle answers here is never more than a few hours behind the live game. Today's
+          solution is deliberately masked — you have to tap <strong>Reveal</strong> to see it — so you
+          can browse the history without spoiling the current puzzle.
+        </p>
+        <p>
+          The most common reason players look up previous Wordle answers is simple: to check whether a
+          word they are considering has already been used. Because the game only rarely repeats a
+          solution, ruling out recent answers can quietly narrow your options mid-puzzle. Type any word
+          into the filter and you will know in a second whether it has been the answer before, and when.
+        </p>
+        <p>
+          Beyond that, the archive is a small window into how Wordle is designed. Read enough past
+          answers and the patterns start to show — the game leans on everyday five-letter vocabulary,
+          favours certain starting letters, and keeps genuinely obscure words out of rotation. The
+          statistics below turn those impressions into hard numbers.
+        </p>
+        <p>
+          A quick note on how to read the table. The <strong>#</strong> column is the official puzzle
+          number, counting up from zero, so it doubles as a timeline — a higher number is a more recent
+          answer. The <strong>Last used</strong> column only fills in when a word has appeared before,
+          pointing back to the earlier puzzle number, which makes genuine repeats easy to spot at a
+          glance. Sorting oldest-first walks the archive in the order players actually met each word;
+          sorting newest-first, the default, puts the freshest past Wordle answers on top.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Statistics</p>
+        <h2 class="section-h2">Wordle Answer Statistics</h2>
+        <p>
+          We ran the numbers across all {stats.total.toLocaleString()} past Wordle answers. These are the
+          patterns most word lists never show you — and they are worth knowing before your next guess.
+        </p>
+
+        <div class="statCards">
+          <div class="statCard">
+            <span class="statCard__num">{stats.mostCommonStart.letter}</span>
+            <span class="statCard__cap">Most common starting letter</span>
+          </div>
+          <div class="statCard">
+            <span class="statCard__num">{stats.mostCommonEnd.letter}</span>
+            <span class="statCard__cap">Most common ending letter</span>
+          </div>
+          <div class="statCard">
+            <span class="statCard__num">{stats.repeatPct}%</span>
+            <span class="statCard__cap">Answers with a repeated letter</span>
+          </div>
+        </div>
+
+        <p>
+          A word with a repeated letter — like <strong>{latest.w}</strong> if it has one — trips up a lot
+          of players, yet only <strong>{stats.repeatPct}%</strong> of answers actually double a letter.
+          When you are stuck, betting against a repeat is usually the percentage play.
+        </p>
+
+        {stats.neverStarted.length > 0 && (
+          <aside class="callout">
+            <span class="callout__icon" aria-hidden="true">💡</span>
+            <div>
+              <strong class="callout__title">Wordle trivia</strong>
+              <p class="callout__body">
+                {stats.neverStarted.length === 1
+                  ? `Only one letter has never started a Wordle answer: ${stats.neverStarted[0]}.`
+                  : `Some letters have never started a Wordle answer at all: ${stats.neverStarted.join(', ')}. If a green tile lands on square one, you can rule them out entirely.`}
+              </p>
+            </div>
+          </aside>
+        )}
+
+        <h3 class="subhead">Vowels per answer</h3>
+        <p>
+          Most Wordle answers carry two vowels. Here is how all {stats.total.toLocaleString()} solutions
+          split by vowel count:
+        </p>
+        <div class="bars">
+          {stats.vowelDist.map((v) => (
+            <div class="bar">
+              <span class="bar__label">{vowelWord[v.vowels] ?? v.vowels}</span>
+              <span class="bar__track">
+                <span class="bar__fill" style={`width:${Math.round((v.words / maxVowel) * 100)}%`}></span>
+              </span>
+              <span class="bar__val">{v.pct}%</span>
+            </div>
+          ))}
+        </div>
+        <p class="src">Source: Infinite Wordle dataset · {stats.total.toLocaleString()} answers through {stats.latestDate}.</p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Letters</p>
+        <h2 class="section-h2">Most Common Starting &amp; Ending Letters</h2>
+        <p>
+          The opening and closing letters of past answers are the single most useful pattern for
+          choosing a guess. <strong>{stats.mostCommonStart.letter}</strong> starts more Wordle answers
+          than any other letter, while <strong>{stats.mostCommonEnd.letter}</strong> is the most common
+          way an answer ends.
+        </p>
+
+        <h3 class="subhead">Top starting letters</h3>
+        <div class="bars">
+          {topStart.map((s) => (
+            <div class="bar">
+              <span class="bar__label">{s.letter}</span>
+              <span class="bar__track">
+                <span class="bar__fill" style={`width:${Math.round((s.count / maxStart) * 100)}%`}></span>
+              </span>
+              <span class="bar__val">{s.count}</span>
+            </div>
+          ))}
+        </div>
+
+        <h3 class="subhead">Top ending letters</h3>
+        <div class="bars">
+          {topEnd.map((s) => (
+            <div class="bar">
+              <span class="bar__label">{s.letter}</span>
+              <span class="bar__track">
+                <span class="bar__fill bar__fill--alt" style={`width:${Math.round((s.count / maxEnd) * 100)}%`}></span>
+              </span>
+              <span class="bar__val">{s.count}</span>
+            </div>
+          ))}
+        </div>
+
+        <p>
+          Want the full word lists behind these letters? Browse every
+          <a href={`/5-letter-words-starting-with-${stats.mostCommonStart.letter.toLowerCase()}/`}> 5-letter word starting with {stats.mostCommonStart.letter}</a>
+          or every
+          <a href={`/5-letter-words-ending-in-${stats.mostCommonEnd.letter.toLowerCase()}/`}> word ending in {stats.mostCommonEnd.letter}</a>,
+          with the answer-eligible words flagged. The
+          <a href="/words/"> word-list hub</a> covers all 26 letters in every position.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Use case</p>
+        <h2 class="section-h2">Has This Word Been a Wordle Answer Yet?</h2>
+        <p>
+          This is the question the archive answers fastest. Because Wordle almost never repeats a
+          solution within a short window, a word that appeared as a past Wordle answer recently is a
+          weaker bet for the current puzzle — and confirming that takes one search.
+        </p>
+        <p>
+          Type the word into the filter box at the top. If it shows up with a recent date, the game is
+          unlikely to reuse it soon. If it does not appear at all, it has never been the answer — which
+          tells you it is either a fresh candidate or one of the many words Wordle accepts as a guess but
+          never actually chooses. The <strong>Unique</strong> and <strong>Repeated</strong> filters let
+          you separate one-time answers from the small set of words that have come up more than once.
+        </p>
+        <p>
+          It is worth being clear about what this does and does not tell you. Past answers are a guide,
+          not a guarantee — the New York Times can and occasionally does bring a word back. Treat a
+          recent appearance as a reason to deprioritise a word, not to rule it out with certainty. Used
+          that way, the list of previous Wordle answers becomes a genuine edge rather than a
+          superstition.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Strategy</p>
+        <h2 class="section-h2">How to Use Past Answers to Win Wordle</h2>
+        <p>
+          A history of past Wordle answers is only useful if it changes how you guess. Here is how strong
+          players put an archive like this one to work:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Deprioritise very recent answers.</strong> The game rarely repeats within a year, so
+            a word that ran last month is a poor bet today. A quick search confirms it.
+          </li>
+          <li>
+            <strong>Learn the letter odds.</strong> With {stats.mostCommonStart.letter} and other common
+            openers appearing far more than rare letters, weighting your guesses toward frequent starting
+            and ending letters pays off over time.
+          </li>
+          <li>
+            <strong>Respect the two-vowel norm.</strong> Since most answers carry two vowels, an opener
+            that tests two common vowels early tends to eliminate the most possibilities.
+          </li>
+          <li>
+            <strong>Assume no repeat until proven.</strong> Only {stats.repeatPct}% of answers double a
+            letter, so early on it is usually safe to spend guesses on five distinct letters.
+          </li>
+          <li>
+            <strong>Feed patterns into the solver.</strong> Once you have clues on the board, our
+            <a href="/wordle-solver/"> Wordle Solver</a> combines them with the answer pool to rank your
+            best next guess.
+          </li>
+        </ul>
+        <p>
+          There is also a longer game here. Players who study past Wordle answers regularly build an
+          intuition for the game's "voice" — the register of words it reaches for. Solutions skew toward
+          common, concrete, five-letter nouns and verbs rather than plurals ending in S, rare loanwords,
+          or archaic spellings. That single instinct rules out a surprising number of otherwise valid
+          guesses before you have spent a turn on them, and it is exactly the kind of pattern the archive
+          makes visible rather than leaving to guesswork.
+        </p>
+        <p>
+          None of this requires memorising the archive. The point of the statistics above is to make the
+          odds visible so your instincts get sharper — and you can practise the patterns any time on the
+          <a href="/"> unlimited Wordle board</a>, or read the full strategy in our
+          <a href="/how-to-play/"> how-to-play guide</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Sources</p>
+        <h2 class="section-h2">Where These Wordle Answers Come From</h2>
+        <p>
+          Every answer in this archive is drawn from the official New York Times Wordle sequence — the
+          same puzzle number and solution that appears in the live game each day. When the daily puzzle
+          resets, our system records the new answer and appends it here automatically, so the archive of
+          past Wordle answers stays in step with the official game.
+        </p>
+        <p>
+          We keep the record deliberately plain: puzzle number, word, and date, with no editorialising of
+          the solution itself. The statistics are computed directly from that dataset, so every figure on
+          this page can be traced back to the answers listed above.
+        </p>
+        <p class="disclaimer">
+          Infinite Wordle is an independent website and is not affiliated with, endorsed by, or sponsored
+          by The New York Times. Wordle is a trademark of The New York Times Company. This archive is
+          provided as a community reference.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More</p>
+        <h2 class="section-h2">Related Tools &amp; Pages</h2>
+        <div class="related-grid">
+          <a class="related-card" href="/wordle-answer-today/">
+            <span class="related-card__title">Today's Answer</span>
+            <p class="related-card__body">The current Wordle answer with staged, spoiler-safe hints.</p>
+            <span class="related-card__cta">Reveal →</span>
+          </a>
+          <a class="related-card" href="/wordle-hint-today/">
+            <span class="related-card__title">Today's Hints</span>
+            <p class="related-card__body">Clues only — first letter, vowels, and difficulty, no spoilers.</p>
+            <span class="related-card__cta">Get hints →</span>
+          </a>
+          <a class="related-card" href="/wordle-solver/">
+            <span class="related-card__title">Wordle Solver</span>
+            <p class="related-card__body">Enter your clues, get every possible answer and the best next guess.</p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 580px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+  .hero__updated {
+    margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero__tool { margin-top: 24px; }
+
+  /* breadcrumb (matches word-list pages) */
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  .subhead {
+    font-family: var(--font-display); font-weight: 500; font-size: 20px;
+    color: var(--ink); margin: 32px 0 8px;
+  }
+
+  /* stat cards */
+  .statCards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0;
+  }
+  .statCard {
+    display: flex; flex-direction: column; gap: 6px; padding: 20px;
+    border: 1px solid var(--rule); border-radius: 6px; text-align: center;
+  }
+  .statCard__num {
+    font-family: var(--font-display); font-weight: 500; font-size: clamp(32px, 5vw, 44px);
+    line-height: 1; color: var(--accent);
+  }
+  .statCard__cap {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+
+  /* horizontal bar chart (pure CSS) */
+  .bars { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 8px; }
+  .bar { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 12px; }
+  .bar__label {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--ink);
+    text-align: right; text-transform: capitalize;
+  }
+  .bar__track { height: 14px; background: var(--code-bg); border-radius: 3px; overflow: hidden; }
+  .bar__fill {
+    display: block; height: 100%; background: var(--accent); border-radius: 3px;
+    transform-origin: left; animation: barGrow 600ms ease both;
+  }
+  .bar__fill--alt { background: var(--color-game-present); }
+  .bar__val {
+    font-family: var(--font-mono); font-size: 13px; color: var(--ink-muted);
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+  @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .src { font-size: 12px; color: var(--ink-subtle); margin-top: 8px; }
+  .disclaimer {
+    font-size: 13px !important; color: var(--ink-subtle) !important; line-height: 1.6 !important;
+    border-left: 3px solid var(--rule); padding-left: 16px; margin-top: 24px !important;
+  }
+
+  @media (max-width: 700px) {
+    .statCards { grid-template-columns: 1fr; }
+  }
+</style>

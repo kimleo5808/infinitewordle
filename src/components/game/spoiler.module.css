@@ -1,0 +1,122 @@
+/* === Spoiler-gated answer reveal (daily answer page hero) ===
+   Borrows the game tile visuals (via <Tile>) so the payload reads as a real
+   Wordle winning row. Everything else is Quiet-Editorial chrome. */
+
+.card {
+  /* Tile variables the <Tile> component expects (normally set on .gameRoot). */
+  --tile-size: 62px;
+  --tile-border-empty: var(--rule);
+  --tile-border-tbd: var(--ink-subtle);
+  --tile-text: var(--ink);
+  --tile-text-on-color: #ffffff;
+  --color-correct: #6aaa64; /* NYT-classic, never theme-swapped */
+  --color-present: #c9b458;
+  --color-absent: #787c7e;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 32px 24px;
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+@media (max-width: 460px) {
+  .card {
+    --tile-size: min(15vw, 56px);
+    padding: 24px 16px;
+  }
+}
+
+/* --- Tile row + frosted veil --- */
+.tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile-size));
+  gap: 6px;
+}
+
+.veil {
+  position: absolute;
+  inset: -6px;
+  border-radius: 6px;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  /* faint diagonal hatch so the row reads as deliberately withheld, not empty */
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--ink-subtle) 12%, transparent) 0,
+    color-mix(in srgb, var(--ink-subtle) 12%, transparent) 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+/* --- Hidden state footer --- */
+.hiddenFoot,
+.revealedFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.revealBtn {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tile-text-on-color);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 11px 22px;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+.revealBtn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.revealBtn:active {
+  transform: translateY(1px);
+}
+
+.caption {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Revealed state footer --- */
+.answerLine {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.answerLine strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.hideBtn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hideBtn:hover {
+  color: var(--ink);
+}

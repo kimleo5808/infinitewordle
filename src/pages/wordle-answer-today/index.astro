@@ -1,0 +1,514 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import SpoilerReveal from '../../components/game/SpoilerReveal.tsx';
+import { latestAnswer, previousAnswer, ANSWERS } from '../../lib/wordle-answers';
+import { computeHints, vowelClue } from '../../lib/wordle-hints';
+
+const siteUrl = 'https://infinitewordle.net';
+const today = latestAnswer();
+const yesterday = previousAnswer(today.n);
+const hints = computeHints(today.w);
+const vClue = vowelClue(hints);
+
+// 14 answers before today, newest first (today is the masked hero above).
+const recent = ANSWERS.slice(-15, -1).reverse();
+
+const datePretty = new Date(today.d + 'T00:00:00Z').toLocaleDateString('en-US', {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+const dateShort = new Date(today.d + 'T00:00:00Z').toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const title = `Wordle Answer Today (#${today.n}) — Hints & Solution`;
+const description = `Today's Wordle answer with staged hints so you choose how much help you get. Spoiler-free clues first, full solution below. Updated daily.`;
+const keywords =
+  'wordle answer today, todays wordle answer, wordle answer, wordle today, nyt wordle answer today';
+
+const faqs = [
+  {
+    q: 'What is the Wordle answer today?',
+    a: `The Wordle answer today, ${dateShort} (puzzle #${today.n}), is revealed behind the <strong>Reveal</strong> button at the top of this page — tap it when you are ready, so you are never spoiled by accident.`,
+  },
+  {
+    q: 'What time does the Wordle answer update?',
+    a: 'A new Wordle goes live at midnight local time, and the answer changes with it. This page updates every day shortly after the New York Times reset, so the answer here always matches the current puzzle.',
+  },
+  {
+    q: 'Is this the official NYT Wordle answer?',
+    a: `Yes. The answer for puzzle #${today.n} mirrors the official New York Times solution. Infinite Wordle is an independent site and is not affiliated with The New York Times.`,
+  },
+  {
+    q: 'Can I get hints without seeing the answer?',
+    a: 'Absolutely — the hint ladder above gives you the first letter, vowels, and more, one clue at a time. For a clue-only page with no answer at all, visit <a href="/wordle-hint-today/">today\'s Wordle hints</a>.',
+  },
+  {
+    q: 'Where can I find past Wordle answers?',
+    a: 'Every previous answer is in our <a href="/wordle-answers/">past Wordle answers archive</a>, searchable by word, date, or puzzle number.',
+  },
+  {
+    q: 'What are the best Wordle starting words?',
+    a: 'Openers rich in common letters — like ones testing E, A, R, O, and T — eliminate the most possibilities. Our <a href="/wordle-solver/">Wordle Solver</a> ranks the strongest next guess from your clues.',
+  },
+  {
+    q: 'Can I play Wordle more than once a day?',
+    a: 'Yes. The official game is once daily, but you can play unlimited boards free on our <a href="/">Infinite Wordle</a> homepage — no signup, no limit.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `Wordle Answer Today — #${today.n}`,
+  datePublished: today.d,
+  dateModified: today.d,
+  author: { '@type': 'Organization', name: 'Infinite Wordle Editorial' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Infinite Wordle',
+    logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` },
+  },
+  mainEntityOfPage: `${siteUrl}/wordle-answer-today/`,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Past Wordle Answers', item: `${siteUrl}/wordle-answers/` },
+    { '@type': 'ListItem', position: 3, name: 'Wordle Answer Today' },
+  ],
+};
+
+// Staged hint ladder — each rung reveals one clue.
+const hintRungs = [
+  { label: 'First letter', body: `Today's Wordle answer starts with <strong>${hints.firstLetter}</strong>.` },
+  { label: 'Last letter', body: `It ends with <strong>${hints.lastLetter}</strong>.` },
+  { label: 'Vowels', body: `The answer contains <strong>${vClue}</strong>.` },
+  {
+    label: 'Repeated letters',
+    body: hints.hasRepeat
+      ? `Watch out — <strong>one letter appears twice</strong>. Only ${hints.uniqueLetters} of the five letters are different.`
+      : `Good news — <strong>no letter repeats</strong>. All five letters are different.`,
+  },
+  {
+    label: 'Difficulty',
+    body: `We rate today's puzzle <strong>${hints.difficulty}</strong>${
+      hints.startsWithVowel ? ', and it opens on a vowel' : ''
+    }.`,
+  },
+];
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <a href="/wordle-answers/">Past Answers</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Today's Answer</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Daily · Wordle #{today.n}</p>
+        <h1 class="hero__title">Today&rsquo;s Wordle Answer</h1>
+        <p class="hero__meta">#{today.n} · {datePretty} · Updated daily</p>
+        <p class="hero__sub">
+          Hints first, answer below — pick how much help you want for today&rsquo;s NYT Wordle.
+        </p>
+        <div class="hero__card">
+          <SpoilerReveal client:load word={today.w} puzzleNum={today.n} date={today.d} />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Hints</p>
+        <h2 class="section-h2">Today&rsquo;s Wordle Hints (No Spoilers)</h2>
+        <p>
+          Not ready for the full answer? Work through these clues one at a time. Each hint reveals a
+          little more, so you can stop the moment something clicks and go finish the puzzle yourself.
+          This is the gentlest way to get the Wordle answer today without spoiling the whole thing: you
+          stay in control of exactly how much you see, and most players only ever need the first rung or
+          two before the rest clicks into place.
+        </p>
+        <div class="ladder">
+          {hintRungs.map((r, i) => (
+            <details class="hint">
+              <summary class="hint__q">
+                <span class="hint__label">
+                  Hint {String(i + 1).padStart(2, '0')} · {r.label}
+                </span>
+                <span class="hint__show">Show</span>
+              </summary>
+              <p class="hint__a" set:html={r.body} />
+            </details>
+          ))}
+        </div>
+        <p class="ladder__note">
+          Still stuck after all five? Scroll back up and tap <strong>Reveal today&rsquo;s answer</strong>,
+          or get clue-only help on the <a href="/wordle-hint-today/">Wordle hints page</a>.
+        </p>
+        <p>
+          The reason a staged ladder works better than a single big hint is that it matches how you
+          actually get unstuck. Most of the time you do not need the whole word — you need one more
+          letter, or a nudge on the vowels, and the rest falls into place on your own next guess. Taking
+          the smallest hint that frees you keeps the puzzle yours. A first-letter clue alone is often
+          enough when you already have two or three greens; the difficulty rung, by contrast, is there
+          for the mornings when nothing is landing and you just want to know whether to expect a fight.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Meaning</p>
+        <h2 class="section-h2">What Does Today&rsquo;s Wordle Answer Mean?</h2>
+        {today.m ? (
+          <aside class="callout">
+            <span class="callout__icon" aria-hidden="true">📖</span>
+            <div>
+              <strong class="callout__title">Definition</strong>
+              <p class="callout__body">{today.m}</p>
+            </div>
+          </aside>
+        ) : (
+          <p>
+            Today&rsquo;s answer is an everyday five-letter word — the kind Wordle draws from most.
+            Reveal it above to see the word, then check a dictionary if the meaning is new to you.
+          </p>
+        )}
+        <p>
+          Knowing the meaning rarely helps you guess, but it often helps you remember. Wordle answers
+          lean toward common, concrete vocabulary rather than obscure or archaic words, which is exactly
+          why a good opener full of frequent letters tends to work: the solution is almost always a word
+          you already know.
+        </p>
+        <p>
+          We rate today&rsquo;s puzzle <strong>{hints.difficulty.toLowerCase()}</strong>. That estimate
+          is not the New York Times&rsquo; own rating — the game does not publish one — but a quick read
+          of the answer&rsquo;s shape: how many vowels it carries, whether it repeats a letter, and
+          whether it leans on any of the rarer letters like J, Q, X, or Z that are hard to reach by
+          elimination. {hints.hasRepeat
+            ? 'A repeated letter is the classic trap, because players burn a guess assuming five different letters.'
+            : 'With no repeated letter, elimination guesses pay off cleanly, which keeps the difficulty down.'}
+          {' '}{hints.vowelCount >= 3
+            ? 'Three or more vowels also tends to make a word easier once you have tested the common ones.'
+            : 'A single-vowel word can be surprisingly stubborn, since one wrong vowel guess costs you a whole turn.'}
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Yesterday</p>
+        <h2 class="section-h2">Yesterday&rsquo;s Wordle Answer</h2>
+        {yesterday ? (
+          <p>
+            Yesterday&rsquo;s Wordle answer was <strong>{yesterday.w}</strong> (puzzle #{yesterday.n},
+            {' '}{yesterday.d}). If you are catching up, you can find it and every earlier solution in the
+            <a href="/wordle-answers/"> past Wordle answers archive</a>.
+          </p>
+        ) : (
+          <p>
+            The full history of previous solutions lives in our
+            <a href="/wordle-answers/"> past Wordle answers archive</a> — searchable by word, date, or
+            puzzle number.
+          </p>
+        )}
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Recent</p>
+        <h2 class="section-h2">Recent Wordle Answers</h2>
+        <p>
+          Here are the most recent Wordle answers leading up to today. Because the game rarely repeats a
+          solution, scanning the last couple of weeks is a quick way to rule words out — if a word you
+          are considering appears in this list, it is very unlikely to be today&rsquo;s answer as well.
+          It is also a handy way to catch up if you missed a day and want to keep your own streak of
+          solved puzzles honest.
+        </p>
+        <div class="table-wrap">
+          <table class="rtable">
+            <thead>
+              <tr><th>#</th><th>Date</th><th>Answer</th></tr>
+            </thead>
+            <tbody>
+              {recent.map((r) => (
+                <tr>
+                  <td>{r.n}</td>
+                  <td>{r.d}</td>
+                  <td class="rtable__word">{r.w}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          For the complete list — every answer since 2021, with search and stats — visit the
+          <a href="/wordle-answers/"> full archive</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · How we do it</p>
+        <h2 class="section-h2">How We Post the Wordle Answer Each Day</h2>
+        <p>
+          A daily answer page is only useful if you can trust it. Here is exactly how this one works:
+        </p>
+        <ul class="features">
+          <li>
+            <strong>Straight from the official sequence.</strong> Each day we record the solution and
+            puzzle number from the live New York Times Wordle feed — the same answer you would see in the
+            app.
+          </li>
+          <li>
+            <strong>Updated right after the reset.</strong> The page refreshes shortly after midnight
+            Eastern, so the Wordle answer today is current within hours of the new puzzle going live.
+          </li>
+          <li>
+            <strong>Spoiler-safe by default.</strong> The answer stays behind a button and the hints
+            stay collapsed, so simply landing here never ruins your game.
+          </li>
+          <li>
+            <strong>Hints computed from the word itself.</strong> First letter, vowels, repeats, and our
+            difficulty estimate are derived directly from the answer, not guessed.
+          </li>
+        </ul>
+        <p>
+          One thing that trips people up: the answer can look different depending on where you are. A new
+          Wordle unlocks at midnight in your own timezone, so a player in Sydney sees puzzle #{today.n}
+          hours before a player in Los Angeles — same puzzle number, same answer, just a different clock.
+          What genuinely differs is spelling. The New York Times runs American spellings, so a word like
+          FAVOR or COLOR will never carry the British extra U. If your answer ever seems off by a letter,
+          that is almost always the reason, not a mistake in the archive.
+        </p>
+        <p>
+          We anchor this page to the puzzle number rather than the wall clock, which keeps it unambiguous
+          no matter where you read it. When we say the Wordle answer today is puzzle #{today.n}, that is
+          the same puzzle a solver anywhere in the world is working on that day — the date shown is simply
+          the New York Times print date for that number.
+        </p>
+        <p class="disclaimer">
+          Infinite Wordle is an independent website and is not affiliated with, endorsed by, or sponsored
+          by The New York Times. Wordle is a trademark of The New York Times Company.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">How to Solve Wordle Without the Answer</h2>
+        <p>
+          Peeking is fine now and then, but solving it yourself is more satisfying. These habits win more
+          Wordles than memorising any single answer:
+        </p>
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">Open with coverage, not a hunch.</strong>
+              <span class="step__text"> Start with a word rich in common letters — E, A, R, O, T, and S — to rule out as much of the board as possible on turn one.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">Spend your second guess on new letters.</strong>
+              <span class="step__text"> Even with a yellow or two, a second opener that tests five fresh letters usually teaches you more than chasing the first clue.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">Pivot on grey letters.</strong>
+              <span class="step__text"> Every grey tile eliminates a letter everywhere. Use them to narrow, and avoid re-guessing letters you have already ruled out.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">04</span>
+            <div>
+              <strong class="step__name">Mind repeats late, not early.</strong>
+              <span class="step__text"> Most answers use five different letters, so save double-letter guesses for when the clues actually point there.</span>
+            </div>
+          </li>
+        </ol>
+        <p>
+          There is one more habit that separates consistent solvers from streaky ones: managing risk
+          based on how many guesses you have left. Early on, information is worth more than a win
+          attempt, so it pays to play words that test untested letters even if you are fairly sure of the
+          answer. By your fifth guess the maths flips — now you want the single most likely word, not
+          more information. Good players feel that shift and change gears; everyone else keeps hunting
+          for clues when they should be committing, or commits early and paints themselves into a corner.
+        </p>
+        <p>
+          When you are truly stuck, feed your clues into the
+          <a href="/wordle-solver/"> Wordle Solver</a> — it lists every remaining possibility and ranks
+          the best next guess. Read the full method in our
+          <a href="/how-to-play/"> how-to-play guide</a>, or just build the instinct by playing more
+          often on the <a href="/"> unlimited board</a>, where a fresh puzzle is always one tap away.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Play</p>
+        <h2 class="section-h2">Play Wordle Unlimited Instead of Waiting</h2>
+        <p>
+          Solved today&rsquo;s puzzle and want more? The official game is once a day, but you do not have
+          to wait. Play as many boards as you like, free and without signup, then try the multi-board
+          variants when you want a bigger challenge.
+        </p>
+        <p>
+          Unlimited practice is also the fastest way to stop needing an answer page at all. The players
+          who solve in three guesses are not luckier — they have simply seen more boards, so common
+          patterns jump out at them. A few extra games a day trains your eye for letter frequency, vowel
+          placement, and the shapes Wordle favours, and within a couple of weeks you will notice your
+          opening guesses doing more work. Come back here for the days you get stumped, but let the
+          unlimited board do the quiet work of making those days rarer.
+        </p>
+        <div class="related-grid">
+          <a class="related-card" href="/">
+            <span class="related-card__title">Infinite Wordle</span>
+            <p class="related-card__body">Unlimited classic boards — no daily limit, no account.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a class="related-card" href="/quordle/">
+            <span class="related-card__title">Quordle</span>
+            <p class="related-card__body">Four boards at once — every guess applies to all of them.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a class="related-card" href="/wordle-hint-today/">
+            <span class="related-card__title">Today's Hints</span>
+            <p class="related-card__body">Clue-only help with no answer on the page at all.</p>
+            <span class="related-card__cta">Get hints →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__meta {
+    margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero__sub { max-width: 520px; margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+  .hero__card { margin-top: 24px; width: 100%; max-width: 420px; }
+
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  /* hint ladder — native <details>, styled like a quieter FAQ */
+  .ladder { display: flex; flex-direction: column; margin: 8px 0 16px; }
+  .hint { border-top: 1px solid var(--rule); }
+  .hint:last-of-type { border-bottom: 1px solid var(--rule); }
+  .hint__q {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 16px 0; cursor: pointer; list-style: none;
+  }
+  .hint__q::-webkit-details-marker { display: none; }
+  .hint__label {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-subtle);
+  }
+  .hint__show {
+    font-size: 12px; font-weight: 600; color: var(--accent); flex-shrink: 0;
+  }
+  .hint[open] .hint__show { color: var(--ink-subtle); }
+  .hint[open] .hint__show::before { content: ''; }
+  .hint__a { padding: 0 0 16px; font-size: 16px; line-height: 1.6; color: var(--ink-muted); margin: 0; }
+  .hint__a strong { color: var(--ink); font-weight: 600; }
+  .ladder__note { font-size: 15px; color: var(--ink-muted); }
+
+  /* recent answers mini-table */
+  .rtable { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rtable th, .rtable td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+  .rtable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
+  .rtable td { color: var(--ink-muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .rtable__word { color: var(--ink) !important; font-family: var(--font-display) !important; letter-spacing: 0.03em; }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .disclaimer {
+    font-size: 13px !important; color: var(--ink-subtle) !important; line-height: 1.6 !important;
+    border-left: 3px solid var(--rule); padding-left: 16px; margin-top: 24px !important;
+  }
+</style>
