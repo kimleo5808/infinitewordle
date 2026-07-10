@@ -1,0 +1,363 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { latestPuzzle, LEVEL_LABELS, LEVELS } from '../../lib/connections';
+
+const siteUrl = 'https://infinitewordle.net';
+const today = latestPuzzle();
+
+// This page never shows which words go in which group — only category clues.
+const datePretty = new Date(today.d + 'T00:00:00Z').toLocaleDateString('en-US', {
+  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
+});
+const dateShort = new Date(today.d + 'T00:00:00Z').toLocaleDateString('en-US', {
+  month: 'long', day: 'numeric', timeZone: 'UTC',
+});
+
+const groups = today.groups.map((g, i) => ({
+  color: LEVELS[i], label: LEVEL_LABELS[i], title: g.t, first: g.t[0],
+}));
+
+const title = `Connections Hint Today (#${today.id}) — Clues, No Spoilers`;
+const description = `Spoiler-free NYT Connections hints for today, #${today.id}. Category clues and starting letters — the word groupings stay hidden unless you choose the answer.`;
+const keywords =
+  'connections hint today, connections hints, todays connections hint, connections clue today, connections help today';
+
+const faqs = [
+  {
+    q: "What's a hint for today's Connections?",
+    a: `Today's Connections (${dateShort}, #${today.id}) has four categories that begin with ${groups.map((g) => g.first).join(', ')}. Work through the hint ladder above for the category themes, all without seeing which words go where.`,
+  },
+  {
+    q: 'Can I get a Connections clue without the answer?',
+    a: 'Yes — that is exactly what this page is for. Every hint here is spoiler-safe and the word groupings never appear. When you actually want the full solution, the <a href="/connections-answer-today/">answer page</a> reveals it behind a button.',
+  },
+  {
+    q: 'How does the Connections colour difficulty work?',
+    a: 'Groups run from <strong>yellow</strong> (most straightforward) through <strong>green</strong> and <strong>blue</strong> to <strong>purple</strong> (trickiest — usually wordplay). Knowing which theme is purple tells you where the traps are.',
+  },
+  {
+    q: 'How many mistakes do you get in Connections?',
+    a: 'Four. Each wrong group of four costs a mistake, and the puzzle ends when you run out. A "one away" message means three of your four picks were correct.',
+  },
+  {
+    q: "Where's the actual answer?",
+    a: "It's on <a href=\"/connections-answer-today/\">today's Connections answer page</a>, kept behind a reveal button so you are not spoiled by accident.",
+  },
+  {
+    q: 'Can I play more Connections puzzles?',
+    a: 'Yes — play <a href="/connections/">Connections Unlimited</a> free, with over a thousand real past NYT puzzles and no daily limit.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })),
+};
+const articleSchema = {
+  '@context': 'https://schema.org', '@type': 'Article',
+  headline: `Connections Hints Today — #${today.id}`,
+  datePublished: today.d, dateModified: today.d,
+  author: { '@type': 'Organization', name: 'Infinite Wordle Editorial' },
+  publisher: { '@type': 'Organization', name: 'Infinite Wordle', logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` } },
+  mainEntityOfPage: `${siteUrl}/connections-hint-today/`,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Connections', item: `${siteUrl}/connections/` },
+    { '@type': 'ListItem', position: 3, name: 'Hint Today' },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <a href="/connections/">Connections</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Hint Today</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Daily · Connections #{today.id}</p>
+        <h1 class="hero__title">Today&rsquo;s Connections Hints</h1>
+        <p class="hero__meta">#{today.id} · {datePretty} · Updated daily</p>
+        <p class="hero__sub">
+          Just enough to unstick you — category clues only, and the word groupings stay off this page.
+        </p>
+      </div>
+
+      <div class="container-prose">
+        <p class="ladder__intro">
+          These are your Connections hints for today, {dateShort} (puzzle #{today.id}). Every clue is
+          spoiler-safe: the hints reveal the difficulty and the four category themes one step at a time,
+          but you still sort the sixteen words yourself. Open only as many as you need.
+        </p>
+        <div class="ladder">
+          <details class="hint">
+            <summary class="hint__q"><span class="hint__label">Hint 01 · Where the trap is</span><span class="hint__show">Show</span></summary>
+            <p class="hint__a">The <strong>purple</strong> group is the trickiest today — it links its four words by wordplay rather than a plain theme. Nail the easier groups first and let purple be what is left.</p>
+          </details>
+          <details class="hint">
+            <summary class="hint__q"><span class="hint__label">Hint 02 · Starting letters</span><span class="hint__show">Show</span></summary>
+            <p class="hint__a">The four categories begin with: {groups.map((g) => `${g.color} — ${g.first}`).join(' · ')}.</p>
+          </details>
+          <details class="hint">
+            <summary class="hint__q"><span class="hint__label">Hint 03 · The category themes</span><span class="hint__show">Show</span></summary>
+            <ul class="hint__cats">
+              {groups.map((g) => (
+                <li><span class={`swatch swatch--${g.color}`} aria-hidden="true"></span><strong>{g.label}:</strong> {g.title}</li>
+              ))}
+            </ul>
+            <p class="hint__note">That is as far as the clues go — this page never shows which words belong in each group.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose reveal-cta">
+        <p class="section-meta">Section 01 · Answer</p>
+        <h2 class="section-h2">Still Stuck? See the Full Answer</h2>
+        <p>
+          If the category themes above have not cracked it, the full answer page sorts every one of the
+          sixteen words into its correct group. We keep that off this page on purpose, so that a
+          spoiler-free Connections hint search never backfires into an accidental spoiler.
+        </p>
+        <a class="reveal-cta__btn" href="/connections-answer-today/">See today&rsquo;s Connections answer →</a>
+        <p class="reveal-cta__note">
+          There is no shame in revealing it. Some days a category is genuinely obscure, and staring at a
+          stalled grid past your fourth mistake is not fun. The point of these spoiler-free Connections
+          hints is choice — take a nudge, take the whole solution, or take nothing and come back tomorrow.
+          Whatever you pick, your streak and your satisfaction stay yours to manage.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · How to use hints</p>
+        <h2 class="section-h2">How to Use Connections Hints Without Spoiling It</h2>
+        <p>
+          A good Connections hint gives you the smallest nudge that gets you moving — not the answer. The
+          ladder above is built for that: difficulty first, then starting letters, then the themes, so you
+          can stop the instant something clicks. Used well, Connections hints make you a sharper solver
+          rather than a lazier one.
+        </p>
+        <ul class="features">
+          <li><strong>Take the smallest hint first.</strong> Knowing which group is purple is often enough — it tells you where the overlaps are hiding.</li>
+          <li><strong>Use the starting letters as a filter.</strong> A category's first letter narrows what the theme could be without giving it away.</li>
+          <li><strong>Stop at the themes.</strong> Once you know the four categories, sorting the words yourself is the fun part — resist opening the full answer.</li>
+          <li><strong>Keep the answer as a last resort.</strong> Save the <a href="/connections-answer-today/">answer page</a> for when you have genuinely run out of ideas.</li>
+        </ul>
+        <p>
+          Here is what each rung of today's Connections hints actually gives you. The first tells you which
+          group is the trickiest — the purple, wordplay one — which is often the single most useful clue,
+          because it points to where the overlaps hide. The second gives the starting letter of each
+          category, enough to steer your thinking without naming the theme. The third names all four
+          category themes, and that is deliberately the furthest these Connections hints go: you know
+          <em>what</em> the four groups are about, but you still have to work out which of the sixteen
+          words belongs to each. That final sorting step is the puzzle, and keeping it for yourself is the
+          whole reason this page exists.
+        </p>
+        <p>
+          Splitting the hints from the answer this way solves a real problem. On most sites, searching for
+          a Connections hint drops the full grid in front of you before you have decided how much help you
+          wanted, and the puzzle is over. By keeping the word groupings entirely off this page, we let you
+          take a spoiler-free nudge and go back to the board with your solve intact. When you genuinely
+          want the solution, it is one tap away on the <a href="/connections-answer-today/">answer page</a>
+          — never forced on you.
+        </p>
+        <p>
+          Used this way, Connections hints train you rather than replace you. Because you are still doing
+          the sorting, your eye for the setter's tricks keeps sharpening; the more days you solve with a
+          small nudge instead of the full answer, the fewer nudges you will need. That is the quiet payoff
+          of a spoiler-free approach — it widens the gap between the puzzles you need help on and the ones
+          you crack cold.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Strategy</p>
+        <h2 class="section-h2">Connections Strategy: Solve It From the Themes</h2>
+        <p>
+          Once you know the four category themes, the puzzle becomes an exercise in resisting the obvious.
+          Connections is deliberately built so words look like they fit more than one group, so the themes
+          alone will not solve it — you have to untangle the overlaps.
+        </p>
+        <ol class="steps">
+          <li class="step"><span class="step__num">01</span><div><strong class="step__name">Start with the purple wordplay.</strong><span class="step__text"> It is the group most likely to steal a word from another category, so pin it down first.</span></div></li>
+          <li class="step"><span class="step__num">02</span><div><strong class="step__name">Look for the overloaded theme.</strong><span class="step__text"> If more than four words seem to fit one category, some of them belong elsewhere — find the impostors.</span></div></li>
+          <li class="step"><span class="step__num">03</span><div><strong class="step__name">Solve by elimination.</strong><span class="step__text"> Place the words that can only go in one group; the rest often falls into place automatically.</span></div></li>
+          <li class="step"><span class="step__num">04</span><div><strong class="step__name">Only submit a group you would bet on.</strong><span class="step__text"> With four mistakes and four groups, there is no room for a careless guess.</span></div></li>
+        </ol>
+        <p>
+          The fastest way to build this instinct is volume. Play <a href="/connections/">Connections Unlimited</a>
+          free — over a thousand real past puzzles, no daily limit — and the setter's tricks start to feel
+          familiar.
+        </p>
+
+        <h3 class="subhead">Understanding the four colour groups</h3>
+        <p>
+          Connections sorts its four groups by difficulty, and the colours tell you where the danger is.
+          <strong> Yellow</strong> is the most straightforward, usually a plain theme like "types of dog".
+          <strong> Green</strong> is a clear connection with a word or two that could mislead.
+          <strong> Blue</strong> is more specific and takes a second look. <strong>Purple</strong> is the
+          trickiest and almost always wordplay rather than meaning — hidden words, anagrams, "___ + a
+          word", or a pun. Because our hints reveal the themes but not the groupings, knowing this ranking
+          helps you decide which category to tackle first: the obvious-looking theme is usually yellow, and
+          the one joined by a trick is purple.
+        </p>
+
+        <h3 class="subhead">Common purple-group tricks</h3>
+        <p>
+          Purple is where most losses happen, so it pays to know its recurring patterns. Watch for four
+          words that can each precede or follow a shared word ("___ BOARD"), words with a smaller word
+          hidden inside them, homophones, anagrams, or members of a category you would never group by
+          meaning — four words that each contain a body part, say. When three groups look obvious but one
+          word refuses to fit anywhere, that word almost always belongs to a purple trick you have not
+          spotted yet. Spotting the mechanism, not just the theme, is the single biggest jump in
+          Connections skill.
+        </p>
+
+        <h3 class="subhead">Quick tips if you are new to Connections</h3>
+        <ul class="features">
+          <li><strong>Read all sixteen words first.</strong> The first pattern you notice is often the trap the setter wants you to fall for.</li>
+          <li><strong>Group loosely in your head.</strong> List five or six possible members per theme, then whittle down once you know the categories.</li>
+          <li><strong>Shuffle the board.</strong> Rearranging tiles breaks the grouping your eye locked onto and surfaces links you missed.</li>
+          <li><strong>Save the obvious group.</strong> If one theme is clear, it is not going anywhere — spend early attention on the ambiguous words.</li>
+          <li><strong>Respect the four-mistake limit.</strong> No partial credit and no way to earn attempts back, so only submit a group you would bet on.</li>
+        </ul>
+
+        <h3 class="subhead">Connections vs Wordle</h3>
+        <p>
+          If you came from Wordle, the two games reward different instincts. Wordle is deduction inside a
+          fixed structure with clear per-letter feedback; Connections is lateral thinking under ambiguity,
+          where a whole group is either right or wrong and a single misplaced word tells you little. There
+          is no vocabulary barrier — you know every word — but the puzzle lives in the relationships
+          between them. Warming up on <a href="/">unlimited Wordle</a> and then switching to Connections is
+          a good way to keep both muscles sharp.
+        </p>
+        <p>
+          If today's Connections hints have done their job, you should be able to close this page and
+          finish the board on your own. And if you catch the bug, do not wait for tomorrow's puzzle — the
+          fastest way to get better is to keep playing. Our <a href="/connections/">Connections Unlimited</a>
+          bank holds over a thousand real past NYT boards, so you can drill the exact patterns these hints
+          describe — spotting the purple wordplay, resisting the obvious four, solving by elimination —
+          across as many puzzles as you like, with no daily limit and nothing to lose. A focused afternoon
+          there will teach you more than a month of one-a-day play, and you will bring sharper instincts
+          back to the official board tomorrow.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Play</p>
+        <h2 class="section-h2">More Connections and Word Games</h2>
+        <div class="related-grid">
+          <a class="related-card" href="/connections/">
+            <span class="related-card__title">Connections Unlimited</span>
+            <p class="related-card__body">Over a thousand real past puzzles — no daily limit.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a class="related-card" href="/connections-answer-today/">
+            <span class="related-card__title">Today's Answer</span>
+            <p class="related-card__body">Ready to see it? The full word-by-word solution.</p>
+            <span class="related-card__cta">Reveal →</span>
+          </a>
+          <a class="related-card" href="/">
+            <span class="related-card__title">Infinite Wordle</span>
+            <p class="related-card__body">Unlimited five-letter word guessing, free.</p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+        </div>
+        <p class="disclaimer">
+          Infinite Wordle is an independent website and is not affiliated with, endorsed by, or sponsored
+          by The New York Times. Connections is a trademark of The New York Times Company.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">{f.q}<span class="faq__icon" aria-hidden="true"></span></summary>
+              <p class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-bottom: 20px; }
+  .hero__title { font-family: var(--font-display); font-optical-sizing: auto; font-style: italic; font-weight: 400; font-size: clamp(34px, 5vw, 44px); line-height: 1.05; letter-spacing: -0.01em; margin: 0; color: var(--ink); }
+  .hero__meta { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-subtle); font-variant-numeric: tabular-nums; }
+  .hero__sub { max-width: 520px; margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+
+  .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle); }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  .ladder__intro { font-size: 16px; line-height: 1.6; color: var(--ink-muted); margin: 0 0 12px; }
+  .ladder { display: flex; flex-direction: column; margin: 0; }
+  .hint { border-top: 1px solid var(--rule); }
+  .hint:last-of-type { border-bottom: 1px solid var(--rule); }
+  .hint__q { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; cursor: pointer; list-style: none; }
+  .hint__q::-webkit-details-marker { display: none; }
+  .hint__label { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-subtle); }
+  .hint__show { font-size: 12px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+  .hint__a { padding: 0 0 16px; font-size: 16px; line-height: 1.6; color: var(--ink-muted); margin: 0; }
+  .hint__a strong { color: var(--ink); }
+  .hint__cats { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; color: var(--ink-muted); }
+  .hint__cats li { display: flex; align-items: center; gap: 8px; }
+  .hint__cats strong { color: var(--ink); }
+  .hint__note { padding: 0 0 16px; margin: 0; font-size: 13px; color: var(--ink-subtle); }
+
+  .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .swatch--yellow { background: #f9df6d; }
+  .swatch--green { background: #a0c35a; }
+  .swatch--blue { background: #b0c4ef; }
+  .swatch--purple { background: #ba81c5; }
+
+  .reveal-cta { text-align: center; }
+  .reveal-cta__btn { display: inline-block; margin-top: 8px; font-family: var(--font-sans); font-size: 16px; font-weight: 600; color: var(--tile-text-on-color, #fff); background: var(--accent); border-radius: 6px; padding: 12px 24px; text-decoration: none; transition: background-color 150ms ease; }
+  .reveal-cta__btn:hover { background: var(--accent-hover); }
+  .reveal-cta__note { max-width: 520px; margin: 16px auto 0; font-size: 15px; line-height: 1.6; color: var(--ink-muted); text-align: left; }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .disclaimer { font-size: 13px !important; color: var(--ink-subtle) !important; line-height: 1.6 !important; border-left: 3px solid var(--rule); padding-left: 16px; margin-top: 24px !important; }
+  .subhead { font-family: var(--font-display); font-weight: 500; font-size: 20px; color: var(--ink); margin: 32px 0 8px; }
+</style>
