@@ -1,0 +1,428 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { trapFamilies, rareLetterGroups, hardCounts } from '../../lib/hard-answers';
+
+const siteUrl = 'https://infinitewordle.net';
+const families = trapFamilies(5);
+const rare = rareLetterGroups();
+const counts = hardCounts();
+
+const biggest = families[0]!; // _IGHT, 9 answers
+const top10 = families.slice(0, 10);
+const totalTrapWords = families.reduce((s, f) => s + f.words.length, 0);
+
+const jq = rare.find((r) => r.letter === 'J')!;
+const zx = rare.find((r) => r.letter === 'Z')!;
+
+const title = 'Hardest Wordle Answers — The Trickiest Words to Guess';
+const description = `The hardest Wordle answers, ranked by what makes them tough: rhyming "trap" families like -${biggest.ending} (${biggest.words.length} answers fit), rare letters, and single-vowel words.`;
+const keywords =
+  'hardest wordle answers, hardest wordle words, hard wordle words, tricky wordle answers, hardest wordle';
+
+const faqs = [
+  {
+    q: 'What is the hardest Wordle answer?',
+    a: `There is no single hardest word, but the trickiest answers belong to large rhyming families. The <strong>-${biggest.ending}</strong> group is the worst: <strong>${biggest.words.length}</strong> valid answers share that ending (${biggest.words.join(', ')}), so guessing them one at a time can burn your whole board.`,
+  },
+  {
+    q: 'What makes a Wordle answer hard?',
+    a: 'Three things above all: belonging to a large group of rhyming words so many answers fit the same pattern, using a rare letter like J, Q, X, or Z, or having only one vowel. Repeated letters add a fourth trap. The categories below break each one down with real examples.',
+  },
+  {
+    q: 'How do you solve a hard Wordle with many possible answers?',
+    a: `Don't guess the rhyming words one by one. Once an ending like -${biggest.ending} is locked, spend a guess on a word packed with the <em>distinguishing</em> first letters (${biggest.distinguishers.slice(0, 6).join(', ')}…) to reveal which one is present in a single turn. See the strategy section above.`,
+  },
+  {
+    q: 'How many Wordle answers use a rare letter?',
+    a: `Rare letters are scarcer than people think: only ${jq.count} answers contain a J and ${zx.count} contain a Z across the whole pool. Because you so rarely test them, an answer that hides one can feel impossible until you think to try it.`,
+  },
+  {
+    q: 'Does a good starting word help with hard answers?',
+    a: 'Yes — a strong opener clears the common letters fast, which leaves more guesses for the tricky part. See our <a href="/best-wordle-starting-words/">best Wordle starting words</a> ranked by how much of the pool they eliminate.',
+  },
+  {
+    q: 'Are the hardest Wordle answers obscure words?',
+    a: 'Usually not. Most of the hardest Wordle answers are perfectly common words — LIGHT, POWER, TASTE — made hard only because so many similar words fit the same pattern. Difficulty in Wordle comes from ambiguity far more often than from obscure vocabulary.',
+  },
+  {
+    q: 'Where can I see every past Wordle answer?',
+    a: 'The full, searchable list is in our <a href="/wordle-answers/">past answers archive</a>, and today\'s solution is on the <a href="/wordle-answer-today/">answer page</a>.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+  })),
+};
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Hardest Wordle Answers, and What Makes Them Hard',
+  author: { '@type': 'Organization', name: 'Infinite Wordle Editorial' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Infinite Wordle',
+    logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` },
+  },
+  mainEntityOfPage: `${siteUrl}/hardest-wordle-answers/`,
+};
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Past Wordle Answers', item: `${siteUrl}/wordle-answers/` },
+    { '@type': 'ListItem', position: 3, name: 'Hardest Answers' },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <a href="/wordle-answers/">Past Answers</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Hardest Answers</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <p class="eyebrow">Strategy · Answer Analysis</p>
+        <h1 class="hero__title">Hardest Wordle Answers</h1>
+        <p class="hero__sub">
+          The trickiest words to guess — and exactly what makes each one hard. Built from the real answer
+          pool, not a gut feeling.
+        </p>
+        <aside class="leadstat">
+          The single hardest pattern is <strong>-{biggest.ending}</strong>: <strong>{biggest.words.length} different
+          answers</strong> share it, so locking the ending still leaves {biggest.words.length} words to tell
+          apart — often with only two guesses left.
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · The cause</p>
+        <h2 class="section-h2">What Makes a Wordle Answer Hard?</h2>
+        <p class="lead">
+          A hard Wordle answer is rarely a strange word. It is usually an ordinary word wearing a very
+          crowded costume.
+        </p>
+        <p>
+          The letters that trip players up are not the exotic ones — they are the endings shared by a dozen
+          near-identical words. When you have <strong>_{biggest.ending.slice(1)}T</strong> locked in green
+          and the answer could be any of {biggest.words.length} words, the puzzle stops being about
+          vocabulary and starts being about luck. That is what most of the hardest Wordle answers have in
+          common, and it is completely measurable. Four traits account for nearly every genuinely hard
+          answer:
+        </p>
+        <ul class="features">
+          <li><strong>Rhyming trap families</strong> — many answers share the same ending, so a locked ending barely narrows the field.</li>
+          <li><strong>Rare letters</strong> — J, Q, X, and Z appear so seldom that you rarely think to test them.</li>
+          <li><strong>Single-vowel words</strong> — one vowel gives you far less to grip onto than the usual two.</li>
+          <li><strong>Repeated letters</strong> — a doubled letter quietly wastes a square you assumed was fresh.</li>
+        </ul>
+        <p>
+          We pulled all four straight from the {counts.total.toLocaleString()}-word answer pool. Here is
+          each one, worst first.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Trap families</p>
+        <h2 class="section-h2">The Hardest Trap Families</h2>
+        <p>
+          These are the endings shared by five or more answers — the streak-killers. Across the pool,
+          <strong> {totalTrapWords} answers</strong> sit inside one of these rhyming clusters, which is why
+          they show up again and again in "how did I lose?" stories.
+        </p>
+        <div class="table-wrap">
+          <table class="rtable">
+            <thead>
+              <tr><th>Ending</th><th>Answers that fit</th><th>Words</th></tr>
+            </thead>
+            <tbody>
+              {top10.map((f) => (
+                <tr>
+                  <td class="rtable__word">-{f.ending}</td>
+                  <td>{f.words.length}</td>
+                  <td class="rtable__list">{f.words.join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The worst offender is <strong>-{biggest.ending}</strong>: {biggest.words.join(', ')}. Get the
+          ending early and you are staring at {biggest.words.length} candidates with, at best, four guesses
+          gone. Guess wrong twice and the board is lost — not because the answer was obscure, but because
+          the game handed you a coin flip. The next section is how you beat exactly that situation.
+        </p>
+        <p>
+          It is worth naming a few more, because these are the specific shapes to watch for. The
+          {' '}{top10[1] ? `-${top10[1].ending} family (${top10[1].words.length} words)` : ''}
+          {top10[2] ? ` and the -${top10[2].ending} family (${top10[2].words.length} words)` : ''} are just
+          as brutal — swap a single leading consonant and you have a different valid answer. Families like
+          {' '}{top10.find((f) => f.ending === 'OWER') ? '-OWER (COWER, LOWER, POWER, TOWER…) ' : ''}and
+          the double-letter clusters below the top of the table are why so many of the hardest Wordle words
+          are ordinary vocabulary rather than rare finds. If you have ever solved four letters instantly and
+          then lost anyway, one of these families is almost always the reason.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · The fix</p>
+        <h2 class="section-h2">How to Beat a Trap Family</h2>
+        <p>
+          The instinct is to guess the rhyming words one by one — LIGHT, then NIGHT, then RIGHT. That is
+          the fastest way to lose. Each guess only tests a single candidate, so a family of
+          {' '}{biggest.words.length} words needs {biggest.words.length} lucky tries you do not have.
+        </p>
+        <aside class="callout">
+          <span class="callout__icon" aria-hidden="true">🎯</span>
+          <div>
+            <strong class="callout__title">The distinguisher trick</strong>
+            <p class="callout__body">
+              Spend one guess on a word packed with the <em>different</em> first letters, not the shared
+              ending. For -{biggest.ending}, the answers start with {biggest.distinguishers.join(', ')} — so
+              a single word testing several of those letters tells you which one is on the board in one
+              turn, instead of {biggest.words.length}.
+            </p>
+          </div>
+        </aside>
+        <p>
+          It feels wrong to "waste" a guess on a word you know cannot be the answer, but that is exactly
+          the move. You are not trying to win on that guess — you are buying information that collapses
+          {' '}{biggest.words.length} possibilities down to one. Once the distinguishing letter turns green
+          or yellow, the answer is forced. This one habit turns the hardest Wordle answers from coin flips
+          into solved puzzles, and it is the same logic our
+          <a href="/wordle-solver/"> Wordle Solver</a> uses when it ranks your next guess.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Rare letters</p>
+        <h2 class="section-h2">Hard Wordle Answers With Rare Letters</h2>
+        <p>
+          The second family of hard answers hides a letter you almost never test. Across all
+          {' '}{counts.total.toLocaleString()} answers, the four rarest letters appear in only a handful:
+        </p>
+        <div class="table-wrap">
+          <table class="rtable">
+            <thead>
+              <tr><th>Letter</th><th>Answers</th><th>Examples</th></tr>
+            </thead>
+            <tbody>
+              {rare.map((r) => (
+                <tr>
+                  <td class="rtable__word">{r.letter}</td>
+                  <td>{r.count}</td>
+                  <td class="rtable__list">{r.examples.slice(0, 12).join(', ')}{r.examples.length > 12 ? '…' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          With only {jq.count} J-answers and {zx.count} Z-answers in the whole game, most players go weeks
+          without testing either letter — so when the answer is <strong>{jq.examples[0]}</strong> or
+          <strong> {zx.examples.find((w) => w.includes('Z')) ?? zx.examples[0]}</strong>, it can feel
+          unguessable right up until the moment you finally try the rare letter. The lesson: if you are
+          three guesses in with a gap you cannot fill, deliberately test J, Q, X, or Z before you run out.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Vowels & repeats</p>
+        <h2 class="section-h2">One-Vowel and Repeated-Letter Answers</h2>
+        <p>
+          Two quieter traps round out the list. <strong>{counts.oneVowel.toLocaleString()} answers</strong>
+          — more than a quarter of the pool — contain just a single vowel, like {counts.oneVowelExamples.slice(0, 6).join(', ')}.
+          With only one vowel to place, the usual vowel-first approach gives you far less traction, and a
+          consonant-heavy word is simply harder for the human eye to assemble.
+        </p>
+        <p>
+          Then there are repeats. <strong>{counts.repeated.toLocaleString()} answers</strong> double at
+          least one letter — think {counts.repeatedExamples.slice(0, 6).join(', ')} — and they catch people
+          out because we instinctively fill five squares with five different letters. When your clues seem
+          to leave no possible word, a hidden repeated letter is very often the reason. If you are stuck,
+          try doubling a letter you already know is in the answer.
+        </p>
+        <p>
+          Neither trap is as savage as a big rhyming family, but they compound with everything else. A
+          single-vowel word that also sits in a trap family, or a rare letter tucked inside a repeat, is
+          how the genuinely nightmare puzzles happen — two traps at once, each disguising the other. Those
+          are the boards that end streaks, and recognising more than one trap in play is often the
+          difference between a save and a loss.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">The Overall Strategy for Hard Wordles</h2>
+        <p>
+          Put the pieces together and a reliable plan for hard puzzles falls out:
+        </p>
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">Open strong to save guesses.</strong>
+              <span class="step__text"> A high-coverage opener clears the common letters early, leaving you more turns for the tricky part. Start from our <a href="/best-wordle-starting-words/">best starting words</a>.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">Spot the trap family fast.</strong>
+              <span class="step__text"> The moment you lock an ending like -{biggest.ending}, recognise you may be in a large rhyming group and switch tactics before guessing a candidate.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">Spend a guess on distinguishers.</strong>
+              <span class="step__text"> Test the differing first letters in one word rather than trying candidates one by one — the single biggest fix for hard Wordle answers.</span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">04</span>
+            <div>
+              <strong class="step__name">Don't forget rare letters and repeats.</strong>
+              <span class="step__text"> If a gap won't fill, deliberately test J/Q/X/Z or a doubled letter before your last guess.</span>
+            </div>
+          </li>
+        </ol>
+        <p>
+          None of this makes a hard answer trivial, but it turns most losses into wins. You can practise
+          the patterns any time on an <a href="/">unlimited board</a>, or read the full method in our
+          <a href="/how-to-play/"> how-to-play guide</a>.
+        </p>
+        <p>
+          The reassuring truth is that the hardest Wordle answers are hard in <em>predictable</em> ways.
+          They are not a random wall of obscure words — they are a short, knowable set of traps: the big
+          rhyming families, the four rare letters, single-vowel words, and hidden repeats. Once you can
+          recognise which trap you are in, the hardest Wordle words stop being luck and start being a
+          puzzle you can reason through. That is the whole point of studying them: not to memorise a list,
+          but to know, the moment a board turns tricky, exactly which move buys you the most information.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                {f.q}
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <p class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · More</p>
+        <h2 class="section-h2">Related Pages</h2>
+        <div class="related-grid">
+          <a class="related-card" href="/best-wordle-starting-words/">
+            <span class="related-card__title">Best Starting Words</span>
+            <p class="related-card__body">Openers ranked by how much of the answer pool they eliminate.</p>
+            <span class="related-card__cta">See →</span>
+          </a>
+          <a class="related-card" href="/wordle-solver/">
+            <span class="related-card__title">Wordle Solver</span>
+            <p class="related-card__body">Enter your clues, get every possible answer and the best next guess.</p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a class="related-card" href="/wordle-answers/">
+            <span class="related-card__title">Answer Archive</span>
+            <p class="related-card__body">Every Wordle answer since 2021, searchable by word or date.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub { max-width: 560px; margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }
+  .leadstat {
+    max-width: 560px; margin: 8px auto 0; padding: 14px 18px;
+    background: var(--code-bg); border-left: 3px solid var(--accent); border-radius: 4px;
+    font-size: 15px; line-height: 1.6; color: var(--ink-muted); text-align: left;
+  }
+  .leadstat strong { color: var(--ink); }
+
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  .steps { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-direction: column; gap: 20px; }
+  .step { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: baseline; }
+  .step__num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .rtable { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rtable th, .rtable td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .rtable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
+  .rtable td { color: var(--ink-muted); }
+  .rtable__word { color: var(--ink) !important; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+  .rtable__list { font-size: 13px; line-height: 1.5; }
+</style>
