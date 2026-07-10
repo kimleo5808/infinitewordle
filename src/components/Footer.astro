@@ -35,8 +35,15 @@ const columns = [
       { href: '/nerdle/', label: 'Nerdle (Math)' },
       { href: '/wordle-solver/', label: 'Wordle Solver' },
       { href: '/words/', label: 'Word Lists' },
-      { href: '/wordle-answers/', label: 'Past Answers' },
       { href: '/how-to-play/', label: 'How to Play' },
+    ],
+  },
+  {
+    title: 'Daily Answers',
+    links: [
+      { href: '/wordle-answer-today/', label: "Today's Answer" },
+      { href: '/wordle-hint-today/', label: "Today's Hints" },
+      { href: '/wordle-answers/', label: 'Past Answers' },
     ],
   },
   {
@@ -121,7 +128,7 @@ const columns = [
   /* === Link directory === */
   .site-footer__grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 32px 24px;
   }
 
@@ -222,6 +229,12 @@ const columns = [
   .site-footer__sep {
     color: var(--ink-subtle);
     font-size: 12px;
+  }
+
+  @media (max-width: 960px) {
+    .site-footer__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 
   @media (max-width: 720px) {
