@@ -18,6 +18,10 @@ export interface WordListExplorerProps {
    *  'penultimate' = the 4th letter (ending-in pages),
    *  'position'    = where the page letter sits in the word (contains pages). */
   groupBy?: 'second' | 'penultimate' | 'position';
+  /** 1-indexed positions that are "known correct" (green) in the tap-to-play
+   *  preview — used by combination pages where the first & last tiles are
+   *  fixed. When omitted, every preview tile is green (single-letter pages). */
+  greenPositions?: number[];
 }
 
 type Sort = 'az' | 'answers';
@@ -41,7 +45,9 @@ export function WordListExplorer({
   letter,
   words,
   groupBy = 'second',
+  greenPositions,
 }: WordListExplorerProps) {
+  const greenSet = greenPositions ? new Set(greenPositions) : null;
   const wordLen = words[0]?.w.length ?? 5;
   const isPosition = groupBy === 'position';
   const groupIdx = groupBy === 'penultimate' ? wordLen - 2 : 1;
@@ -372,15 +378,18 @@ export function WordListExplorer({
             Close ✕
           </button>
           <div className={styles.previewRow} aria-label={selectedEntry.w}>
-            {selectedEntry.w.split('').map((ch, i) => (
-              <span
-                key={i}
-                className={styles.previewTile}
-                style={{ animationDelay: `${i * 90}ms` } as CSSProperties}
-              >
-                {ch}
-              </span>
-            ))}
+            {selectedEntry.w.split('').map((ch, i) => {
+              const isGreen = greenSet ? greenSet.has(i + 1) : true;
+              return (
+                <span
+                  key={i}
+                  className={`${styles.previewTile} ${isGreen ? '' : styles.previewTileNeutral}`}
+                  style={{ animationDelay: `${i * 90}ms` } as CSSProperties}
+                >
+                  {ch}
+                </span>
+              );
+            })}
           </div>
           <p className={styles.playCaption}>
             <strong>{selectedEntry.w}</strong> ·{' '}

@@ -30,3 +30,4 @@ lh-*.html
 
 # Downloaded word-list source caches (regenerable via scripts/generate-wordlists.mjs)
 scripts/.cache/
+.gstack/

@@ -5,6 +5,7 @@
 import data from '../data/wordlist-starting.json';
 import endData from '../data/wordlist-ending.json';
 import withData from '../data/wordlist-contains.json';
+import comboData from '../data/wordlist-combo.json';
 
 export interface WordEntry {
   w: string;
@@ -80,4 +81,58 @@ export function getContainsLetterData(letter: string): ContainsLetterData {
   const d = LETTERS_WITH[letter.toLowerCase()];
   if (!d) throw new Error(`No contains word-list data for letter "${letter}"`);
   return d;
+}
+
+// === Combination start+end (T4) — words that start with X AND end with Y ===
+// First and last tiles are fixed (two green squares), so the variable axis is
+// the middle three letters. Grouped/labelled by the 2nd letter.
+export interface ComboData {
+  start: string;
+  end: string;
+  n: number;
+  m: number;
+  openers: { w: string; pct: number }[];
+  vowels: Record<string, number>;
+  /** 2nd-letter frequency — the slot right after the fixed start. */
+  seconds: { l: string; count: number }[];
+  words: WordEntry[];
+}
+
+const COMBOS = comboData.combos as Record<string, ComboData>;
+
+export function getComboData(start: string, end: string): ComboData {
+  const d = COMBOS[`${start.toLowerCase()}-${end.toLowerCase()}`];
+  if (!d) throw new Error(`No combo word-list data for "${start}-${end}"`);
+  return d;
+}
+
+/** Every (start,end) pair that cleared the word-count floor and gets a page. */
+export const ALL_COMBOS: { start: string; end: string }[] = Object.values(COMBOS)
+  .map((c) => ({ start: c.start, end: c.end }))
+  .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+
+/** Which (start,end) pairs are built now — the full pruned set (>= 8 words). */
+export const COMBO_ROLLOUT: { start: string; end: string }[] = ALL_COMBOS;
+
+/** Pairs that are actually built right now — cross-links must only point here,
+ *  or they 404 until the full rollout. */
+const LIVE_COMBO_SET = new Set(COMBO_ROLLOUT.map((c) => `${c.start}-${c.end}`));
+
+/** For a fixed start, the other *built* endings (for cross-links). */
+export function endingsForStart(start: string): string[] {
+  return ALL_COMBOS.filter(
+    (c) => c.start === start.toLowerCase() && LIVE_COMBO_SET.has(`${c.start}-${c.end}`)
+  ).map((c) => c.end);
+}
+
+/** For a fixed end, the other *built* starts (for cross-links). */
+export function startsForEnding(end: string): string[] {
+  return ALL_COMBOS.filter(
+    (c) => c.end === end.toLowerCase() && LIVE_COMBO_SET.has(`${c.start}-${c.end}`)
+  ).map((c) => c.start);
+}
+
+/** Is there a built/known page for this pair? (gate cross-links to live pages) */
+export function hasComboPage(start: string, end: string): boolean {
+  return `${start.toLowerCase()}-${end.toLowerCase()}` in COMBOS;
 }

@@ -419,6 +419,14 @@
   to { transform: rotateX(0); }
 }
 
+/* combination pages: middle tiles aren't "known correct" — render them neutral
+   (an empty/absent look) so only the fixed first & last tiles read as green */
+.previewTileNeutral {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1.5px solid var(--rule);
+}
+
 .playLinks {
   display: flex;
   gap: 18px;

@@ -49,6 +49,12 @@ export default defineConfig({
         ) {
           priority = 0.8;
           changefreq = 'weekly';
+        } else if (
+          /^\/5-letter-words-starting-with-[a-z]-and-ending-in-[a-z]\/$/.test(path)
+        ) {
+          // Combination word-list cluster (start+end) — programmatic long-tail.
+          priority = 0.6;
+          changefreq = 'monthly';
         } else if (/^\/5-letter-words-(starting-with|ending-in)-[a-z]\/$/.test(path)) {
           priority = 0.6;
           changefreq = 'monthly';

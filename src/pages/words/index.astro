@@ -7,6 +7,7 @@ import {
   ALL_LETTERS,
   LIVE,
   getLetterData,
+  ALL_COMBOS,
   POOL_VALID,
   POOL_ANSWERS,
 } from '../../lib/wordlist';
@@ -23,6 +24,13 @@ const cards = ROLLOUT.map((l) => {
   const d = getLetterData(l);
   return { letter: l, U: l.toUpperCase(), n: d.n, m: d.m, top: d.openers[0]?.w };
 }).sort((a, b) => a.letter.localeCompare(b.letter));
+
+// group the combination cluster by starting letter, for the hub matrix
+const comboByStart = ALL_LETTERS.map((start) => ({
+  start,
+  U: start.toUpperCase(),
+  endings: ALL_COMBOS.filter((c) => c.start === start).map((c) => c.end),
+})).filter((g) => g.endings.length > 0);
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -118,6 +126,33 @@ const collectionSchema = {
     </section>
 
     <section class="section section--rule">
+      <div class="container-wide">
+        <p class="section-meta">Browse · By start + end</p>
+        <h2 class="section-h2">5-Letter Words by Starting and Ending Letter</h2>
+        <p class="combo-intro">
+          When Wordle greens both end tiles, only the middle three squares are left. Pick a
+          starting letter, then an ending letter, to see every word that fits — answer words flagged.
+        </p>
+        <div class="combo-list">
+          {comboByStart.map((g) => (
+            <div class="combo-row">
+              <span class="combo-row__start">{g.U} ···</span>
+              <div class="combo-row__ends">
+                {g.endings.map((e) => (
+                  <a
+                    class="matrix__link"
+                    href={`/5-letter-words-starting-with-${g.start}-and-ending-in-${e}/`}
+                    title={`5-letter words starting with ${g.U} and ending in ${e.toUpperCase()}`}
+                  >{e.toUpperCase()}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
       <div class="container-prose">
         <p class="section-meta">Section 01 · About</p>
         <h2 class="section-h2">What These Word Lists Are For</h2>
@@ -204,4 +239,17 @@ const collectionSchema = {
   .matrix__link { color: var(--ink-muted); border: 1px solid var(--rule); }
   .matrix__link:hover { color: var(--ink); border-color: var(--ink); }
   .matrix__dim { color: var(--ink-subtle); opacity: 0.45; }
+
+  .combo-intro { max-width: 640px; font-size: 15px; line-height: 1.5; color: var(--ink-muted); margin: 0 0 20px; }
+  .combo-list { display: flex; flex-direction: column; gap: 10px; }
+  .combo-row {
+    display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start;
+    padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+  }
+  .combo-row:last-child { border-bottom: none; }
+  .combo-row__start {
+    font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--ink); padding-top: 4px;
+  }
+  .combo-row__ends { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 </style>

@@ -8,6 +8,7 @@ import {
   ALL_LETTERS,
   LIVE,
   getLetterData,
+  endingsForStart,
   POOL_ANSWERS,
 } from '../../lib/wordlist';
 
@@ -109,6 +110,9 @@ const breadcrumbSchema = {
 
 const vowelTotal = data.n;
 const pct = (x: number) => Math.round((x / vowelTotal) * 100);
+
+// combination pages that pin this starting letter to a specific ending
+const comboEndings = endingsForStart(letter);
 ---
 
 <Layout title={title} description={description} keywords={keywords}>
@@ -484,6 +488,20 @@ const pct = (x: number) => Math.round((x / vowelTotal) * 100);
           <a href="/words/"> word-list hub</a>, or the
           <a href="/wordle-solver/"> solver</a>.
         </p>
+        {comboEndings.length > 0 && (
+          <>
+            <p class="matrix__note" style="margin-top:14px">Pin the ending too — {U} words ending in:</p>
+            <div class="matrix__row">
+              {comboEndings.map((e) => (
+                <a
+                  class="matrix__link"
+                  href={`/5-letter-words-starting-with-${letter}-and-ending-in-${e}/`}
+                  title={`5-letter words starting with ${U} and ending in ${e.toUpperCase()}`}
+                >{e.toUpperCase()}</a>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </nav>
   </main>
