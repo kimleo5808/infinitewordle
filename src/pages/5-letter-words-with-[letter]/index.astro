@@ -8,6 +8,7 @@ import {
   ALL_LETTERS,
   LIVE,
   getContainsLetterData,
+  partnersForLetter,
   POOL_ANSWERS,
 } from '../../lib/wordlist';
 
@@ -122,6 +123,9 @@ const breadcrumbSchema = {
 };
 
 const pct = (x: number) => Math.round((x / data.n) * 100);
+
+// two-letter pair pages that include this letter
+const pairPartners = partnersForLetter(letter);
 ---
 
 <Layout title={title} description={description} keywords={keywords}>
@@ -525,6 +529,20 @@ const pct = (x: number) => Math.round((x / data.n) * 100);
           <a href="/words/"> word-list hub</a>, or the
           <a href="/wordle-solver/"> solver</a>.
         </p>
+        {pairPartners.length > 0 && (
+          <>
+            <p class="matrix__note" style="margin-top:14px">Add a second letter — {U} words that also contain:</p>
+            <div class="matrix__row">
+              {pairPartners.map((p) => (
+                <a
+                  class="matrix__link"
+                  href={`/5-letter-words-with-${[letter, p].sort().join('-and-')}/`}
+                  title={`5-letter words with ${U} and ${p.toUpperCase()}`}
+                >{p.toUpperCase()}</a>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </nav>
   </main>

@@ -8,6 +8,7 @@ import {
   LIVE,
   getLetterData,
   ALL_COMBOS,
+  ALL_PAIRS,
   POOL_VALID,
   POOL_ANSWERS,
 } from '../../lib/wordlist';
@@ -31,6 +32,13 @@ const comboByStart = ALL_LETTERS.map((start) => ({
   U: start.toUpperCase(),
   endings: ALL_COMBOS.filter((c) => c.start === start).map((c) => c.end),
 })).filter((g) => g.endings.length > 0);
+
+// group the two-letter pair cluster by first letter of the pair
+const pairByFirst = ALL_LETTERS.map((x) => ({
+  x,
+  U: x.toUpperCase(),
+  partners: ALL_PAIRS.filter((p) => p.x === x).map((p) => p.y),
+})).filter((g) => g.partners.length > 0);
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -144,6 +152,33 @@ const collectionSchema = {
                     href={`/5-letter-words-starting-with-${g.start}-and-ending-in-${e}/`}
                     title={`5-letter words starting with ${g.U} and ending in ${e.toUpperCase()}`}
                   >{e.toUpperCase()}</a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-wide">
+        <p class="section-meta">Browse · By two letters</p>
+        <h2 class="section-h2">5-Letter Words With Two Letters</h2>
+        <p class="combo-intro">
+          Two yellow tiles and no placement yet? Pick the first letter, then its partner, to see
+          every word that contains both — in any position, answer words flagged.
+        </p>
+        <div class="combo-list">
+          {pairByFirst.map((g) => (
+            <div class="combo-row">
+              <span class="combo-row__start">{g.U} +</span>
+              <div class="combo-row__ends">
+                {g.partners.map((p) => (
+                  <a
+                    class="matrix__link"
+                    href={`/5-letter-words-with-${g.x}-and-${p}/`}
+                    title={`5-letter words with ${g.U} and ${p.toUpperCase()}`}
+                  >{p.toUpperCase()}</a>
                 ))}
               </div>
             </div>

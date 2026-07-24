@@ -50,9 +50,10 @@ export default defineConfig({
           priority = 0.8;
           changefreq = 'weekly';
         } else if (
-          /^\/5-letter-words-starting-with-[a-z]-and-ending-in-[a-z]\/$/.test(path)
+          /^\/5-letter-words-starting-with-[a-z]-and-ending-in-[a-z]\/$/.test(path) ||
+          /^\/5-letter-words-with-[a-z]-and-[a-z]\/$/.test(path)
         ) {
-          // Combination word-list cluster (start+end) — programmatic long-tail.
+          // Combination word-list clusters (start+end, two-letter) — long-tail.
           priority = 0.6;
           changefreq = 'monthly';
         } else if (/^\/5-letter-words-(starting-with|ending-in)-[a-z]\/$/.test(path)) {

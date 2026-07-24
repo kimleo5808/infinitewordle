@@ -16,12 +16,17 @@ export interface WordListExplorerProps {
   /** Which axis the secondary chips/groups use.
    *  'second'      = the 2nd letter (starting-with pages),
    *  'penultimate' = the 4th letter (ending-in pages),
-   *  'position'    = where the page letter sits in the word (contains pages). */
-  groupBy?: 'second' | 'penultimate' | 'position';
+   *  'position'    = where the page letter sits in the word (contains pages),
+   *  'first'       = the word's 1st letter (two-letter pair pages). */
+  groupBy?: 'second' | 'penultimate' | 'position' | 'first';
   /** 1-indexed positions that are "known correct" (green) in the tap-to-play
    *  preview — used by combination pages where the first & last tiles are
    *  fixed. When omitted, every preview tile is green (single-letter pages). */
   greenPositions?: number[];
+  /** Letters that are "present" (yellow, position unknown) in the tap-to-play
+   *  preview — used by two-letter pair pages. Tiles whose letter is in this set
+   *  render yellow, the rest neutral. Ignored if greenPositions is set. */
+  presentLetters?: string[];
 }
 
 type Sort = 'az' | 'answers';
@@ -46,11 +51,14 @@ export function WordListExplorer({
   words,
   groupBy = 'second',
   greenPositions,
+  presentLetters,
 }: WordListExplorerProps) {
   const greenSet = greenPositions ? new Set(greenPositions) : null;
+  const presentSet = presentLetters ? new Set(presentLetters.map((l) => l.toUpperCase())) : null;
   const wordLen = words[0]?.w.length ?? 5;
   const isPosition = groupBy === 'position';
-  const groupIdx = groupBy === 'penultimate' ? wordLen - 2 : 1;
+  const isFirst = groupBy === 'first';
+  const groupIdx = isFirst ? 0 : groupBy === 'penultimate' ? wordLen - 2 : 1;
 
   // positions (1-indexed) where the page letter appears in a word
   const positionsOf = (w: string): number[] => {
@@ -64,11 +72,17 @@ export function WordListExplorer({
   const chipLabel = (key: string) =>
     isPosition
       ? ord(Number(key))
-      : groupBy === 'penultimate'
-        ? `${key}${letter}`
-        : `${letter}${key}`;
+      : isFirst
+        ? key
+        : groupBy === 'penultimate'
+          ? `${key}${letter}`
+          : `${letter}${key}`;
   const groupHeader = (key: string) =>
-    isPosition ? `${letter} in ${ord(Number(key))} position` : chipLabel(key);
+    isPosition
+      ? `${letter} in ${ord(Number(key))} position`
+      : isFirst
+        ? `Starts with ${key}`
+        : chipLabel(key);
 
   const [sel, setSel] = useState<string | null>(null);
   const [answersOnly, setAnswersOnly] = useState(false);
@@ -168,7 +182,9 @@ export function WordListExplorer({
 
   const chipAria = isPosition
     ? `Filter by position of ${letter}`
-    : 'Filter by second letter';
+    : isFirst
+      ? 'Filter by first letter'
+      : 'Filter by second letter';
 
   return (
     <div className={styles.explorer}>
@@ -212,7 +228,11 @@ export function WordListExplorer({
         ) : (
           <div className={styles.chipStack}>
             <span className={styles.filterLabel}>
-              {groupBy === 'penultimate' ? `Letter before ${letter}` : `Letter after ${letter}`}
+              {isFirst
+                ? 'First letter'
+                : groupBy === 'penultimate'
+                  ? `Letter before ${letter}`
+                  : `Letter after ${letter}`}
             </span>
             <div className={styles.chipRow} role="group" aria-label={chipAria}>
               {chipKeys.map((k) => (
@@ -379,11 +399,18 @@ export function WordListExplorer({
           </button>
           <div className={styles.previewRow} aria-label={selectedEntry.w}>
             {selectedEntry.w.split('').map((ch, i) => {
-              const isGreen = greenSet ? greenSet.has(i + 1) : true;
+              // combo pages fix positions (green); pair pages mark letters
+              // present (yellow); single-letter pages colour every tile green.
+              let tone = styles.previewTile;
+              if (greenSet) {
+                if (!greenSet.has(i + 1)) tone += ` ${styles.previewTileNeutral}`;
+              } else if (presentSet) {
+                tone += presentSet.has(ch) ? ` ${styles.previewTilePresent}` : ` ${styles.previewTileNeutral}`;
+              }
               return (
                 <span
                   key={i}
-                  className={`${styles.previewTile} ${isGreen ? '' : styles.previewTileNeutral}`}
+                  className={tone}
                   style={{ animationDelay: `${i * 90}ms` } as CSSProperties}
                 >
                   {ch}

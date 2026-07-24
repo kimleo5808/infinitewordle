@@ -6,6 +6,7 @@ import data from '../data/wordlist-starting.json';
 import endData from '../data/wordlist-ending.json';
 import withData from '../data/wordlist-contains.json';
 import comboData from '../data/wordlist-combo.json';
+import pairData from '../data/wordlist-pair.json';
 
 export interface WordEntry {
   w: string;
@@ -135,4 +136,56 @@ export function startsForEnding(end: string): string[] {
 /** Is there a built/known page for this pair? (gate cross-links to live pages) */
 export function hasComboPage(start: string, end: string): boolean {
   return `${start.toLowerCase()}-${end.toLowerCase()}` in COMBOS;
+}
+
+// === Two-letter combination (T5) — words containing BOTH X and Y, any position ===
+// The "two yellow tiles" scenario. Unordered pair, keyed x-y with x < y.
+export interface PairData {
+  x: string;
+  y: string;
+  n: number;
+  m: number;
+  openers: { w: string; pct: number }[];
+  vowels: Record<string, number>;
+  /** position frequency (slots 1-5) of X across the set. */
+  posX: Record<string, number>;
+  /** position frequency (slots 1-5) of Y across the set. */
+  posY: Record<string, number>;
+  words: WordEntry[];
+}
+
+const PAIRS = pairData.pairs as Record<string, PairData>;
+
+/** Normalise a pair to its canonical x-y key (alphabetical order). */
+export function pairKey(a: string, b: string): string {
+  const [x, y] = [a.toLowerCase(), b.toLowerCase()].sort();
+  return `${x}-${y}`;
+}
+
+export function getPairData(a: string, b: string): PairData {
+  const d = PAIRS[pairKey(a, b)];
+  if (!d) throw new Error(`No pair word-list data for "${a}-${b}"`);
+  return d;
+}
+
+/** Every letter pair that cleared the floor and gets a page (x < y). */
+export const ALL_PAIRS: { x: string; y: string }[] = Object.values(PAIRS)
+  .map((p) => ({ x: p.x, y: p.y }))
+  .sort((a, b) => a.x.localeCompare(b.x) || a.y.localeCompare(b.y));
+
+/** Which pairs are built now — the full pruned set. */
+export const PAIR_ROLLOUT: { x: string; y: string }[] = ALL_PAIRS;
+
+const LIVE_PAIR_SET = new Set(PAIR_ROLLOUT.map((p) => `${p.x}-${p.y}`));
+
+/** The other *built* letters that pair with the given letter (for cross-links). */
+export function partnersForLetter(letter: string): string[] {
+  const l = letter.toLowerCase();
+  return ALL_PAIRS.filter(
+    (p) => (p.x === l || p.y === l) && LIVE_PAIR_SET.has(`${p.x}-${p.y}`)
+  ).map((p) => (p.x === l ? p.y : p.x));
+}
+
+export function hasPairPage(a: string, b: string): boolean {
+  return pairKey(a, b) in PAIRS;
 }

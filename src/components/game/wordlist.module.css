@@ -427,6 +427,13 @@
   border: 1.5px solid var(--rule);
 }
 
+/* two-letter pair pages: the two known letters are present but unplaced —
+   render them yellow (the game's "present" colour) wherever they land */
+.previewTilePresent {
+  background: var(--color-game-present);
+  color: #fff;
+}
+
 .playLinks {
   display: flex;
   gap: 18px;
