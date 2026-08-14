@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { ARCHIVE_SIZE } from '../../lib/wordlist-narrative';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+
+const [featured, ...rest] = posts;
+
+const title = 'Wordle Data & Strategy Blog — Infinite Wordle';
+const description = `Original Wordle analysis built on our archive of ${ARCHIVE_SIZE} past answers: what the data says about starting words, repeats, rare letters, and difficulty.`;
+const keywords =
+  'wordle blog, wordle data analysis, wordle statistics, wordle strategy articles, wordle answer analysis';
+
+const siteUrl = 'https://infinitewordle.net';
+
+const fmt = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog/` },
+  ],
+};
+
+const blogSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Infinite Wordle Blog',
+  url: `${siteUrl}/blog/`,
+  description,
+  blogPost: posts.map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.data.title,
+    url: `${siteUrl}/blog/${p.id}/`,
+    datePublished: p.data.publishDate.toISOString(),
+    description: p.data.description,
+  })),
+};
+---
+
+<Layout title={title} description={description} keywords={keywords}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(blogSchema)} />
+    <link rel="alternate" type="application/rss+xml" title="Infinite Wordle Blog" href="/rss.xml" />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Blog</span>
+    </nav>
+
+    <section class="hero">
+      <div class="container-prose hero__inner">
+        <span class="eyebrow">Blog</span>
+        <h1 class="hero__title">Wordle, by the Numbers</h1>
+        <p class="hero__sub">
+          We keep a daily archive of every Wordle answer — {ARCHIVE_SIZE.toLocaleString()} of them so
+          far, each with its puzzle number and date. These posts are what that archive says when you
+          actually interrogate it. Every figure here is recomputed from the data on each build, so
+          nothing goes stale.
+        </p>
+      </div>
+    </section>
+
+    {posts.length === 0 && (
+      <section class="section section--rule">
+        <div class="container-prose">
+          <p>No posts yet. Check back shortly.</p>
+        </div>
+      </section>
+    )}
+
+    {featured && (
+      <section class="section section--rule">
+        <div class="container-prose">
+          <p class="section-meta">Latest</p>
+          <a class="feature" href={`/blog/${featured.id}/`}>
+            <img
+              class="feature__cover"
+              src={featured.data.cover}
+              alt={featured.data.coverAlt}
+              width="1200"
+              height="630"
+              loading="eager"
+            />
+            <h2 class="feature__title">{featured.data.title}</h2>
+            <p class="feature__desc">{featured.data.description}</p>
+            <span class="feature__meta">
+              <time datetime={featured.data.publishDate.toISOString()}>
+                {fmt(featured.data.publishDate)}
+              </time>
+              <span class="feature__sep" aria-hidden="true">·</span>
+              <span class="feature__cta">Read the analysis →</span>
+            </span>
+          </a>
+        </div>
+      </section>
+    )}
+
+    {rest.length > 0 && (
+      <section class="section section--rule">
+        <div class="container-prose">
+          <p class="section-meta">More posts</p>
+          <div class="postgrid">
+            {rest.map((p) => (
+              <a class="postcard" href={`/blog/${p.id}/`}>
+                <img
+                  class="postcard__cover"
+                  src={p.data.cover}
+                  alt={p.data.coverAlt}
+                  width="1200"
+                  height="630"
+                  loading="lazy"
+                />
+                <strong class="postcard__title">{p.data.title}</strong>
+                <p class="postcard__desc">{p.data.description}</p>
+                <time class="postcard__date" datetime={p.data.publishDate.toISOString()}>
+                  {fmt(p.data.publishDate)}
+                </time>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Elsewhere on the site</p>
+        <h2 class="section-h2">Data Pages Behind These Posts</h2>
+        <p class="lead">
+          The posts read the numbers; these pages let you browse them.
+        </p>
+        <div class="related-grid">
+          <a class="related-card" href="/wordle-answers/">
+            <span class="related-card__title">Past Wordle Answers</span>
+            <p class="related-card__body">Every solution so far, with puzzle number and date.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+          <a class="related-card" href="/best-wordle-starting-words/">
+            <span class="related-card__title">Best Starting Words</span>
+            <p class="related-card__body">Openers ranked by how much of the answer pool they clear.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+          <a class="related-card" href="/wordle-repeated-answers/">
+            <span class="related-card__title">Repeated Answers</span>
+            <p class="related-card__body">Which words have come round twice, and when.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+          <a class="related-card" href="/words/">
+            <span class="related-card__title">Word Lists</span>
+            <p class="related-card__body">Filterable five-letter lists by letter and position.</p>
+            <span class="related-card__cta">Browse →</span>
+          </a>
+        </div>
+        <p class="related-note">
+          Prefer to just play? Open an <a href="/">unlimited board</a> or try the
+          {' '}<a href="/wordle-solver/">Wordle Solver</a>. Posts also available via
+          {' '}<a href="/rss.xml">RSS</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] { color: var(--ink); }
+
+  .hero { padding-block: 44px 20px; }
+  .hero__inner { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .hero__title {
+    font-family: var(--font-display); font-optical-sizing: auto; font-style: italic;
+    font-weight: 400; font-size: clamp(38px, 6.5vw, 54px); line-height: 1.05;
+    letter-spacing: -0.01em; margin: 0; color: var(--ink);
+  }
+  .hero__sub { max-width: 600px; margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-muted); }
+
+  .feature { display: block; text-decoration: none; }
+  .feature__cover {
+    display: block; width: 100%; height: auto;
+    border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 20px;
+  }
+  .feature__title {
+    font-family: var(--font-display); font-optical-sizing: auto; font-style: italic;
+    font-weight: 400; font-size: clamp(26px, 4vw, 36px); line-height: 1.12;
+    letter-spacing: -0.01em; margin: 0 0 12px; color: var(--ink);
+  }
+  .feature:hover .feature__title { color: var(--accent); }
+  .feature__desc { font-size: 17px; line-height: 1.6; color: var(--ink-muted); margin: 0 0 12px; }
+  .feature__meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink-subtle);
+  }
+  .feature__sep { color: var(--rule); }
+  .feature__cta { color: var(--accent); font-weight: 600; }
+
+  .postgrid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 24px;
+  }
+  .postcard { display: block; text-decoration: none; }
+  .postcard__cover {
+    display: block; width: 100%; height: auto;
+    border: 1px solid var(--rule); border-radius: 8px; margin-bottom: 14px;
+  }
+  .postcard__title {
+    display: block; font-size: 18px; line-height: 1.3; color: var(--ink); margin-bottom: 8px;
+  }
+  .postcard:hover .postcard__title { color: var(--accent); }
+  .postcard__desc { font-size: 15px; line-height: 1.55; color: var(--ink-muted); margin: 0 0 8px; }
+  .postcard__date { font-size: 12px; color: var(--ink-subtle); }
+
+  .related-note { font-size: 14px; color: var(--ink-muted); margin-top: 16px; }
+  .related-note a { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .postgrid { grid-template-columns: 1fr; gap: 26px; }
+  }
+</style>

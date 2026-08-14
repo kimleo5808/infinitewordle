@@ -1,0 +1,350 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props;
+const { Content, headings } = await render(post);
+const d = post.data;
+const siteUrl = 'https://infinitewordle.net';
+const url = `${siteUrl}/blog/${post.id}/`;
+
+const fmt = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+// Table of contents from the H2s, plus their H3 children. Deeper levels stay out
+// of the TOC — they are for structure and search engines, not navigation.
+const toc = headings
+  .filter((h) => h.depth === 2)
+  .map((h2, i, all) => {
+    const start = headings.indexOf(h2);
+    const nextH2 = headings.slice(start + 1).find((h) => h.depth === 2);
+    const end = nextH2 ? headings.indexOf(nextH2) : headings.length;
+    return { ...h2, children: headings.slice(start + 1, end).filter((h) => h.depth === 3) };
+  });
+
+// Two most recent siblings, excluding this one.
+const related = posts
+  .filter((p) => p.id !== post.id && !p.data.draft)
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime())
+  .slice(0, 2);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.description,
+  image: new URL(d.cover, siteUrl).toString(),
+  datePublished: d.publishDate.toISOString(),
+  dateModified: (d.updatedDate ?? d.publishDate).toISOString(),
+  author: { '@type': 'Organization', name: d.author, url: `${siteUrl}/about/` },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Infinite Wordle',
+    url: `${siteUrl}/`,
+    logo: { '@type': 'ImageObject', url: `${siteUrl}/og-image.png` },
+  },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  isAccessibleForFree: true,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: `${siteUrl}/blog/` },
+    { '@type': 'ListItem', position: 3, name: d.title },
+  ],
+};
+
+const faqSchema = d.faqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: d.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
+      })),
+    }
+  : null;
+
+const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
+---
+
+<Layout
+  title={d.metaTitle ?? d.title}
+  description={d.description}
+  keywords={keywords}
+  ogImage={new URL(d.cover, siteUrl).toString()}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(articleSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+    {faqSchema && <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />}
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <nav class="breadcrumb container-wide" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <a href="/blog/">Blog</a>
+      <span class="breadcrumb__sep" aria-hidden="true">›</span>
+      <span aria-current="page">{d.title}</span>
+    </nav>
+
+    <article>
+      <header class="post-head">
+        <div class="container-prose">
+          <h1 class="post-head__title">{d.title}</h1>
+          <p class="post-head__desc">{d.description}</p>
+          <div class="post-head__meta">
+            <span>{d.author}</span>
+            <span class="post-head__sep" aria-hidden="true">·</span>
+            <time datetime={d.publishDate.toISOString()}>{fmt(d.publishDate)}</time>
+            {d.updatedDate && (
+              <>
+                <span class="post-head__sep" aria-hidden="true">·</span>
+                <span>Updated {fmt(d.updatedDate)}</span>
+              </>
+            )}
+          </div>
+          {d.dataNote && <p class="post-head__note">{d.dataNote}</p>}
+        </div>
+
+        <div class="container-prose">
+          <img class="post-head__cover" src={d.cover} alt={d.coverAlt} width="1200" height="630" />
+        </div>
+      </header>
+
+      {/* Tool-first habit: the site leads with something playable, so do posts. */}
+      {d.toolCard && (
+        <div class="container-prose">
+          <a class="toolcard" href={d.toolCard.href}>
+            <span class="toolcard__label">Try it yourself</span>
+            <strong class="toolcard__title">{d.toolCard.title}</strong>
+            <span class="toolcard__body">{d.toolCard.body}</span>
+            <span class="toolcard__cta">{d.toolCard.cta} →</span>
+          </a>
+        </div>
+      )}
+
+      {toc.length > 2 && (
+        <nav class="container-prose toc" aria-label="Table of contents">
+          <p class="toc__label">Contents</p>
+          <ol class="toc__list">
+            {toc.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+                {h.children.length > 0 && (
+                  <ul class="toc__sub">
+                    {h.children.map((c) => (
+                      <li><a href={`#${c.slug}`}>{c.text}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <div class="container-prose post-body">
+        <Content />
+      </div>
+
+      {d.faqs.length > 0 && (
+        <section class="section section--rule">
+          <div class="container-prose">
+            <p class="section-meta">FAQ</p>
+            <h2 class="section-h2">Frequently Asked Questions</h2>
+            <div class="faqs">
+              {d.faqs.map((f) => (
+                <details class="faq">
+                  <summary class="faq__q">
+                    {f.q}
+                    <span class="faq__icon" aria-hidden="true"></span>
+                  </summary>
+                  <p class="faq__a" set:html={f.a} />
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {related.length > 0 && (
+        <section class="section section--rule">
+          <div class="container-prose">
+            <p class="section-meta">Read next</p>
+            <h2 class="section-h2">More from the Blog</h2>
+            <div class="related-grid">
+              {related.map((p) => (
+                <a class="related-card" href={`/blog/${p.id}/`}>
+                  <span class="related-card__title">{p.data.title}</span>
+                  <p class="related-card__body">{p.data.description}</p>
+                  <span class="related-card__cta">Read →</span>
+                </a>
+              ))}
+            </div>
+            <p class="related-note">
+              Back to the <a href="/blog/">blog index</a>, or play an
+              {' '}<a href="/">unlimited board</a>.
+            </p>
+          </div>
+        </section>
+      )}
+    </article>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 12px auto 0; font-size: 13px; color: var(--ink-subtle);
+  }
+  .breadcrumb a { color: var(--ink-muted); text-decoration: none; }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+  .breadcrumb [aria-current] {
+    color: var(--ink);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch;
+  }
+
+  .post-head { padding-block: 32px 8px; }
+  .post-head__title {
+    font-family: var(--font-display); font-optical-sizing: auto; font-style: italic;
+    font-weight: 400; font-size: clamp(32px, 5.2vw, 48px); line-height: 1.08;
+    letter-spacing: -0.015em; margin: 0 0 14px; color: var(--ink);
+  }
+  .post-head__desc {
+    font-size: 18px; line-height: 1.6; color: var(--ink-muted); margin: 0 0 18px;
+  }
+  .post-head__meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink-subtle);
+  }
+  .post-head__sep { color: var(--rule); }
+  .post-head__note {
+    margin: 12px 0 0; padding-left: 12px;
+    border-left: 2px solid var(--rule);
+    font-size: 13px; line-height: 1.55; color: var(--ink-subtle);
+  }
+  .post-head__cover {
+    display: block; width: 100%; height: auto; margin-top: 28px;
+    border: 1px solid var(--rule); border-radius: 10px;
+  }
+
+  .toolcard {
+    display: block; margin-top: 28px; padding: 18px 20px;
+    border: 1px solid var(--rule); border-radius: 10px; background: var(--code-bg);
+    text-decoration: none; transition: border-color 150ms ease;
+  }
+  .toolcard:hover { border-color: var(--ink); }
+  .toolcard__label {
+    display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-subtle); margin-bottom: 6px;
+  }
+  .toolcard__title { display: block; font-size: 17px; color: var(--ink); margin-bottom: 4px; }
+  .toolcard__body { display: block; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
+  .toolcard__cta {
+    display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--accent);
+  }
+
+  .toc {
+    margin-top: 28px; padding: 18px 22px;
+    border: 1px solid var(--rule); border-radius: 10px;
+  }
+  .toc__label {
+    margin: 0 0 10px; font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-subtle);
+  }
+  .toc__list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; font-size: 15px; }
+  .toc__list a { color: var(--ink-muted); text-decoration: none; }
+  .toc__list a:hover { color: var(--ink); text-decoration: underline; }
+  .toc__sub {
+    list-style: none; margin: 6px 0 2px; padding-left: 0;
+    display: flex; flex-direction: column; gap: 5px; font-size: 14px;
+  }
+  .toc__sub a { color: var(--ink-subtle); }
+
+  /* Long-form body. Markdown output has no classes, so style by element. */
+  .post-body { padding-block: 8px 40px; }
+  .post-body :global(h2) {
+    font-family: var(--font-display); font-optical-sizing: auto; font-style: italic;
+    font-weight: 400; font-size: clamp(26px, 3.6vw, 33px); line-height: 1.15;
+    letter-spacing: -0.01em; color: var(--ink);
+    margin: 52px 0 16px; padding-top: 20px; border-top: 1px solid var(--rule);
+    scroll-margin-top: 80px;
+  }
+  .post-body :global(h3) {
+    font-size: 21px; font-weight: 600; line-height: 1.3; color: var(--ink);
+    margin: 34px 0 12px; scroll-margin-top: 80px;
+  }
+  .post-body :global(h4) {
+    font-size: 17px; font-weight: 600; color: var(--ink);
+    margin: 24px 0 8px; scroll-margin-top: 80px;
+  }
+  .post-body :global(p) { font-size: 17px; line-height: 1.72; color: var(--ink-muted); margin: 0 0 18px; }
+  .post-body :global(strong) { color: var(--ink); font-weight: 600; }
+  .post-body :global(a) { color: var(--accent); }
+  .post-body :global(ul),
+  .post-body :global(ol) {
+    font-size: 17px; line-height: 1.7; color: var(--ink-muted);
+    margin: 0 0 20px; padding-left: 24px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .post-body :global(blockquote) {
+    margin: 26px 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--accent);
+    font-size: 18px; line-height: 1.6; color: var(--ink);
+  }
+  .post-body :global(blockquote p:last-child) { margin-bottom: 0; }
+  .post-body :global(figure) { margin: 32px 0; }
+  .post-body :global(figure img),
+  .post-body :global(p > img) {
+    display: block; width: 100%; height: auto;
+    border: 1px solid var(--rule); border-radius: 8px;
+  }
+  .post-body :global(figcaption) {
+    margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-subtle); text-align: center;
+  }
+  /* Wide tables scroll inside their own box rather than the page. */
+  .post-body :global(.table-wrap) { overflow-x: auto; margin: 24px 0; }
+  .post-body :global(table) {
+    width: 100%; border-collapse: collapse; font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .post-body :global(th),
+  .post-body :global(td) {
+    text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  .post-body :global(th) {
+    font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--ink-subtle); font-weight: 600;
+  }
+  .post-body :global(td) { color: var(--ink-muted); }
+  .post-body :global(code) {
+    font-family: var(--font-mono); font-size: 0.9em;
+    background: var(--code-bg); padding: 1px 6px; border-radius: 3px; color: var(--ink);
+  }
+  .post-body :global(hr) { border: 0; border-top: 1px solid var(--rule); margin: 40px 0; }
+
+  .related-note { font-size: 14px; color: var(--ink-muted); margin-top: 16px; }
+  .related-note a { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .post-body :global(p),
+    .post-body :global(ul),
+    .post-body :global(ol) { font-size: 16px; }
+  }
+</style>

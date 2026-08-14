@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 import react from '@astrojs/react';
+import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
@@ -18,6 +19,7 @@ export default defineConfig({
   },
   integrations: [
     react(),
+    mdx(),
     sitemap({
       // Global lastmod = build time. This lands on the sitemap *index* entry,
       // which is the signal Search Console uses to decide whether to re-download
@@ -58,6 +60,15 @@ export default defineConfig({
           changefreq = 'monthly';
         } else if (/^\/5-letter-words-(starting-with|ending-in)-[a-z]\/$/.test(path)) {
           priority = 0.6;
+          changefreq = 'monthly';
+        } else if (path === '/blog/') {
+          // Hub gains a new card whenever a post ships.
+          priority = 0.7;
+          changefreq = 'weekly';
+        } else if (path.startsWith('/blog/')) {
+          // Posts carry live figures recomputed from the answer archive on every
+          // build, so they genuinely change — but not weekly.
+          priority = 0.7;
           changefreq = 'monthly';
         } else if (
           path === '/how-to-play/' ||
