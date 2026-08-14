@@ -102,9 +102,32 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
       <span aria-current="page">{d.title}</span>
     </nav>
 
-    <article>
-      <header class="post-head">
-        <div class="container-prose">
+    {/* The whole article shares one grid with the contents rail, so the title,
+        cover and body all align to the same left edge. Splitting them would
+        leave the body offset from everything stacked above it. */}
+    <article class:list={['post-layout', toc.length > 2 && 'post-layout--toc']}>
+      {toc.length > 2 && (
+        <nav class="toc" aria-label="Table of contents">
+          <p class="toc__label">Contents</p>
+          <ol class="toc__list">
+            {toc.map((h) => (
+              <li>
+                <a class="toc__h2" href={`#${h.slug}`} title={h.text}>{h.text}</a>
+                {h.children.length > 0 && (
+                  <ul class="toc__sub">
+                    {h.children.map((c) => (
+                      <li><a href={`#${c.slug}`}>{c.text}</a></li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <div class="post-col">
+        <header class="post-head">
           <h1 class="post-head__title">{d.title}</h1>
           <p class="post-head__desc">{d.description}</p>
           <div class="post-head__meta">
@@ -119,57 +142,25 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
             )}
           </div>
           {d.dataNote && <p class="post-head__note">{d.dataNote}</p>}
-        </div>
-
-        <div class="container-prose">
           <img class="post-head__cover" src={d.cover} alt={d.coverAlt} width="1200" height="630" />
-        </div>
-      </header>
+        </header>
 
-      {/* Tool-first habit: the site leads with something playable, so do posts. */}
-      {d.toolCard && (
-        <div class="container-prose">
+        {/* Tool-first habit: the site leads with something playable, so do posts. */}
+        {d.toolCard && (
           <a class="toolcard" href={d.toolCard.href}>
             <span class="toolcard__label">Try it yourself</span>
             <strong class="toolcard__title">{d.toolCard.title}</strong>
             <span class="toolcard__body">{d.toolCard.body}</span>
             <span class="toolcard__cta">{d.toolCard.cta} →</span>
           </a>
-        </div>
-      )}
-
-      {/* Body and contents sit side by side once there is room for a column
-          that does not squeeze the prose. Below that the TOC returns to the
-          flow, above the article, where it reads as a summary. */}
-      <div class:list={['post-layout', toc.length > 2 && 'post-layout--toc']}>
-        {toc.length > 2 && (
-          <nav class="toc" aria-label="Table of contents">
-            <p class="toc__label">Contents</p>
-            <ol class="toc__list">
-              {toc.map((h) => (
-                <li>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                  {h.children.length > 0 && (
-                    <ul class="toc__sub">
-                      {h.children.map((c) => (
-                        <li><a href={`#${c.slug}`}>{c.text}</a></li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
         )}
 
         <div class="post-body">
           <Content />
         </div>
-      </div>
 
-      {d.faqs.length > 0 && (
-        <section class="section section--rule">
-          <div class="container-prose">
+        {d.faqs.length > 0 && (
+          <section class="section section--rule post-section">
             <p class="section-meta">FAQ</p>
             <h2 class="section-h2">Frequently Asked Questions</h2>
             <div class="faqs">
@@ -183,13 +174,11 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
                 </details>
               ))}
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {related.length > 0 && (
-        <section class="section section--rule">
-          <div class="container-prose">
+        {related.length > 0 && (
+          <section class="section section--rule post-section">
             <p class="section-meta">Read next</p>
             <h2 class="section-h2">More from the Blog</h2>
             <div class="related-grid">
@@ -205,9 +194,9 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
               Back to the <a href="/blog/">blog index</a>, or play an
               {' '}<a href="/">unlimited board</a>.
             </p>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
+      </div>
     </article>
   </main>
 
@@ -271,7 +260,9 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
     max-width: 680px;
     margin-inline: auto;
     padding-inline: 16px;
+    box-sizing: border-box;
   }
+  .post-section { margin-top: 8px; }
 
   .toc {
     margin-top: 28px; padding: 18px 22px;
@@ -290,21 +281,22 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
   }
   .toc__sub a { color: var(--ink-subtle); }
 
-  /* 1160px is where a 240px rail plus the 680px measure plus gutters fits
-     without narrowing the prose. Below it, one column. */
-  @media (min-width: 1160px) {
+  /* Two columns once the rail and the 680px measure both fit. The total is
+     pinned to the site's 1080px content width so the rail's left edge lines up
+     with the header wordmark rather than floating in the middle of the page. */
+  @media (min-width: 1120px) {
     .post-layout--toc {
-      max-width: 1010px;
+      max-width: 1080px;
       display: grid;
-      grid-template-columns: 250px minmax(0, 680px);
-      column-gap: 44px;
+      grid-template-columns: 348px minmax(0, 680px);
+      column-gap: 20px;
       align-items: start;
     }
     .post-layout--toc .toc {
       position: sticky;
       top: 84px;
-      margin-top: 8px;
-      padding: 0 18px 0 0;
+      margin-top: 40px;
+      padding: 0 20px 0 0;
       border: 0;
       border-right: 1px solid var(--rule);
       /* Long contents scroll inside the rail rather than past the viewport. */
@@ -312,9 +304,20 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
       overflow-y: auto;
       scrollbar-width: thin;
     }
-    .post-layout--toc .toc__list { font-size: 14px; gap: 8px; padding-left: 18px; }
+    .post-layout--toc .toc__list { gap: 9px; padding-left: 16px; }
+    .post-layout--toc .post-head { padding-top: 24px; }
+
+    /* Top-level entries stay on one line — a wrapped H2 reads as two entries
+       and destroys the outline. Ellipsis is the fallback; the full text is on
+       the title attribute either way. */
+    .post-layout--toc .toc__h2 {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13.5px;
+    }
     .post-layout--toc .toc__sub { font-size: 13px; }
-    .post-layout--toc .post-body { padding-top: 0; }
   }
 
   /* Long-form body. Markdown output has no classes, so style by element. */
