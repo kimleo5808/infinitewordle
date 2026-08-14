@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { isDisplayBlocked } from './_blocklist.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -30,9 +31,13 @@ const VALID_EXTRA = JSON.parse(
   readFileSync(join(ROOT, 'src/data/valid-guesses.json'), 'utf8')
 ).map((w) => w.toUpperCase());
 
-// The full set of acceptable 5-letter guesses = valid-guesses ∪ answers.
+// The full set of acceptable 5-letter guesses = valid-guesses ∪ answers,
+// minus the words we will not print on an ad-bearing page. They stay in
+// valid-guesses.json, so the game still accepts them — see scripts/_blocklist.mjs.
 const ANSWER_SET = new Set(ANSWERS);
-const VALID = Array.from(new Set([...VALID_EXTRA, ...ANSWERS])).sort();
+const VALID = Array.from(new Set([...VALID_EXTRA, ...ANSWERS]))
+  .filter((w) => !isDisplayBlocked(w))
+  .sort();
 const N_ANSWERS = ANSWERS.length;
 
 // --- evaluateGuess (mirrors src/lib/evaluate.ts) ---

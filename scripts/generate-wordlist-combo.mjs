@@ -22,6 +22,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { isDisplayBlocked } from './_blocklist.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -37,7 +38,11 @@ const VALID_EXTRA = JSON.parse(
 ).map((w) => w.toUpperCase());
 
 const ANSWER_SET = new Set(ANSWERS);
-const VALID = Array.from(new Set([...VALID_EXTRA, ...ANSWERS])).sort();
+// Words barred from display are filtered out here; they remain in
+// valid-guesses.json so the game still accepts them. See _blocklist.mjs.
+const VALID = Array.from(new Set([...VALID_EXTRA, ...ANSWERS]))
+  .filter((w) => !isDisplayBlocked(w))
+  .sort();
 const N_ANSWERS = ANSWERS.length;
 
 // --- evaluateGuess (mirrors src/lib/evaluate.ts) ---
