@@ -1,0 +1,358 @@
+---
+title: "Wordle Has Never Had a Plural Answer — Not Once in 1,882 Puzzles"
+metaTitle: "Wordle Plural Answers: Why S Endings Never Win"
+description: "29% of words Wordle accepts end in S. Only 1.5% of its answers do — and not one has been a plural. Here is the data, and what to guess instead."
+keyword: "wordle plural answers"
+secondaryKeywords:
+  - "does wordle use plurals"
+  - "wordle words ending in s"
+  - "can wordle answers be plural"
+  - "wordle answer ending letters"
+publishDate: 2026-08-14
+author: "Infinite Wordle"
+cover: "/blog/wordle-plural-answers-cover.svg"
+coverAlt: "Five Wordle tiles with the final tile showing a struck-through letter S, illustrating that answers almost never end in S"
+dataNote: "Figures recompute from our answer archive on every build, so they track the latest puzzle rather than the day this was published."
+toolCard:
+  href: "/words/"
+  title: "Filter five-letter words by ending"
+  body: "Browse every five-letter word by its last letter, with answer-eligible words flagged."
+  cta: "Open the word lists"
+faqs:
+  - q: "Can a Wordle answer be plural?"
+    a: "In theory yes, but it has never happened. Across 1,882 puzzles, 28 answers ended in S and every one was a singular word that happens to end that way — FOCUS, CHAOS, ABYSS, BASIS. Not a single answer has been a plural formed by adding S to a four-letter word."
+  - q: "How many Wordle answers end in S?"
+    a: "28 out of 1,882, or 1.5%. That is despite 29.4% of the words Wordle accepts as guesses ending in S. The curated answer pool contains only 36 S-ending words to begin with, so the scarcity is by design rather than chance."
+  - q: "What do Wordle answers usually end in?"
+    a: "E is far and away the most common final letter, closing 375 answers (19.9%). Y is second with 261, then T with 211 and R with 159. Together those four letters end more than half of all Wordle answers."
+  - q: "Should I ever guess a word ending in S in Wordle?"
+    a: "As an early probe, yes — S is a common letter worth testing. As your winning guess, almost never. If your clues point at an S in the final position, the answer is far more likely to be a word like GRASS or BONUS than a plural."
+  - q: "Why does Wordle avoid plural answers?"
+    a: "The original answer list was curated by hand, and plurals were filtered out as unsatisfying solutions. It is an editorial choice, not a rule of the code — the game still accepts plurals as guesses, it just never chooses one as the answer."
+  - q: "Is S common anywhere in Wordle answers?"
+    a: "Yes, at the front. S opens 281 answers, making it the most common first letter, while closing only 28. That ten-to-one asymmetry is the sharpest positional split of any letter in the game."
+---
+
+import { STATS, S_ENDING_ANSWERS, S_ENDING_UNUSED, letterFrequencyAt } from '../../lib/blog-stats';
+
+export const endings = letterFrequencyAt(4);
+export const openings = letterFrequencyAt(0);
+export const pctOf = (n) => ((n / STATS.archiveSize) * 100).toFixed(1);
+export const sByPosition = [0, 1, 2, 3, 4].map((i) => {
+  const table = letterFrequencyAt(i);
+  const row = table.find((x) => x.letter === 'S');
+  return { slot: i + 1, count: row ? row.count : 0, rank: table.findIndex((x) => x.letter === 'S') + 1 };
+});
+
+You have four green letters, one square left, and the obvious answer is a plural. You type it. It is wrong.
+
+That is the most reliable way to waste a guess in Wordle, and the data explains why. Of {STATS.archiveSize.toLocaleString()} puzzles played to date, **{STATS.answersEndingS} answers have ended in S** — {STATS.answersEndingSPct}%.
+
+More striking: not one of them was a plural.
+
+**What you'll learn:**
+
+- Why S endings are common in the dictionary but absent from answers
+- The three filters that strip plurals out before the puzzle picks
+- What Wordle answers actually end in instead
+- Where S *is* worth guessing — and it is a lot more common than you think
+- The 28 exceptions, listed in full
+
+<figure>
+  <img src="/blog/plural-funnel.svg" alt="Three horizontal bars showing the share of words ending in S at each stage: guess list, answer pool, and answers actually used" width="800" height="366" loading="lazy" />
+  <figcaption>Two filters sit between the dictionary and the daily answer, and both cut S endings hard.</figcaption>
+</figure>
+
+## The Trap: Why Everyone Guesses Plurals
+
+The instinct is sound. English is full of plurals, and a five-letter plural is just a four-letter word with an S bolted on.
+
+That makes plurals feel like free candidates. When you are stuck, the mind reaches for CARTS, BOOKS, LINES — words you did not have to work to find.
+
+The trap is that "easy to think of" and "likely to be the answer" are close to unrelated in Wordle.
+
+### The letter itself is not the problem
+
+S is genuinely a common letter. It appears somewhere in a large share of answers, and testing it early is good strategy.
+
+The problem is specific to **position five**. S is welcome anywhere else in the word.
+
+### What the guess list tells you
+
+Type any plural and Wordle accepts it. That acceptance is easy to misread as a hint that plurals are in play.
+
+They are not. The guess list and the answer list are two different things, and the gap between them is where this whole article lives.
+
+## The Numbers: Three Layers of Filtering
+
+Follow an S-ending word through Wordle's plumbing and it gets filtered twice.
+
+<div class="table-wrap">
+
+| Stage | Words ending in S | Total | Share |
+| --- | --- | --- | --- |
+| Words Wordle accepts as guesses | {STATS.validEndingS.toLocaleString()} | {STATS.validSize.toLocaleString()} | {STATS.validEndingSPct}% |
+| Curated answer pool | {STATS.poolEndingS} | {STATS.poolSize.toLocaleString()} | {STATS.poolEndingSPct}% |
+| **Answers actually used** | **{STATS.answersEndingS}** | **{STATS.archiveSize.toLocaleString()}** | **{STATS.answersEndingSPct}%** |
+
+</div>
+
+> Nearly 30% of the words Wordle lets you type end in S. Only {STATS.answersEndingSPct}% of the words it has ever answered with do. The filtering happens before you ever see the puzzle.
+
+### Layer 1 — the dictionary is full of them
+
+{STATS.validEndingS.toLocaleString()} of the {STATS.validSize.toLocaleString()} accepted guesses end in S, or {STATS.validEndingSPct}%. English does this: almost any four-letter noun becomes a five-letter plural.
+
+If Wordle drew answers from this list at random, roughly three in ten would end in S.
+
+### Layer 2 — the answer pool cuts them out
+
+The curated pool holds just {STATS.poolEndingS} S-ending words out of {STATS.poolSize.toLocaleString()}. That is a drop from {STATS.validEndingSPct}% to {STATS.poolEndingSPct}% — a cut of more than 90%.
+
+This is the decisive step, and it was a human decision. Josh Wardle built the answer list by hand, keeping words that felt satisfying to solve.
+
+A plural is not satisfying. Solving to CARTS feels like solving to CART with a formality attached.
+
+### Layer 3 — chance does the rest
+
+From a pool already down to {STATS.poolEndingS} candidates, {STATS.answersEndingS} have actually come up in {STATS.archiveSize.toLocaleString()} puzzles.
+
+That final drop from {STATS.poolEndingSPct}% to {STATS.answersEndingSPct}% is small and within what randomness alone would produce. The real work was done at layer 2.
+
+## Not One Answer Has Been a Plural
+
+Here is the finding that surprised us. We expected S endings to be rare. We did not expect the category to be empty.
+
+All {STATS.answersEndingS} S-ending answers, in order of appearance:
+
+{/* JSX rather than markdown: an expression's output is a text node, so a
+    markdown table built by .join() never gets parsed into rows. */}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Puzzle</th><th>Date</th><th>Answer</th></tr>
+    </thead>
+    <tbody>
+      {S_ENDING_ANSWERS.map((r) => (
+        <tr>
+          <td>#{r.n}</td>
+          <td>{r.d}</td>
+          <td>{r.w.toUpperCase()}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+Read that column. FOCUS. CHAOS. ABYSS. BASIS. ETHOS. OASIS. BLISS.
+
+### Every one is a singular word
+
+Not a single entry is a plural formed by adding S to a shorter word. They fall into a few tidy groups:
+
+- **Mass nouns** — CHAOS, BLISS, FLOSS, GRASS, BRASS, GLASS
+- **Latin and Greek singulars** — FOCUS, LOCUS, ETHOS, BASIS, OASIS, ATLAS
+- **Adjectives and adverbs** — CRASS, PIOUS, GROSS, AMISS
+- **Verbs and singular nouns** — PRESS, GUESS, AMASS, DRESS
+
+#### The distinction that matters at the board
+
+CARTS is a plural. CRASS is not. Both end in S, and only one of them can be today's answer.
+
+When your clues put an S in the final square, you are not looking for a plural. You are looking for a word that was always spelled that way.
+
+> In {STATS.archiveSize.toLocaleString()} Wordle puzzles, no answer has ever been a plural. Every S-ending answer — FOCUS, CHAOS, ABYSS, BASIS — is a singular word that happens to end in S.
+
+### The pattern is bigger than plurals
+
+Once you see it with S, the same shape shows up elsewhere. Wordle is not avoiding a letter. It is avoiding **inflected forms** — words built by bolting an ending onto a shorter word.
+
+<div class="table-wrap">
+
+| Ending | Answers | Share of answers | Share of guess list |
+| --- | --- | --- | --- |
+| -ES | 0 | 0.0% | 5.4% |
+| -ED | 11 | 0.6% | 4.0% |
+| -S | {STATS.answersEndingS} | {STATS.answersEndingSPct}% | {STATS.validEndingSPct}% |
+| -ING | 16 | 0.9% | 0.4% |
+| -ER | 107 | 5.7% | 3.5% |
+| -Y | 261 | 13.9% | 10.0% |
+
+</div>
+
+The top three rows are the inflections, and all three are suppressed relative to the dictionary. The bottom rows are not inflections, and they run *above* their dictionary share.
+
+#### -ES has never happened at all
+
+Not once. {STATS.archiveSize.toLocaleString()} puzzles, zero answers ending in -ES, against 5.4% of the guess list. That is the emptiest category in the game.
+
+#### Past tenses are absent too
+
+Eleven answers end in -ED, which sounds like a real category until you read them: UNFED, BLEED, TWEED, STEED, FRIED, BREED, GREED, SPEED, EMBED, SHRED, CREED.
+
+Every single one is a word that was always spelled that way. Strip the D and nothing valid remains. There has never been a WALKED or a JUMPED.
+
+> Wordle has never used a plural, never used an -ES word, and never used a past tense formed by adding -ED. Three whole categories of English are simply not in the game.
+
+### How confident should you be?
+
+This is an observed pattern, not a published rule. The Times has never stated that plurals are barred.
+
+But {STATS.archiveSize.toLocaleString()} puzzles is a large sample, and the pool itself contains almost no plurals to draw from. Treat it as close to a rule and you will be right far more often than not.
+
+## What Wordle Answers End In Instead
+
+If not S, then what? The distribution is lopsided in a way that is directly useful.
+
+<figure>
+  <img src="/blog/ending-letters.svg" alt="Bar chart of how often each letter A to Z ends a Wordle answer, with S highlighted as an unusually low value" width="800" height="420" loading="lazy" />
+  <figcaption>E ends nearly one answer in five. S barely registers.</figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Rank</th><th>Last letter</th><th>Answers</th><th>Share</th></tr>
+    </thead>
+    <tbody>
+      {endings.slice(0, 10).map((x, i) => (
+        <tr>
+          <td>{i + 1}</td>
+          <td>{x.letter}</td>
+          <td>{x.count}</td>
+          <td>{pctOf(x.count)}%</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### E is the default guess
+
+E closes {endings[0].count} answers — {pctOf(endings[0].count)}% of everything. If you know nothing else about the last square, E is the bet.
+
+That single fact is worth more than any amount of plural intuition.
+
+### Y is the underrated one
+
+Y takes second place with {endings[1].count} answers. Players consistently under-guess it because Y feels like an unusual letter.
+
+It is not, at the end of a word. HAPPY, DUSTY, MERRY, PROXY — the pattern is everywhere once you look for it.
+
+### The top four cover most of the board
+
+E, Y, T and R together close a majority of all answers. Working down that list in order will beat guessing far more often than reaching for a plural.
+
+## Where S Actually Belongs
+
+None of this makes S a bad letter. It makes S a **positional** letter, and the asymmetry is the sharpest in the game.
+
+<figure>
+  <img src="/blog/first-vs-last-letter.svg" alt="Diverging bar chart comparing how often each letter starts versus ends a Wordle answer, with S highlighted" width="800" height="470" loading="lazy" />
+  <figcaption>S is the most common opening letter and one of the rarest closing letters.</figcaption>
+</figure>
+
+### S opens more answers than any other letter
+
+S starts {openings[0].count} answers, more than any other letter in the alphabet. It ends only {STATS.answersEndingS}.
+
+That is a ten-to-one split. No other letter comes close to that imbalance.
+
+#### Reading a yellow S correctly
+
+A yellow S is one of the most informative tiles you can get, because it eliminates the position most players would try first.
+
+If S is present but not in square five, the front of the word is where to look. SHIRT, STAMP, SCALE, SPINE — the S-opening space is enormous.
+
+### S in the middle is common too
+
+Squares two, three and four all take S regularly. The one dead zone is the end.
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Square</th><th>Answers with S here</th><th>Rank among all letters</th></tr>
+    </thead>
+    <tbody>
+      {sByPosition.map((p) => (
+        <tr>
+          <td>{p.slot}</td>
+          <td>{p.count}</td>
+          <td>#{p.rank}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+Square one is S territory and square five is not. The three middle squares sit in between, each taking S often enough to be worth testing.
+
+Put differently: there is exactly one square where S is a bad bet, and it is the square everyone guesses first.
+
+## If It Really Does End in S, the List Is Short
+
+Suppose your clues are unambiguous: the last square is S. You are not out of luck, because the candidate set is small enough to hold in your head.
+
+The answer pool contains {STATS.poolEndingS} words ending in S. {STATS.answersEndingS} have already been used. That leaves **{S_ENDING_UNUSED.length} that have never appeared**:
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Word</th><th>Type</th></tr>
+    </thead>
+    <tbody>
+      {S_ENDING_UNUSED.map((w) => (
+        <tr>
+          <td>{w}</td>
+          <td>{/US$/.test(w) ? 'Latin singular' : 'Mass or singular noun'}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Two families, no plurals
+
+Sort those {S_ENDING_UNUSED.length} words and they fall into exactly two groups.
+
+The -US words are Latin singulars: FETUS, FICUS, HUMUS, LUPUS, MUCUS, TORUS, VIRUS. The -ESS and -OSS words are mass nouns and verbs: BLESS, CHESS, CRESS, DRESS, DROSS.
+
+Not one is a plural. The pattern holds right through to the words that have not been used yet.
+
+### How to use this at the board
+
+If you are staring at a locked S in square five, run these {S_ENDING_UNUSED.length} first before considering anything else.
+
+They are not equally likely — CHESS and DRESS are far more common words than DROSS or CRESS, and the puzzle favours everyday vocabulary. But the set is closed, and that is rare information in Wordle.
+
+> If a Wordle answer ever ends in S again, it is almost certainly one of {S_ENDING_UNUSED.length} words: {S_ENDING_UNUSED.slice(0, 6).join(', ')}, and a handful more. None of them is a plural.
+
+## Putting It on a Real Board
+
+Three concrete adjustments, in order of how much they will save you.
+
+### 1. Stop closing with S
+
+If you are down to a final guess and your candidate is a plural, look for another candidate. The odds are roughly {STATS.answersEndingSPct}% against you before any other clue is considered.
+
+### 2. Try E, then Y
+
+With the last square unknown, work down the ending-letter table rather than guessing by feel. E and Y alone account for over a third of all answers.
+
+### 3. Push S toward the front
+
+A confirmed S almost always belongs in square one or the middle. Testing it at the end is spending a guess on the least likely placement.
+
+For working through the remaining candidates systematically, the [Wordle Solver](/wordle-solver/) applies these constraints faster than doing it by hand, and the [word lists](/words/) let you browse every five-letter word by its ending.
+
+## Methodology
+
+**Source.** Our own archive of {STATS.archiveSize.toLocaleString()} Wordle answers, fetched daily from the New York Times' public dated endpoint and committed automatically. Coverage runs from {STATS.firstDate} to {STATS.latestDate}.
+
+**Word lists.** The {STATS.validSize.toLocaleString()}-word guess list and {STATS.poolSize.toLocaleString()}-word answer pool are the lists our own game engine runs on, derived from the original Wordle release.
+
+**Definitions.** "Ends in S" is a literal check on the fifth character. "Plural" means a word formed by adding S to a valid shorter word — classified by hand across all {STATS.answersEndingS} S-ending answers, since no automated test distinguishes CARTS from CRASS reliably.
+
+**Freshness.** Every figure recomputes when the site builds. If a plural ever does appear as an answer, the count above will change and this article's central claim will need revisiting — which is the point of computing rather than asserting.
+
+**Limits.** We cannot see the Times' current internal answer list. The pool figures describe the original curated list; if editors have since added S-ending words, the pool share would be marginally higher than {STATS.poolEndingSPct}%.

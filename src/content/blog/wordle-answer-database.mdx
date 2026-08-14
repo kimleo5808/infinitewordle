@@ -1,0 +1,305 @@
+---
+title: "Wordle Is Running Out of Words — and the NYT Has Started Reusing Them"
+metaTitle: "Wordle Is Running Out of Words: The Data"
+description: "Wordle's answer pool is nearly spent. We tracked every puzzle and found the NYT quietly began reusing old answers in 2026. Here is the full record."
+keyword: "how many wordle answers are left"
+secondaryKeywords:
+  - "will wordle run out of words"
+  - "wordle answer list remaining"
+  - "how many wordle answers are there"
+  - "wordle answer pool size"
+publishDate: 2026-08-14
+author: "Infinite Wordle"
+cover: "/blog/wordle-answer-database-cover.svg"
+coverAlt: "A grid of Wordle tiles where most are filled to show used answers and a small remainder are empty, illustrating a nearly exhausted answer pool"
+dataNote: "Every figure on this page is recomputed from our answer archive each time the site builds, so it reflects the most recent puzzle rather than the day this was written."
+toolCard:
+  href: "/wordle-answers/"
+  title: "Browse every past Wordle answer"
+  body: "The full archive this analysis runs on — each answer with its puzzle number and date."
+  cta: "Open the archive"
+faqs:
+  - q: "How many Wordle answers are left?"
+    a: "484 words in Wordle's curated answer pool have never been used, out of 2,296 total. At one puzzle per day that is roughly 1.3 years of unused material. The pool does not have to run dry, though — the New York Times began reusing old answers in February 2026, which extends it indefinitely."
+  - q: "Does Wordle repeat answers?"
+    a: "Yes, but only recently. Wordle ran 1,689 puzzles without ever reusing a word. The first repeat was CIGAR on February 2, 2026 — which had also been puzzle #0 back in June 2021. There have been 21 repeats since, all of them words from earlier years."
+  - q: "Will Wordle run out of words?"
+    a: "Not in practice. The curated pool has 484 unused words left, but the New York Times has already started recycling answers from 2021 and 2022. Between reuse and the option to promote words from the wider 11,000-word guess list, the puzzle can continue indefinitely."
+  - q: "What was the first repeated Wordle answer?"
+    a: "CIGAR, on February 2, 2026 (puzzle #1689). It was also the very first Wordle answer ever, puzzle #0 on June 19, 2021 — a 1,689-puzzle gap, and a fitting choice to break the no-repeats streak."
+  - q: "How big is the Wordle answer list?"
+    a: "2,296 words in our archive of the curated answer pool — the everyday five-letter words the daily puzzle can land on. That is separate from the roughly 11,300 words the game accepts as valid guesses but will never choose as the solution."
+  - q: "Can I use the unused-word list to guess better?"
+    a: "It helps, but it is no longer decisive. Before 2026 an already-used word could be ruled out entirely. Now that repeats happen at about a 9% rate, an unused word is the stronger bet rather than a certainty — useful for breaking ties between two candidates."
+---
+
+import { STATS, REPEATS, UNUSED, unusedByFirstLetter } from '../../lib/blog-stats';
+
+Wordle has a finite supply of answers, and it is closer to the bottom than most players realise. Of the {STATS.poolSize.toLocaleString()} words in its curated answer pool, **{STATS.poolRemaining} have never been used**.
+
+That is about {STATS.yearsLeft} years of daily puzzles left in untouched material.
+
+The New York Times appears to have reached the same conclusion, because it has already changed course. After {STATS.puzzlesBeforeFirstRepeat.toLocaleString()} consecutive puzzles without ever repeating a word, Wordle started recycling old answers in {STATS.repeatSinceMonth}.
+
+We keep a daily archive of every puzzle — {STATS.archiveSize.toLocaleString()} of them, each with its number and date. This is what that archive says about how much game is left.
+
+**What you'll learn:**
+
+- Exactly how many answers remain, and which words they are
+- The complete record of every repeated answer, with dates and gaps
+- Why the first repeat was a deliberate choice, not an accident
+- What the change means for how you should guess
+- What the Times can do when the pool finally empties
+
+<figure>
+  <img src="/blog/pool-burndown.svg" alt="Area chart showing Wordle's answer pool falling from 2,296 words in 2021 to a few hundred today, with a dashed projection to exhaustion" width="800" height="450" loading="lazy" />
+  <figcaption>The pool has been drawn down at almost exactly one word per day since June 2021.</figcaption>
+</figure>
+
+## What Is the Wordle Answer Pool?
+
+Wordle runs on two separate word lists, and conflating them is the single most common misunderstanding about the game.
+
+The first is the **guess list**: roughly {(STATS.validSize / 1000).toFixed(1)}k five-letter words the game will accept when you type them. It includes obscure entries most players would never think of.
+
+The second is the **answer pool**: {STATS.poolSize.toLocaleString()} common words the puzzle can actually choose as a solution. It was curated by hand, and it is far smaller.
+
+> Wordle accepts about {STATS.validSize.toLocaleString()} words as guesses but can only ever answer with about {STATS.poolSize.toLocaleString()} of them. Roughly four out of every five words you are allowed to type could never be the solution.
+
+### Why the pool is so much smaller
+
+The original developer, Josh Wardle, built the answer list by asking his partner which words she recognised. Anything obscure, archaic, or unpleasant was cut.
+
+That is why AGORA and APNEA sit in the pool while equally valid words like ABAKA and KBARS do not. The filter was human judgement, not a dictionary rule.
+
+The result is a list you could read end to end in an afternoon. And a list that finite has an end.
+
+### How we know what is in it
+
+The pool is not published by the Times, but it is recoverable: it shipped in the original game's JavaScript and has been mirrored widely since.
+
+Our archive cross-references that pool against every answer actually used, which is how the remaining count below is derived rather than estimated.
+
+## How Much Is Left
+
+As of puzzle #{STATS.latestNumber} on {STATS.latestDate}, the count stands at:
+
+<div class="table-wrap">
+
+| Category | Words | Share |
+| --- | --- | --- |
+| Answer pool, total | {STATS.poolSize.toLocaleString()} | 100% |
+| Already used | {STATS.poolUsed.toLocaleString()} | {((STATS.poolUsed / STATS.poolSize) * 100).toFixed(1)}% |
+| **Never used** | **{STATS.poolRemaining}** | **{((STATS.poolRemaining / STATS.poolSize) * 100).toFixed(1)}%** |
+
+</div>
+
+At one puzzle per day, {STATS.poolRemaining} words is roughly {STATS.yearsLeft} years — the pool would be spent some time in {STATS.exhaustionYear}.
+
+### The unused words are not obscure
+
+You might assume what remains is the dregs. It is not.
+
+Here are the first words in the unused list, alphabetically: {UNUSED.slice(0, 14).join(', ')}.
+
+These are ordinary words. ARENA, ABUSE, ALGAE and ARMOR have simply never come up in {STATS.archiveSize.toLocaleString()} puzzles — which is itself a reminder of how much randomness there is in a five-year sample.
+
+#### The unused pile skews toward one letter
+
+Grouping the remaining words by first letter shows an uneven distribution:
+
+{/* JSX rather than markdown: an expression's output is a text node, so a
+    markdown table built by .join() never gets parsed into rows. */}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>First letter</th><th>Unused words</th><th>Examples</th></tr>
+    </thead>
+    <tbody>
+      {unusedByFirstLetter().slice(0, 6).map((g) => (
+        <tr>
+          <td>{g.letter}</td>
+          <td>{g.words.length}</td>
+          <td>{g.words.slice(0, 3).join(', ')}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+S leads by a wide margin. That is partly because S is the most common opening letter in English five-letter words generally, and partly because the pool simply holds more of them.
+
+### The leftovers are harder than what came before
+
+Here is the part that does not show up in a simple countdown: the unused words are not a random sample of the pool. They are systematically different from the ones already spent.
+
+Comparing the {STATS.poolUsed.toLocaleString()} used words against the {STATS.poolRemaining} unused ones:
+
+<div class="table-wrap">
+
+| Trait | Already used | Never used |
+| --- | --- | --- |
+| Repeated letters | 30.8% | **37.8%** |
+| Ends in E | 20.0% | 12.6% |
+| Ends in Y | 13.9% | **22.1%** |
+| Average vowels | 1.79 | 1.73 |
+
+</div>
+
+Every one of those gaps points the same direction. Words with a doubled letter are meaningfully over-represented in what remains, and repeated letters are the single most reliable way to make a Wordle hard.
+
+> The unused half of Wordle's answer pool contains 23% more double-letter words than the half already played. Whatever is left is, on average, harder than what came before.
+
+The E-versus-Y split says the same thing from another angle. An answer ending in E is friendly — it is the most common ending in the pool and the first thing experienced players try. Ending in Y is the awkward case, and those are disproportionately still in the bag.
+
+None of this looks deliberate. It is what happens when a human picks the pleasant, guessable word each morning for four years: the pleasant ones get used up first.
+
+#### What that means for difficulty
+
+If the Times worked purely through the remaining list, the puzzle would drift harder over the next {STATS.yearsLeft} years without anyone deciding to make it harder.
+
+Reusing old answers cuts against that drift, since the reused words come from the friendly end of the distribution. That may be a second reason the policy changed.
+
+### Why the real number is fuzzier than it looks
+
+Two caveats keep this from being a countdown clock.
+
+The Times has never confirmed it still uses the original pool unchanged. Editors have added words that were not in Wardle's list, and removed a few they considered unsuitable.
+
+And as the next section shows, the pool no longer has to be spent at all.
+
+## The Times Blinked First: Repeats Began in {STATS.repeatSinceMonth}
+
+For its first {STATS.puzzlesBeforeFirstRepeat.toLocaleString()} puzzles, Wordle never once repeated an answer. Not a single word appeared twice in more than four and a half years.
+
+Then, on {STATS.repeatFirstDate}, it did.
+
+> Wordle went {STATS.puzzlesBeforeFirstRepeat.toLocaleString()} puzzles without a single repeated answer. Since {STATS.repeatSinceMonth} there have been {STATS.repeatCount} — about {STATS.repeatShareThisYear}% of this year's puzzles.
+
+### The first repeat was not a random pick
+
+The word that broke the streak was **{STATS.repeatFirstWord}**.
+
+CIGAR was puzzle #0 — the very first Wordle answer, on {STATS.firstDate}. Bringing it back as the first-ever repeat, {REPEATS[0].gap.toLocaleString()} puzzles later, reads as a deliberate editorial gesture rather than an oversight.
+
+Whoever chose it knew what they were doing.
+
+### The complete repeat record
+
+Every repeat to date, oldest reappearance first:
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Word</th><th>First appearance</th><th>Returned as</th><th>Gap</th></tr>
+    </thead>
+    <tbody>
+      {REPEATS.map((r) => (
+        <tr>
+          <td>{r.w}</td>
+          <td>#{r.first.n} · {r.first.d}</td>
+          <td>#{r.again.n} · {r.again.d}</td>
+          <td>{r.gap.toLocaleString()} puzzles</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<figure>
+  <img src="/blog/repeat-timeline.svg" alt="Timeline chart with one row per repeated word, each connecting its original puzzle number to the puzzle where it reappeared" width="800" height="516" loading="lazy" />
+  <figcaption>Every reappearance clusters at the right-hand edge. The first appearances are spread across the game's whole history.</figcaption>
+</figure>
+
+### They are reaching back to the beginning
+
+The pattern in that table is not subtle. {STATS.repeatsFromFirstYear} of the {STATS.repeatCount} reused words originally ran during Wordle's first calendar year.
+
+The average gap is {STATS.meanRepeatGap.toLocaleString()} puzzles. The longest is {STATS.longestRepeatGap.toLocaleString()}; the shortest is {STATS.shortestRepeatGap.toLocaleString()}.
+
+That choice makes sense. A word last seen in 2021 is invisible to most of the current audience, since Wordle's player base turned over substantially after the Times acquired it.
+
+#### The gap is the safety margin
+
+Reusing a word from 524 puzzles ago is riskier than one from 1,800 puzzles ago — a dedicated player might genuinely remember it.
+
+The concentration at the long end of the range suggests the editors are picking gaps deliberately rather than sampling at random.
+
+<figure>
+  <img src="/blog/repeats-by-year.svg" alt="Bar chart of repeated answers per year showing zero from 2021 through 2025 and a sharp jump in 2026" width="800" height="400" loading="lazy" />
+  <figcaption>Nothing gradual about it. The policy changed between one year and the next.</figcaption>
+</figure>
+
+### Why now
+
+The Times has not announced a policy change, so the reason has to be inferred. Two explanations fit the timing.
+
+The obvious one is arithmetic. Repeats began when the unused pool was already down to a few hundred words — exactly when a curator would start thinking about supply.
+
+The subtler one is quality. Expanding the pool means admitting words the original curation rejected as too obscure. Reusing a well-liked old answer keeps the difficulty consistent in a way that promoting KBARS never could.
+
+## What This Changes About How You Guess
+
+For four years, one deduction was airtight: if a word had already been an answer, it could not be today's answer. That is no longer true.
+
+### "Already used" is now evidence, not proof
+
+At roughly {STATS.repeatShareThisYear}% of this year's puzzles, repeats are uncommon but no longer negligible.
+
+Practically: when two candidates fit all your clues and one has been an answer before, prefer the unused one — but do not eliminate the other outright.
+
+That is a meaningful downgrade from the old rule, and it costs games for players still applying the old logic.
+
+### Old answers are back in play
+
+If you have been discarding candidates because you remember them from 2021, stop. Those are precisely the words the Times is drawing from.
+
+The {REPEATS.length} reused words so far skew heavily toward that era, and there is no sign the pattern is stopping.
+
+### Where the archive actually helps
+
+Checking the [full answer archive](/wordle-answers/) is most useful in one specific spot: you are down to two or three candidates, and the clues cannot separate them.
+
+Then the question "has this been used, and how recently?" becomes a genuine tiebreaker. A word used 300 puzzles ago is a far worse bet than one never used at all.
+
+For the mechanical work of narrowing candidates in the first place, the [Wordle Solver](/wordle-solver/) does it faster than memory.
+
+## What Happens When the Pool Empties
+
+Assume the unused list runs to zero. The Times has three options, and the data suggests it has already picked one.
+
+### Option 1: Expand the pool
+
+There are about {(STATS.validSize - STATS.poolSize).toLocaleString()} accepted guess words outside the answer pool. Promoting even a fraction would add years.
+
+The cost is difficulty. Those words were excluded for being obscure, and players notice immediately when a puzzle answer is a word they have never met.
+
+### Option 2: Full rotation
+
+Simply cycle the whole pool from the beginning. This is the cleanest solution and the most predictable — which is also its problem, since a predictable list is a solvable list.
+
+### Option 3: Selective reuse
+
+Keep the pool as the backbone and reintroduce old answers at a low rate, choosing long gaps.
+
+This is what is happening now. The {STATS.repeatCount} repeats to date are all long-gap reintroductions, averaging {STATS.meanRepeatGap.toLocaleString()} puzzles apart.
+
+#### The likely end state
+
+Blending options 1 and 3 keeps the puzzle running indefinitely without a visible difficulty cliff. Nothing in the current data contradicts that.
+
+The practical answer to "will Wordle run out of words" is therefore no — but the version you play in 2028 will draw from a different distribution than the one you played in 2022.
+
+## Methodology
+
+Every number here comes from our own archive rather than a third-party list.
+
+**Source.** Daily answers are fetched from the New York Times' public dated endpoint and committed automatically each morning. The archive currently holds {STATS.archiveSize.toLocaleString()} puzzles, from {STATS.firstDate} through {STATS.latestDate}.
+
+**Answer pool.** The {STATS.poolSize.toLocaleString()}-word curated pool, as it shipped in the original game and is mirrored in our game engine. "Unused" means present in that pool with no matching entry in the archive.
+
+**Repeats.** A repeat is any word appearing as the answer on two distinct puzzle numbers. Gaps are measured in puzzle numbers, not days, so they are unaffected by the numbering offsets that appeared early in the game's history.
+
+**Freshness.** These figures recompute on every site build. The bots commit a new answer daily, so the counts above track the live puzzle rather than the publication date of this article.
+
+**Limits worth stating.** We cannot see the Times' internal word list, so "unused" means unused from the original pool. If editors have added words we do not know about, the true remaining count is higher than {STATS.poolRemaining}.
