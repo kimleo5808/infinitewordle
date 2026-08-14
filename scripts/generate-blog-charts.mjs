@@ -1,0 +1,495 @@
+// Generate the blog's data visuals as SVG, straight from the answer archive.
+//
+// Why generated rather than drawn: the daily bots add a row every morning, so a
+// hand-made chart is wrong within a week. These are rebuilt from
+// src/data/*.json, which means the figures in a post and the figures in its
+// charts can never drift apart.
+//
+// Theme handling: no hard-coded black or white. Text and strokes use
+// currentColor, fills use a small token palette echoing the site's variables,
+// and the background stays transparent so light and dark both work.
+//
+// Run:  node scripts/generate-blog-charts.mjs
+// Out:  public/blog/*.svg
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(__dirname, '..');
+const OUT = join(ROOT, 'public/blog');
+mkdirSync(OUT, { recursive: true });
+
+const ANSWERS = JSON.parse(readFileSync(join(ROOT, 'src/data/wordle-answers.json'), 'utf8'));
+const POOL = JSON.parse(readFileSync(join(ROOT, 'src/data/answers.json'), 'utf8')).map((w) =>
+  w.toUpperCase()
+);
+const VALID = JSON.parse(readFileSync(join(ROOT, 'src/data/valid-guesses.json'), 'utf8')).map((w) =>
+  w.toUpperCase()
+);
+
+// --- palette: mirrors the CSS custom properties, resolved for static SVG ---
+const C = {
+  green: '#6aaa64', // --color-game-correct
+  yellow: '#c9b458', // --color-game-present
+  grey: '#9aa0a6',
+  accent: '#3f6f4e',
+  faint: 'currentColor',
+};
+
+const esc = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Wrap chart innards in a themed, accessible root svg. */
+function svg({ w, h, title, desc, body }) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">
+  <title id="t">${esc(title)}</title>
+  <desc id="d">${esc(desc)}</desc>
+  ${body}
+</svg>
+`;
+}
+
+const text = (x, y, s, o = {}) =>
+  `<text x="${x}" y="${y}" fill="${o.fill ?? 'currentColor'}" font-size="${o.size ?? 13}" font-weight="${o.weight ?? 400}" text-anchor="${o.anchor ?? 'start'}" opacity="${o.opacity ?? 1}"${o.mono ? ' font-family="ui-monospace, SFMono-Regular, Menlo, monospace"' : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
+
+const rect = (x, y, w, h, o = {}) =>
+  `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" fill="${o.fill ?? 'currentColor'}" opacity="${o.opacity ?? 1}"${o.rx ? ` rx="${o.rx}"` : ''}${o.stroke ? ` stroke="${o.stroke}" stroke-width="${o.sw ?? 1}"` : ''}/>`;
+
+const line = (x1, y1, x2, y2, o = {}) =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.stroke ?? 'currentColor'}" stroke-width="${o.sw ?? 1}" opacity="${o.opacity ?? 0.18}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}/>`;
+
+// ---------------------------------------------------------------------------
+// Shared derivations
+// ---------------------------------------------------------------------------
+const used = new Set(ANSWERS.map((r) => r.w.toUpperCase()));
+const unused = POOL.filter((w) => !used.has(w));
+
+const seen = new Map();
+const repeats = [];
+for (const r of ANSWERS) {
+  const w = r.w.toUpperCase();
+  const prior = seen.get(w);
+  if (prior) repeats.push({ w, first: prior, again: r });
+  else seen.set(w, r);
+}
+repeats.sort((a, b) => a.again.n - b.again.n);
+
+const LATEST = ANSWERS[ANSWERS.length - 1];
+
+// ===========================================================================
+// 1. Cover — answer pool depletion, as Wordle tiles
+// ===========================================================================
+function coverPoolDepletion() {
+  const w = 1200, h = 630;
+  // 12 rows keeps the grid clear of the legend at y=592.
+  const cols = 40, rows = 12, gap = 5;
+  const cell = 22;
+  const gridW = cols * cell + (cols - 1) * gap;
+  const x0 = (w - gridW) / 2;
+  const y0 = 240;
+  const total = cols * rows;
+  const usedShare = Math.round((POOL.length - unused.length) / POOL.length * total);
+
+  let tiles = '';
+  for (let i = 0; i < total; i++) {
+    const cx = x0 + (i % cols) * (cell + gap);
+    const cy = y0 + Math.floor(i / cols) * (cell + gap);
+    const isUsed = i < usedShare;
+    tiles += rect(cx, cy, cell, cell, {
+      fill: isUsed ? C.green : 'none',
+      opacity: isUsed ? 0.9 : 1,
+      rx: 3,
+      stroke: isUsed ? undefined : 'currentColor',
+      sw: 1.5,
+    });
+  }
+
+  const body = `
+  ${text(w / 2, 138, 'Wordle is running out of words', { size: 54, weight: 600, anchor: 'middle' })}
+  ${text(w / 2, 182, `${POOL.length.toLocaleString()} answers were ever possible. ${unused.length} have never been used.`, { size: 21, anchor: 'middle', opacity: 0.66 })}
+  ${tiles}
+  ${rect(x0, 592, 15, 15, { fill: C.green, rx: 3, opacity: 0.9 })}
+  ${text(x0 + 24, 604, `Used — ${(POOL.length - unused.length).toLocaleString()}`, { size: 15, opacity: 0.7 })}
+  ${rect(x0 + 190, 592, 15, 15, { fill: 'none', stroke: 'currentColor', sw: 1.5, rx: 3 })}
+  ${text(x0 + 214, 604, `Remaining — ${unused.length}`, { size: 15, opacity: 0.7 })}
+  ${text(w - x0, 604, `infinitewordle.net · through #${LATEST.n}`, { size: 14, anchor: 'end', opacity: 0.42 })}`;
+
+  return svg({
+    w, h,
+    title: 'Wordle answer pool depletion',
+    desc: `A grid of tiles where filled tiles represent the ${POOL.length - unused.length} Wordle answers already used and outlined tiles represent the ${unused.length} that remain unused.`,
+    body,
+  });
+}
+
+// ===========================================================================
+// 2. Pool burn-down over time, with projection
+// ===========================================================================
+function chartPoolBurndown() {
+  const w = 800, h = 450;
+  const m = { t: 46, r: 26, b: 52, l: 62 };
+  const iw = w - m.l - m.r, ih = h - m.t - m.b;
+
+  // Remaining count at each year end, plus a projection to exhaustion.
+  const byYear = {};
+  for (const r of ANSWERS) byYear[r.d.slice(0, 4)] = (byYear[r.d.slice(0, 4)] ?? 0) + 1;
+  const years = Object.keys(byYear).sort();
+  let cum = 0;
+  const pts = [{ label: '2021', remain: POOL.length }];
+  for (const y of years) {
+    cum += byYear[y];
+    pts.push({ label: y, remain: Math.max(0, POOL.length - cum) });
+  }
+  const perYear = 365;
+  let proj = pts[pts.length - 1].remain;
+  let py = Number(years[years.length - 1]);
+  const projPts = [pts[pts.length - 1]];
+  while (proj > 0) {
+    py++;
+    proj = Math.max(0, proj - perYear);
+    projPts.push({ label: String(py), remain: proj, projected: true });
+  }
+
+  const all = [...pts, ...projPts.slice(1)];
+  const xAt = (i) => m.l + (i / (all.length - 1)) * iw;
+  const yAt = (v) => m.t + ih - (v / POOL.length) * ih;
+
+  let grid = '';
+  for (let g = 0; g <= 4; g++) {
+    const v = (POOL.length / 4) * g;
+    const y = yAt(v);
+    grid += line(m.l, y, m.l + iw, y);
+    grid += text(m.l - 10, y + 4, Math.round(v).toLocaleString(), { size: 11, anchor: 'end', opacity: 0.5 });
+  }
+
+  const solid = pts.map((p, i) => `${xAt(i)},${yAt(p.remain)}`).join(' ');
+  const dashStart = pts.length - 1;
+  const dashed = projPts.map((p, i) => `${xAt(dashStart + i)},${yAt(p.remain)}`).join(' ');
+  const areaPts = `${m.l},${m.t + ih} ${solid} ${xAt(dashStart)},${m.t + ih}`;
+
+  let labels = '';
+  all.forEach((p, i) => {
+    if (i % 2 === 0 || i === all.length - 1) {
+      labels += text(xAt(i), m.t + ih + 22, p.label, { size: 11, anchor: 'middle', opacity: 0.55 });
+    }
+  });
+
+  const exhaustIdx = all.findIndex((p) => p.remain === 0);
+  const marker = exhaustIdx > 0
+    ? line(xAt(exhaustIdx), m.t, xAt(exhaustIdx), m.t + ih, { stroke: C.yellow, sw: 1.5, opacity: 0.8, dash: '4 3' }) +
+      text(xAt(exhaustIdx) - 8, m.t + 16, `pool empty · ${all[exhaustIdx].label}`, { size: 12, anchor: 'end', fill: C.yellow, weight: 600 })
+    : '';
+
+  const body = `
+  ${text(m.l, 24, 'Answers remaining in the pool', { size: 16, weight: 600 })}
+  ${text(m.l, 40, `${POOL.length.toLocaleString()} curated answers, one consumed per day`, { size: 12, opacity: 0.55 })}
+  ${grid}
+  <polygon points="${areaPts}" fill="${C.green}" opacity="0.14"/>
+  <polyline points="${solid}" fill="none" stroke="${C.green}" stroke-width="2.5"/>
+  <polyline points="${dashed}" fill="none" stroke="${C.grey}" stroke-width="2" stroke-dasharray="5 4"/>
+  ${marker}
+  ${labels}
+  ${text(m.l, h - 10, 'Solid = actual · dashed = projection at current rate', { size: 11, opacity: 0.45 })}`;
+
+  return svg({
+    w, h,
+    title: 'Wordle answer pool burn-down',
+    desc: `Area chart showing the answer pool falling from ${POOL.length} in 2021 to ${unused.length} remaining today, with a dashed projection to exhaustion.`,
+    body,
+  });
+}
+
+// ===========================================================================
+// 3. Repeat timeline — first appearance to reappearance
+// ===========================================================================
+function chartRepeatTimeline() {
+  const rowH = 21;
+  const w = 800;
+  const m = { t: 62, r: 24, b: 44, l: 74 };
+  const h = m.t + repeats.length * rowH + m.b;
+  const iw = w - m.l - m.r;
+  const maxN = LATEST.n;
+  const xAt = (n) => m.l + (n / maxN) * iw;
+
+  let rows = '';
+  repeats.forEach((r, i) => {
+    const y = m.t + i * rowH + rowH / 2;
+    rows += line(xAt(r.first.n), y, xAt(r.again.n), y, { stroke: 'currentColor', sw: 1, opacity: 0.22 });
+    rows += `<circle cx="${xAt(r.first.n)}" cy="${y}" r="3.4" fill="${C.grey}"/>`;
+    rows += `<circle cx="${xAt(r.again.n)}" cy="${y}" r="4.2" fill="${C.green}"/>`;
+    rows += text(m.l - 10, y + 4, r.w, { size: 11.5, anchor: 'end', mono: true, ls: '0.06em' });
+  });
+
+  let axis = '';
+  for (let n = 0; n <= maxN; n += 400) {
+    axis += line(xAt(n), m.t - 8, xAt(n), m.t + repeats.length * rowH, { opacity: 0.1 });
+    axis += text(xAt(n), h - 22, `#${n}`, { size: 11, anchor: 'middle', opacity: 0.5 });
+  }
+
+  const body = `
+  ${text(m.l - 74 + 12, 24, 'Every repeated Wordle answer', { size: 16, weight: 600 })}
+  ${text(m.l - 74 + 12, 42, `${repeats.length} words have appeared twice — all reappearances since ${repeats[0]?.again.d.slice(0, 7) ?? 'n/a'}`, { size: 12, opacity: 0.55 })}
+  ${axis}
+  ${rows}
+  <circle cx="${m.l}" cy="${h - 8}" r="3.4" fill="${C.grey}"/>
+  ${text(m.l + 10, h - 4, 'first appearance', { size: 11, opacity: 0.55 })}
+  <circle cx="${m.l + 132}" cy="${h - 8}" r="4.2" fill="${C.green}"/>
+  ${text(m.l + 143, h - 4, 'reappearance', { size: 11, opacity: 0.55 })}`;
+
+  return svg({
+    w, h,
+    title: 'Timeline of repeated Wordle answers',
+    desc: `Each row is a word that has been the answer twice, with a line connecting its first puzzle number to the puzzle number where it returned. All ${repeats.length} reappearances cluster at the right-hand end.`,
+    body,
+  });
+}
+
+// ===========================================================================
+// 4. Repeats per year
+// ===========================================================================
+function chartRepeatsByYear() {
+  const w = 800, h = 400;
+  const m = { t: 60, r: 26, b: 54, l: 54 };
+  const iw = w - m.l - m.r, ih = h - m.t - m.b;
+
+  const years = [...new Set(ANSWERS.map((r) => r.d.slice(0, 4)))].sort();
+  const counts = years.map((y) => ({
+    y,
+    n: repeats.filter((r) => r.again.d.startsWith(y)).length,
+    total: ANSWERS.filter((r) => r.d.startsWith(y)).length,
+  }));
+  const max = Math.max(...counts.map((c) => c.n), 1);
+  const bw = iw / counts.length;
+
+  let bars = '';
+  counts.forEach((c, i) => {
+    const bh = (c.n / max) * ih;
+    const x = m.l + i * bw + bw * 0.22;
+    const bwid = bw * 0.56;
+    bars += rect(x, m.t + ih - bh, bwid, bh, { fill: c.n ? C.green : C.grey, opacity: c.n ? 0.85 : 0.3, rx: 3 });
+    bars += text(x + bwid / 2, m.t + ih - bh - 9, String(c.n), { size: 14, weight: 600, anchor: 'middle' });
+    bars += text(x + bwid / 2, m.t + ih + 20, c.y, { size: 12, anchor: 'middle', opacity: 0.6 });
+    bars += text(x + bwid / 2, m.t + ih + 37, `${c.total} puzzles`, { size: 10, anchor: 'middle', opacity: 0.4 });
+  });
+
+  const body = `
+  ${text(m.l, 26, 'Repeated answers per year', { size: 16, weight: 600 })}
+  ${text(m.l, 44, 'Zero for four and a half years, then a policy change', { size: 12, opacity: 0.55 })}
+  ${line(m.l, m.t + ih, m.l + iw, m.t + ih, { opacity: 0.25 })}
+  ${bars}`;
+
+  return svg({
+    w, h,
+    title: 'Repeated Wordle answers by year',
+    desc: `Bar chart of repeated answers per year. Every year from 2021 to 2025 shows zero; the current year shows ${counts[counts.length - 1]?.n ?? 0}.`,
+    body,
+  });
+}
+
+// ===========================================================================
+// 5. Cover — the S trap
+// ===========================================================================
+function coverPluralTrap() {
+  const w = 1200, h = 630;
+  const cell = 96, gap = 12;
+  const gridW = 5 * cell + 4 * gap;
+  const x0 = (w - gridW) / 2;
+  const y0 = 268;
+  const letters = ['', '', '', '', 'S'];
+
+  let tiles = '';
+  letters.forEach((L, i) => {
+    const x = x0 + i * (cell + gap);
+    const isLast = i === 4;
+    tiles += rect(x, y0, cell, cell, {
+      fill: isLast ? C.grey : 'none',
+      opacity: isLast ? 0.22 : 1,
+      rx: 6,
+      stroke: 'currentColor',
+      sw: isLast ? 2 : 2,
+    });
+    if (L) {
+      // The letter has to stay legible under the strike, so keep it dark and
+      // draw a thinner rule across it rather than through it.
+      tiles += text(x + cell / 2, y0 + cell / 2 + 18, L, { size: 54, weight: 700, anchor: 'middle', opacity: 0.85, mono: true });
+      tiles += line(x + 10, y0 + cell - 10, x + cell - 10, y0 + 10, { stroke: C.yellow, sw: 3.5, opacity: 1 });
+    }
+  });
+
+  const poolS = POOL.filter((x) => x.endsWith('S')).length;
+  const ansS = ANSWERS.filter((r) => r.w.toUpperCase().endsWith('S')).length;
+
+  const body = `
+  ${text(w / 2, 150, 'Wordle almost never ends in S', { size: 54, weight: 600, anchor: 'middle' })}
+  ${text(w / 2, 196, `${ansS} of ${ANSWERS.length.toLocaleString()} answers — ${(ansS / ANSWERS.length * 100).toFixed(1)}% — despite ${(VALID.filter((x) => x.endsWith('S')).length / VALID.length * 100).toFixed(0)}% of guessable words doing so`, { size: 20, anchor: 'middle', opacity: 0.66 })}
+  ${tiles}
+  ${text(w / 2, 448, 'Guessing the plural is the most common way to waste a turn', { size: 19, anchor: 'middle', opacity: 0.6 })}
+  ${text(w / 2, 580, `infinitewordle.net · ${poolS} of ${POOL.length.toLocaleString()} pool words end in S`, { size: 14, anchor: 'middle', opacity: 0.42 })}`;
+
+  return svg({
+    w, h,
+    title: 'Wordle answers rarely end in S',
+    desc: `Five Wordle tiles with the final tile showing a struck-through letter S, illustrating that only ${ansS} of ${ANSWERS.length} answers have ended in S.`,
+    body,
+  });
+}
+
+// ===========================================================================
+// 6. The three-layer S funnel
+// ===========================================================================
+function chartPluralFunnel() {
+  const barH = 62, gapY = 38;
+  const m = { t: 70, l: 40, r: 40 };
+  const w = 800;
+  const h = m.t + 3 * barH + 2 * gapY + 28; // fit the content, no dead space
+  const iw = w - m.l - m.r;
+
+  const layers = [
+    { label: 'Every guessable word', total: VALID.length, s: VALID.filter((x) => x.endsWith('S')).length },
+    { label: 'Answer pool', total: POOL.length, s: POOL.filter((x) => x.endsWith('S')).length },
+    { label: 'Answers actually used', total: ANSWERS.length, s: ANSWERS.filter((r) => r.w.toUpperCase().endsWith('S')).length },
+  ];
+
+  let bars = '';
+  layers.forEach((L, i) => {
+    const y = m.t + i * (barH + gapY);
+    const pctv = (L.s / L.total) * 100;
+    bars += rect(m.l, y, iw, barH, { fill: 'currentColor', opacity: 0.07, rx: 5 });
+    bars += rect(m.l, y, iw * (pctv / 100), barH, { fill: i === 0 ? C.grey : C.yellow, opacity: i === 0 ? 0.55 : 0.9, rx: 5 });
+    bars += text(m.l + 14, y - 9, L.label, { size: 14, weight: 600 });
+    bars += text(m.l + iw, y - 9, `${L.s.toLocaleString()} of ${L.total.toLocaleString()}`, { size: 12, anchor: 'end', opacity: 0.55 });
+    bars += text(m.l + Math.max(iw * (pctv / 100) + 12, 14), y + barH / 2 + 7, `${pctv.toFixed(1)}% end in S`, { size: 17, weight: 600 });
+  });
+
+  const body = `
+  ${text(m.l, 28, 'Where the plurals go', { size: 16, weight: 600 })}
+  ${text(m.l, 46, 'Two filters stand between the dictionary and the daily answer', { size: 12, opacity: 0.55 })}
+  ${bars}`;
+
+  return svg({
+    w, h,
+    title: 'Three-layer filter removing plural answers',
+    desc: `Three horizontal bars showing the share of words ending in S at each stage: the full guess list, the curated answer pool, and answers actually used.`,
+    body,
+  });
+}
+
+// ===========================================================================
+// 7. Ending-letter distribution
+// ===========================================================================
+function chartEndingLetters() {
+  const w = 800, h = 420;
+  const m = { t: 62, r: 24, b: 46, l: 44 };
+  const iw = w - m.l - m.r, ih = h - m.t - m.b;
+
+  const counts = {};
+  for (const r of ANSWERS) {
+    const c = r.w.toUpperCase()[4];
+    counts[c] = (counts[c] ?? 0) + 1;
+  }
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const max = Math.max(...letters.map((l) => counts[l] ?? 0));
+  const bw = iw / 26;
+
+  let bars = '';
+  letters.forEach((L, i) => {
+    const n = counts[L] ?? 0;
+    const bh = (n / max) * ih;
+    const x = m.l + i * bw + bw * 0.18;
+    const bwid = bw * 0.64;
+    const isS = L === 'S';
+    bars += rect(x, m.t + ih - bh, bwid, bh, {
+      fill: isS ? C.yellow : C.green,
+      opacity: isS ? 0.95 : 0.7,
+      rx: 2,
+    });
+    bars += text(x + bwid / 2, m.t + ih + 18, L, { size: 11, anchor: 'middle', opacity: isS ? 1 : 0.6, weight: isS ? 600 : 400, mono: true });
+    if (n >= max * 0.35 || isS) {
+      bars += text(x + bwid / 2, m.t + ih - bh - 7, String(n), { size: 11, anchor: 'middle', weight: 600, opacity: 0.85 });
+    }
+  });
+
+  const body = `
+  ${text(m.l, 26, 'Last letter of every Wordle answer', { size: 16, weight: 600 })}
+  ${text(m.l, 44, `${ANSWERS.length.toLocaleString()} puzzles · S highlighted`, { size: 12, opacity: 0.55 })}
+  ${line(m.l, m.t + ih, m.l + iw, m.t + ih, { opacity: 0.25 })}
+  ${bars}`;
+
+  return svg({
+    w, h,
+    title: 'Distribution of final letters in Wordle answers',
+    desc: `Bar chart of how often each letter A to Z appears as the final letter of a Wordle answer, with S highlighted as an outlier low value.`,
+    body,
+  });
+}
+
+// ===========================================================================
+// 8. First vs last letter, diverging
+// ===========================================================================
+function chartFirstVsLast() {
+  const w = 800, h = 470;
+  const m = { t: 74, b: 34 };
+  const mid = w / 2;
+  const rowH = 14.4;
+
+  const first = {}, last = {};
+  for (const r of ANSWERS) {
+    const u = r.w.toUpperCase();
+    first[u[0]] = (first[u[0]] ?? 0) + 1;
+    last[u[4]] = (last[u[4]] ?? 0) + 1;
+  }
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const max = Math.max(...letters.flatMap((l) => [first[l] ?? 0, last[l] ?? 0]));
+  const half = mid - 46;
+
+  let rows = '';
+  letters.forEach((L, i) => {
+    const y = m.t + i * rowH;
+    const f = first[L] ?? 0, l = last[L] ?? 0;
+    const fw = (f / max) * half, lw = (l / max) * half;
+    const hot = L === 'S';
+    rows += rect(mid - 22 - fw, y, fw, rowH - 3.4, { fill: hot ? C.yellow : C.accent, opacity: hot ? 0.95 : 0.62, rx: 2 });
+    rows += rect(mid + 22, y, lw, rowH - 3.4, { fill: hot ? C.yellow : C.green, opacity: hot ? 0.95 : 0.62, rx: 2 });
+    rows += text(mid, y + rowH - 6, L, { size: 11, anchor: 'middle', mono: true, weight: hot ? 700 : 400, opacity: hot ? 1 : 0.65 });
+    if (hot) {
+      rows += text(mid - 26 - fw, y + rowH - 6, String(f), { size: 10.5, anchor: 'end', weight: 600 });
+      rows += text(mid + 26 + lw, y + rowH - 6, String(l), { size: 10.5, weight: 600 });
+    }
+  });
+
+  const body = `
+  ${text(24, 28, 'S opens words. S almost never closes them.', { size: 16, weight: 600 })}
+  ${text(24, 46, `Across ${ANSWERS.length.toLocaleString()} answers — the sharpest asymmetry in the alphabet`, { size: 12, opacity: 0.55 })}
+  ${text(mid - 30, 64, 'FIRST LETTER', { size: 10.5, anchor: 'end', opacity: 0.5, ls: '0.1em' })}
+  ${text(mid + 30, 64, 'LAST LETTER', { size: 10.5, opacity: 0.5, ls: '0.1em' })}
+  ${rows}`;
+
+  return svg({
+    w, h,
+    title: 'First letter versus last letter of Wordle answers',
+    desc: `A diverging bar chart comparing how often each letter starts versus ends a Wordle answer. S is highlighted: common as a first letter, almost absent as a last letter.`,
+    body,
+  });
+}
+
+// ---------------------------------------------------------------------------
+const charts = [
+  ['wordle-answer-database-cover.svg', coverPoolDepletion()],
+  ['pool-burndown.svg', chartPoolBurndown()],
+  ['repeat-timeline.svg', chartRepeatTimeline()],
+  ['repeats-by-year.svg', chartRepeatsByYear()],
+  ['wordle-plural-answers-cover.svg', coverPluralTrap()],
+  ['plural-funnel.svg', chartPluralFunnel()],
+  ['ending-letters.svg', chartEndingLetters()],
+  ['first-vs-last-letter.svg', chartFirstVsLast()],
+];
+
+let bytes = 0;
+for (const [name, content] of charts) {
+  writeFileSync(join(OUT, name), content);
+  bytes += content.length;
+  console.log(`  ${name.padEnd(38)} ${(content.length / 1024).toFixed(1)} KB`);
+}
+console.log(`\nWrote ${charts.length} charts, ${(bytes / 1024).toFixed(1)} KB total, from ${ANSWERS.length} archived answers (through #${LATEST.n}, ${LATEST.d}).`);
