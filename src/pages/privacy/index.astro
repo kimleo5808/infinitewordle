@@ -10,7 +10,7 @@ const keywords =
   'infinite wordle privacy, wordle privacy policy, no cookies, no tracking, local storage';
 
 const siteUrl = 'https://infinitewordle.net';
-const lastReviewed = '2026-05-26 (updated: Google Analytics 4 added)';
+const lastReviewed = '2026-08-14 (updated: Google AdSense advertising disclosure)';
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -41,10 +41,12 @@ const breadcrumbSchema = {
     <section class="section section--rule">
       <div class="container-prose">
         <p class="lead">
-          Short version: your game progress is stored only in your own
-          browser. We use Google Analytics 4 for aggregate visitor stats
-          (page views, country, device type) — this sets a small cookie
-          but does not identify you personally. The longer version follows.
+          Short version: your game progress is stored only in your own browser.
+          We use Google Analytics 4 for aggregate visitor stats, and Google
+          AdSense to serve the ads that pay for hosting. Both set cookies, and
+          Google may use cookies, web beacons, and your IP address to serve and
+          measure those ads. We never see who you are. The longer version
+          follows, including how to turn personalised ads off.
         </p>
       </div>
     </section>
@@ -54,9 +56,15 @@ const breadcrumbSchema = {
         <p class="section-meta">Section 01</p>
         <h2 class="section-h2">Information We Collect</h2>
         <p>
-          We do not collect personally identifying information of any kind.
-          The site does not have user accounts, login forms, email signups,
-          or contact forms.
+          We do not collect personally identifying information ourselves. The
+          site has no user accounts, no login, no email signup, and no contact
+          form — the only way to reach us is by writing to
+          <a href="mailto:contact@infinitewordle.net">contact@infinitewordle.net</a>,
+          and we keep those messages only as long as it takes to answer them.
+        </p>
+        <p>
+          Our advertising partner does collect data through this site. That is
+          covered in Section 03 below, and it is the part most worth reading.
         </p>
         <p>
           When you visit the site, our hosting provider (Cloudflare) records
@@ -75,9 +83,21 @@ const breadcrumbSchema = {
         <h2 class="section-h2">Cookies and Local Storage</h2>
         <p>
           <strong>Cookies.</strong> We do not set any first-party tracking
-          cookies of our own. Two third parties set cookies on this site:
+          cookies of our own. Three third parties set cookies on this site:
         </p>
         <ul class="features">
+          <li>
+            <strong>Google AdSense</strong> and its advertising partners set
+            cookies to serve ads, cap how often you see the same ad, and
+            measure whether an ad worked. Google's main advertising cookie is
+            <code>__gads</code> / <code>__gpi</code>; partners may set their
+            own. Google also uses <strong>web beacons</strong> (small
+            invisible pixels) and your <strong>IP address</strong> for the
+            same purposes. Google's use of advertising cookies is described in
+            its
+            <a href="https://policies.google.com/technologies/partner-sites" rel="nofollow noopener" target="_blank">How Google uses information from sites that use its services</a>
+            notice.
+          </li>
           <li>
             <strong>Google Analytics 4</strong> sets <code>_ga</code> and
             <code>_ga_*</code> cookies (typically 2-year expiry) to count
@@ -113,9 +133,10 @@ const breadcrumbSchema = {
           </li>
         </ul>
         <p>
-          None of this data leaves your browser. Clearing your browser data
-          will reset it. You will never be asked to opt in or accept
-          tracking, because there is none to accept.
+          None of the local-storage data leaves your browser, and clearing your
+          browser data resets it. The cookies listed above are a separate
+          matter — see Section 04 for how to switch off personalised
+          advertising.
         </p>
       </div>
     </section>
@@ -124,8 +145,18 @@ const breadcrumbSchema = {
       <div class="container-prose">
         <p class="section-meta">Section 03</p>
         <h2 class="section-h2">Third Parties</h2>
-        <p>The site contacts three third-party services:</p>
+        <p>The site contacts four third-party services:</p>
         <ul class="features">
+          <li>
+            <strong>Google AdSense</strong> (publisher ID
+            <code>ca-pub-7892203965442076</code>) serves the display ads that
+            pay for hosting. As a third-party vendor, Google uses cookies to
+            serve ads based on your prior visits to this and other websites.
+            Google and its partners may collect your IP address, device and
+            browser type, the pages you view here, and interactions with the
+            ads themselves. We receive only aggregate earnings and performance
+            figures — never data about an individual visitor.
+          </li>
           <li>
             <strong>Google Fonts</strong> serves the Fraunces display font
             on first visit. Google may log the font request as part of its
@@ -151,16 +182,8 @@ const breadcrumbSchema = {
         </ul>
         <p>
           We do not use Facebook Pixel, Microsoft Clarity, Hotjar, or any
-          other behavioural-tracking, session-replay, or remarketing
-          service. If we add ad monetisation in the future, this policy
-          will be updated and a standard ad-consent banner will appear for
-          users in jurisdictions that require one.
-        </p>
-        <p>
-          To opt out of Google Analytics across all sites, install the
-          official
-          <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">Google Analytics Opt-out Browser Add-on</a>
-          or enable "Do Not Track" / equivalent in your browser settings.
+          other behavioural-tracking or session-replay service, and we do not
+          build remarketing or audience lists from your activity here.
         </p>
       </div>
     </section>
@@ -168,12 +191,57 @@ const breadcrumbSchema = {
     <section class="section section--rule">
       <div class="container-prose">
         <p class="section-meta">Section 04</p>
-        <h2 class="section-h2">Children's Privacy</h2>
+        <h2 class="section-h2">Advertising and Your Choices</h2>
         <p>
-          The game is suitable for general audiences, including children, and
-          does not collect data of any kind. We do not knowingly process any
-          personal information of children under 13 because we do not
-          process any personal information of anyone.
+          Ads pay the hosting bill. That is the whole business model — there is
+          no paid tier, no data being sold, and nothing to sign up for. What
+          follows is what that means for you, and how to change it.
+        </p>
+
+        <h3 class="section-h3">Personalised advertising</h3>
+        <p>
+          Google may use the advertising cookies described above to show you
+          ads based on your prior visits to this and other sites. You can turn
+          this off for your Google account at any time:
+        </p>
+        <ul class="features">
+          <li>
+            Visit
+            <a href="https://myadcenter.google.com/" rel="nofollow noopener" target="_blank">Google My Ad Center</a>
+            to switch personalised ads off or adjust the topics you see.
+          </li>
+          <li>
+            Visit
+            <a href="https://optout.aboutads.info/" rel="nofollow noopener" target="_blank">aboutads.info</a>
+            or
+            <a href="https://www.youronlinechoices.com/" rel="nofollow noopener" target="_blank">Your Online Choices</a>
+            (EU/UK) to opt out of personalised advertising across many vendors
+            at once.
+          </li>
+          <li>
+            Blocking third-party cookies in your browser also stops
+            personalised ads here. The game itself keeps working — it does not
+            depend on cookies at all.
+          </li>
+        </ul>
+
+        <h3 class="section-h3">If you are in the EEA, UK, or Switzerland</h3>
+        <p>
+          Where consent is legally required before advertising cookies are set,
+          that consent is collected through a Google-certified consent
+          management platform before any personalised ad is served, and your
+          choice is remembered. You can change or withdraw it by clearing this
+          site's cookies and reloading the page. Google's
+          <a href="https://www.google.com/about/company/user-consent-policy/" rel="nofollow noopener" target="_blank">EU user consent policy</a>
+          sets out what is required of publishers, and the opt-out links above
+          work regardless of where you are.
+        </p>
+
+        <h3 class="section-h3">Analytics</h3>
+        <p>
+          To opt out of Google Analytics across all sites, install the official
+          <a href="https://tools.google.com/dlpage/gaoptout" rel="nofollow noopener" target="_blank">Google Analytics Opt-out Browser Add-on</a>,
+          or enable "Do Not Track" or the equivalent setting in your browser.
         </p>
       </div>
     </section>
@@ -181,13 +249,53 @@ const breadcrumbSchema = {
     <section class="section section--rule">
       <div class="container-prose">
         <p class="section-meta">Section 05</p>
+        <h2 class="section-h2">Children's Privacy</h2>
+        <p>
+          Infinite Wordle is a general-audience site. It is not directed at
+          children, we do not knowingly collect personal information from
+          children under 13, and we do not use this site's activity to build
+          audience profiles or target advertising at children.
+        </p>
+        <p>
+          If you believe a child has provided personal information through this
+          site, write to
+          <a href="mailto:contact@infinitewordle.net">contact@infinitewordle.net</a>
+          and we will delete it.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06</p>
+        <h2 class="section-h2">Your Rights and How to Reach Us</h2>
+        <p>
+          Depending on where you live, you may have the right to access,
+          correct, or delete personal data held about you, or to object to its
+          processing — for example under the GDPR in the EEA, the UK GDPR, or
+          the CCPA in California. Because we hold no account data, most such
+          requests are best directed at Google, which is the party actually
+          processing advertising data. We will help where we can.
+        </p>
+        <p>
+          For anything relating to this policy, write to
+          <a href="mailto:contact@infinitewordle.net">contact@infinitewordle.net</a>.
+          See the <a href="/contact/">contact page</a> for what else we can
+          help with.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07</p>
         <h2 class="section-h2">Changes to This Policy</h2>
         <p>
-          If we make material changes — for example, adding ad monetisation
-          or analytics — we will update the "Last reviewed" date at the top
-          of this page and call out the change in a visible notice on the
-          homepage for at least 30 days. We will not start collecting new
-          categories of data without notice.
+          If we make material changes — a new analytics or advertising
+          provider, or a new category of data — we will update the "Last
+          reviewed" date at the top of this page and call out the change in a
+          visible notice on the homepage for at least 30 days. We will not
+          start collecting new categories of data without notice.
         </p>
       </div>
     </section>

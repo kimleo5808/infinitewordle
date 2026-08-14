@@ -59,7 +59,11 @@ export default defineConfig({
         } else if (/^\/5-letter-words-(starting-with|ending-in)-[a-z]\/$/.test(path)) {
           priority = 0.6;
           changefreq = 'monthly';
-        } else if (path === '/how-to-play/' || path === '/about/') {
+        } else if (
+          path === '/how-to-play/' ||
+          path === '/about/' ||
+          path === '/contact/'
+        ) {
           priority = 0.5;
           changefreq = 'monthly';
         } else if (path === '/privacy/' || path === '/terms/') {
