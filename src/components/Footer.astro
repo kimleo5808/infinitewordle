@@ -1,11 +1,14 @@
 ---
-const now = new Date();
-const year = now.getFullYear();
-const lastUpdated = now.toLocaleDateString('en-US', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-});
+const year = new Date().getFullYear();
+
+// Trust/legal links live on the bottom bar rather than in the link grid — they
+// are the ones a reader (or a reviewer) goes looking for deliberately.
+const legalLinks = [
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+  { href: '/privacy/', label: 'Privacy Policy' },
+  { href: '/terms/', label: 'Terms of Use' },
+];
 
 const columns = [
   {
@@ -50,15 +53,6 @@ const columns = [
       { href: '/wordle-repeated-answers/', label: 'Repeated Answers' },
       { href: '/connections-answer-today/', label: 'Connections Answer' },
       { href: '/connections-hint-today/', label: 'Connections Hints' },
-    ],
-  },
-  {
-    title: 'Site',
-    links: [
-      { href: '/about/', label: 'About' },
-      { href: '/contact/', label: 'Contact' },
-      { href: '/privacy/', label: 'Privacy Policy' },
-      { href: '/terms/', label: 'Terms of Use' },
     ],
   },
 ];
@@ -107,15 +101,22 @@ const columns = [
       </div>
 
       <p class="site-footer__disclaimer">
-        Infinite Wordle is an independent word puzzle game inspired by the
-        Wordle game mechanic. It is not affiliated with, endorsed by, or
-        sponsored by The New York Times Company or the official Wordle game.
+        Infinite Wordle is an independent word puzzle game inspired by the Wordle
+        game mechanic.<br class="site-footer__break" />
+        It is not affiliated with, endorsed by, or sponsored by The New York Times
+        Company or the official Wordle game.
       </p>
 
       <div class="site-footer__meta">
         <span class="site-footer__copy">© {year} Infinite Wordle</span>
-        <span class="site-footer__sep" aria-hidden="true">·</span>
-        <span class="site-footer__updated">Last updated: {lastUpdated}</span>
+        {
+          legalLinks.map((l) => (
+            <>
+              <span class="site-footer__sep" aria-hidden="true">·</span>
+              <a href={l.href} class="site-footer__metalink">{l.label}</a>
+            </>
+          ))
+        }
       </div>
     </div>
   </div>
@@ -135,7 +136,7 @@ const columns = [
   /* === Link directory === */
   .site-footer__grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 32px 24px;
   }
 
@@ -210,11 +211,24 @@ const columns = [
   }
 
   .site-footer__disclaimer {
-    max-width: 540px;
+    /* Wide enough to fit the longer of the two sentences on one line, so the
+       break below lands between them rather than mid-clause. */
+    max-width: 780px;
     margin: 0;
     font-size: 13px;
     line-height: 1.65;
     color: var(--ink-muted);
+  }
+
+  /* Force the break at the sentence boundary on wide screens; below that let
+     the text wrap naturally, where two lines would not fit anyway. */
+  .site-footer__break {
+    display: none;
+  }
+  @media (min-width: 860px) {
+    .site-footer__break {
+      display: inline;
+    }
   }
 
   .site-footer__meta {
@@ -225,12 +239,24 @@ const columns = [
     justify-content: center;
   }
 
-  .site-footer__copy,
-  .site-footer__updated {
+  .site-footer__copy {
     margin: 0;
     font-size: 12px;
     color: var(--ink-muted);
     letter-spacing: 0.02em;
+  }
+
+  .site-footer__metalink {
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .site-footer__metalink:hover {
+    color: var(--ink);
+    text-decoration: underline;
   }
 
   .site-footer__sep {
