@@ -4,11 +4,13 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import WordListExplorer from '../../components/game/WordListExplorer.tsx';
 import {
+  ALL_PAIR_DATA,
   PAIR_ROLLOUT,
   getPairData,
   partnersForLetter,
   POOL_ANSWERS,
 } from '../../lib/wordlist';
+import { ARCHIVE_SIZE, buildPairNarrative } from '../../lib/wordlist-narrative';
 
 export function getStaticPaths() {
   return PAIR_ROLLOUT.map(({ x, y }) => ({
@@ -39,6 +41,19 @@ const yTop = topSlot(data.posY);
 const sampleStr = (arr: string[], n: number) => arr.slice(0, n).join(', ');
 const pct = (v: number) => Math.round((v / data.n) * 100);
 
+// Data-driven prose. Each page branches on its own numbers instead of filling
+// slots in one shared essay — see src/lib/wordlist-narrative.ts for why.
+const narrative = buildPairNarrative(data, ALL_PAIR_DATA);
+const history = narrative.archive;
+const recentHits = history.hits.slice(0, 12);
+
+const adjacentWords = data.words.filter((e) => {
+  const w = e.w.toLowerCase();
+  return w.includes(x + y) || w.includes(y + x);
+});
+const adjacentCount = adjacentWords.length;
+const adjacentSample = adjacentWords.slice(0, 6).map((e) => e.w).join(', ');
+
 const title = `5 Letter Words With ${X} and ${Y}`;
 const description = `All ${data.n} five-letter words with ${X} and ${Y} in any position, with ${data.m} Wordle answer words flagged. Filter, sort, and tap to play. Free, no signup.`;
 const keywords = `5 letter words with ${x} and ${y}, 5 letter words with ${x} and ${y} in them, 5 letter words containing ${x} and ${y}, wordle words with ${x} and ${y}`;
@@ -56,34 +71,62 @@ const itemListSchema = {
     .map((w, i) => ({ '@type': 'ListItem', position: i + 1, name: w })),
 };
 
+// FAQ is built from this pair's own data too. Which questions appear depends on
+// what the numbers support — a pair with 300 answer appearances gets a different
+// set from one that has never been the solution.
+const hitCount = history.hits.length;
+const newest = history.hits[0];
+const oldest = history.hits[hitCount - 1];
+
 const faqs = [
   {
     q: `How many 5-letter words have ${X} and ${Y}?`,
     a: `There are ${data.n} valid five-letter words that contain both ${X} and ${Y} in any position, and ${data.m} of them can be a Wordle answer. Turn on "Answers only" above to narrow the list to answer-eligible words.`,
   },
-  {
-    q: `What are the best 5-letter Wordle words with ${X} and ${Y}?`,
-    a: topOpener
-      ? `${data.openers.map((o) => o.w).join(', ')} are the strongest. ${topOpener.w} eliminates about ${topOpener.pct}% of the answer pool on average, so if you already have ${X} and ${Y} as yellow tiles, it both keeps them and rules out the most remaining words. See more <a href="/best-wordle-starting-words/">best Wordle starting words</a>.`
-      : `Words rich in other common letters tend to score highest here.`,
+  topOpener && {
+    q: `What is the best word to guess with ${X} and ${Y} confirmed?`,
+    a: `${topOpener.w} — it keeps both letters and still eliminates about ${topOpener.pct}% of the remaining answer pool. ${data.openers.map((o) => o.w).join(', ')} are the top three by that measure. See more <a href="/best-wordle-starting-words/">best Wordle starting words</a>.`,
   },
   {
     q: `Where do ${X} and ${Y} usually sit in these words?`,
-    a: `Across the ${data.n} words, ${X} most often lands in the ${xTop.ord} position (${xTop.count} words) and ${Y} in the ${yTop.ord} position (${yTop.count} words). When both are yellow, those are the squares to try first.`,
+    a: `${X} most often lands in the ${xTop.ord} position (${xTop.count} of ${data.n} words) and ${Y} in the ${yTop.ord} (${yTop.count}). ${
+      Math.max(xTop.count / data.n, yTop.count / data.n) >= 0.45
+        ? `That is a strong enough lean to guess on directly.`
+        : `Neither is dominant, so treat it as a tiebreaker rather than a rule.`
+    }`,
   },
-  {
-    q: `Which ${X}/${Y} words have actually been Wordle answers?`,
-    a: `${data.m} five-letter words with ${X} and ${Y} are in the answer pool${answerWords.length ? `, including ${sampleStr(answerWords, 6)}` : ''}. Browse the full <a href="/wordle-answers/">past Wordle answers</a> archive for more.`,
-  },
+  hitCount > 0
+    ? {
+        q: `Which ${X}/${Y} words have been Wordle answers?`,
+        a: `${hitCount} of them, out of ${ARCHIVE_SIZE} puzzles so far. The most recent was ${newest.w} (#${newest.n}) on ${newest.d}${
+          hitCount > 1 ? `, and the first was ${oldest.w} on ${oldest.d}` : ''
+        }. ${
+          history.unused.length
+            ? `${history.unused.length} answer-eligible ${history.unused.length === 1 ? 'word has' : 'words have'} never been used, including ${history.unused.slice(0, 4).join(', ')}.`
+            : `Every answer-eligible word on this list has already been used.`
+        } Browse the full <a href="/wordle-answers/">past Wordle answers</a> archive.`,
+      }
+    : {
+        q: `Has a word with ${X} and ${Y} ever been a Wordle answer?`,
+        a: `No. Across ${ARCHIVE_SIZE} puzzles, the daily Wordle has never landed on a word containing both ${X} and ${Y}${
+          data.m ? `, even though ${data.m} of these words are answer-eligible` : ''
+        }. Check the <a href="/wordle-answers/">full answer archive</a> to see what has come up instead.`,
+      },
   {
     q: `Do these words work in hard mode?`,
-    a: `Yes. Once ${X} and ${Y} show as present you must reuse them, so this is exactly your hard-mode candidate set. Favor the ${noRepeatCount} words with no repeated letters — see the <a href="/how-to-play/">how-to-play guide</a>.`,
+    a: `Yes. Once ${X} and ${Y} show as present you must reuse them, so this is exactly your hard-mode candidate set. ${noRepeatCount} of the ${data.n} words use five distinct letters and ${data.n - noRepeatCount} repeat one, which matters because hard mode will not let you drop a confirmed letter to test elsewhere — see the <a href="/how-to-play/">how-to-play guide</a>.`,
   },
   {
-    q: `How do I narrow this to my exact board?`,
-    a: `Add a third known letter to "Contains", drop grey letters into "Excludes", or tap a first-letter chip if you already know the opening. For a full clue-by-clue solve, send it to the <a href="/wordle-solver/">Wordle Solver</a>.`,
+    q: `Are there 5-letter words with ${X} and ${Y} next to each other?`,
+    a: adjacentCount
+      ? `${adjacentCount} of the ${data.n} words place ${X} and ${Y} in neighbouring squares${adjacentSample ? `: ${adjacentSample}${adjacentCount > 6 ? ', among others' : ''}` : ''}. The remaining ${data.n - adjacentCount} keep at least one square between them.`
+      : `No. In all ${data.n} words with ${X} and ${Y}, the two letters never sit side by side — there is always at least one square between them.`,
   },
-];
+  {
+    q: `How many ${X}/${Y} words have no repeated letters?`,
+    a: `${noRepeatCount} of the ${data.n}. Those are the ones that reveal the most board per guess, so they are the better probes early on. The other ${data.n - noRepeatCount} double up on some letter${twoVowelPlus ? `, and ${pct(twoVowelPlus)}% of the full list carries two or more vowels` : ''}. For a full clue-by-clue solve, send your board to the <a href="/wordle-solver/">Wordle Solver</a>.`,
+  },
+].filter(Boolean) as { q: string; a: string }[];
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -200,38 +243,15 @@ const breadcrumbSchema = {
       <div class="container-prose">
         <p class="section-meta">Section 01 · Overview</p>
         <h2 class="section-h2">How Many 5-Letter Words Have {X} and {Y}?</h2>
-        <p class="lead">
-          There are <strong>{data.n} valid five-letter words with {X} and {Y}</strong> in any
-          position, and <strong>{data.m}</strong> of them can be a Wordle answer.
-        </p>
-        <p>
-          This is the two-yellow-tiles moment: the board has told you both {X} and {Y} are in the
-          word, but not where. That is a strong clue — it usually cuts the field from thousands of
-          words to a few hundred — and the list above is every word that fits, so you can read the
-          candidates instead of guessing at placements.
-        </p>
+        <p class="lead">{narrative.scale}</p>
+        <p>{narrative.position}</p>
+        {narrative.adjacency && <p>{narrative.adjacency}</p>}
+        {narrative.vowels && <p>{narrative.vowels}</p>}
         <p>
           Green-dotted words are answer-eligible — the everyday vocabulary the daily puzzle actually
           draws from — while hollow-dotted words are valid guesses you can play but that will never be
           the solution. Flip on <strong>Answers only</strong> to focus on the {data.m} words that can
           truly win the board.
-        </p>
-        <h3 class="section-h3">Why two letters is such a strong clue</h3>
-        <p>
-          Each confirmed letter roughly halves the remaining answers, so two of them together leave a
-          short, workable list. Across these {data.n} words, <strong>{pct(twoVowelPlus)}%</strong>
-          carry at least two vowels, which tells you how much vowel coverage the rest of the word
-          usually needs. The real work now is placement, and that is where the position data below helps.
-        </p>
-        <p>
-          It also helps to know why this list is trustworthy. Every entry is drawn from the same
-          dictionary the games on this site run on: a hand-checked pool of common answers plus the wider
-          set of words the puzzle accepts as valid guesses. Proper nouns, abbreviations, and the most
-          obscure entries are kept out of the answer pool, which is why a green-dotted word here is a
-          genuine candidate for the daily solution rather than a dictionary curiosity that could never
-          appear. When you are choosing the guess you want to win on, that distinction between a safe
-          answer word and a mere legal guess is the whole game, and the list keeps both in view so you
-          never mistake one for the other.
         </p>
       </div>
     </section>
@@ -296,59 +316,57 @@ const breadcrumbSchema = {
       <div class="container-prose">
         <p class="section-meta">Section 03 · Browse</p>
         <h2 class="section-h2">The Full List, Grouped by First Letter</h2>
-        <p>
-          When you also know the opening letter, the first-letter chips above jump straight to that
-          group. Grouping this way mirrors the common case where a green tile has fixed square one and
-          you just need every {X}/{Y} word that starts there.
-        </p>
-        <h3 class="section-h3">Reading the list against your board</h3>
-        <p>
-          Everything is filterable in place. Add a third known letter to <strong>Contains</strong>,
-          drop a grey letter into <strong>Excludes</strong>, or set the <strong>Vowels</strong> count,
-          and the {data.n}-word list collapses to only the words your clues still allow. Sort by
-          <strong> Answers first</strong> to float the {data.m} answer-eligible words to the top, so the
-          words that can actually win are the ones you read first.
-        </p>
-        <p>
-          The order you apply those filters matters. Start with whatever the board has already given
-          you for free: a grey letter you can exclude usually removes more candidates than a contains
-          filter adds, because a single ruled-out letter can knock out a whole run of words at once.
-          Layer the vowel count on next if you can infer it, then use the first-letter chips only when
-          a green tile has genuinely fixed square one. Worked in that order, most boards collapse from
-          hundreds of candidates to a readable handful in two or three taps, and you are choosing a
-          guess from what remains rather than scrolling a list and hoping.
-        </p>
+        <p>{narrative.browse}</p>
       </div>
     </section>
 
     <section class="section section--rule">
       <div class="container-prose">
-        <p class="section-meta">Section 04 · Answer words</p>
+        <p class="section-meta">Section 04 · Answer history</p>
         <h2 class="section-h2">{X}/{Y} Words That Have Been Wordle Answers</h2>
-        {data.m > 0 ? (
+        <p class="lead">{narrative.historyProse}</p>
+
+        {recentHits.length > 0 && (
+          <div class="table-wrap">
+            <table class="ptable ptable--history">
+              <caption class="ptable__cap">
+                Most recent {X}/{Y} answers — {history.hits.length} total across {ARCHIVE_SIZE} puzzles
+              </caption>
+              <thead>
+                <tr><th>Puzzle</th><th>Date</th><th>Answer</th></tr>
+              </thead>
+              <tbody>
+                {recentHits.map((h) => (
+                  <tr>
+                    <td>#{h.n}</td>
+                    <td>{h.d}</td>
+                    <td class="ptable__word">{h.w}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {history.unused.length > 0 && (
           <>
+            <h3 class="section-h3">Never used as an answer</h3>
             <p>
-              Of the {data.n} words with {X} and {Y}, <strong>{data.m}</strong> sit in the answer pool
-              — the curated list of common words the daily puzzle can land on. When you are down to a
-              few candidates, the everyday word is almost always the safer bet.
-            </p>
-            <p>
-              A representative slice: <strong>{sampleStr(answerWords, 14)}</strong>
-              {answerWords.length > 14 ? ', and more.' : '.'} Toggle
-              <strong> Answers only</strong> above to see the complete answer-eligible set.
-            </p>
-            <h3 class="section-h3">Answer words vs valid-only guesses</h3>
-            <p>
-              The other {data.n - data.m} words are valid guesses the game accepts but never chooses as a
-              solution. They still make useful probes for placing {X} and {Y}, but when you guess to win,
-              a green-dotted answer word is the smarter pick.
+              {history.unused.length} answer-eligible {X}/{Y}{' '}
+              {history.unused.length === 1 ? 'word has' : 'words have'} never been the solution:{' '}
+              <strong>{sampleStr(history.unused, 18)}</strong>
+              {history.unused.length > 18 ? ', among others.' : '.'} The puzzle does not repeat
+              answers, so these are the ones still in play — see{' '}
+              <a href="/wordle-repeated-answers/">how repeats work</a> for the full picture.
             </p>
           </>
-        ) : (
+        )}
+
+        {data.m > 0 && (
           <p>
-            None of the {X}/{Y} words in our dictionary are in the answer pool, so while you can guess
-            them freely, the daily puzzle will not land on one. Use them as probes to place {X} and {Y}
-            rather than as attempts to win outright.
+            The other {data.n - data.m} words on this list are valid guesses the game accepts but never
+            chooses as a solution. They still make useful probes for placing {X} and {Y}, but when you
+            guess to win, a green-dotted answer word is the smarter pick.
           </p>
         )}
       </div>
@@ -378,20 +396,10 @@ const breadcrumbSchema = {
             </tbody>
           </table>
         </div>
-        <h3 class="section-h3">Turning position odds into a guess</h3>
         <p>
-          {X} most often lands in the {xTop.ord} square and {Y} in the {yTop.ord} square, so a
-          candidate that places them there is statistically the safer opening bet. When two candidates
-          feel equal, let the busier square break the tie rather than guessing blind.
-        </p>
-        <p>
-          Position odds are most valuable early, when you have the two letters but no green tiles to
-          anchor them. Play a candidate that seats each letter in its busiest square, and one of two
-          good things happens: either a tile turns green and you have locked a position, or it turns
-          yellow again and you have eliminated the single most likely slot in one move. Both outcomes
-          shrink the list faster than a random placement would. Once a couple of positions are fixed,
-          the table matters less and the filters above take over, because the remaining candidates are
-          few enough to read directly.
+          Play a candidate that seats each letter in its busiest square and one of two good things
+          happens: a tile turns green and you have locked a position, or it turns yellow again and you
+          have eliminated the single most likely slot in one move.
         </p>
       </div>
     </section>
@@ -400,41 +408,33 @@ const breadcrumbSchema = {
       <div class="container-prose">
         <p class="section-meta">Section 06 · Strategy</p>
         <h2 class="section-h2">How to Use These Words to Win Wordle</h2>
-        <p>
-          A word list only helps if you turn it into better guesses. Here is how strong players work a
-          two-letter clue like {X} and {Y}:
-        </p>
         <ul class="features">
           <li>
-            <strong>Place the busiest square first.</strong> Use the position table above — put {X} and
-            {Y} in their most common slots before trying rarer placements.
+            <strong>Lead with the busiest square.</strong> {X} in slot {xTop.slot} covers {xTop.count}{' '}
+            of these {data.n} words and {Y} in slot {yTop.slot} covers {yTop.count} — try that shape
+            before rarer placements.
           </li>
           <li>
-            <strong>Match the clues, don't memorize.</strong> Use the contains and excludes filters to
-            mirror your board — the list collapses to real candidates instantly.
+            <strong>Favor distinct letters early.</strong> {noRepeatCount} of the {data.n} words here
+            use five different letters and {data.n - noRepeatCount} repeat one.
           </li>
-          <li>
-            <strong>Prefer answer words when guessing for the win.</strong> If you think you know it,
-            pick a green-dotted word; save valid-only words for probing placements.
-          </li>
-          <li>
-            <strong>Spend a guess on coverage when stuck.</strong> With many candidates left, a word
-            that tests new high-frequency letters often beats guessing one directly — the same logic the
-            <a href="/wordle-solver/"> Wordle Solver</a> uses.
-          </li>
-          <li>
-            <strong>Mind repeats and vowels.</strong> Early on, favor the {noRepeatCount} words here with
-            five distinct letters; they reveal more of the board per guess.
-          </li>
-          <li>
-            <strong>Keep one guess in reserve.</strong> If you have the letters but not the order, spend a
-            guess that rearranges {X} and {Y} rather than repeating a near-miss.
-          </li>
+          {narrative.doubles && (
+            <li>
+              <strong>Then check for repeats.</strong> {narrative.doubles}
+            </li>
+          )}
+          {history.unused.length > 0 && (
+            <li>
+              <strong>Bet on an unused word.</strong> Wordle never repeats an answer, so the{' '}
+              {history.unused.length} never-used {X}/{Y}{' '}
+              {history.unused.length === 1 ? 'word' : 'words'} above{' '}
+              {history.unused.length === 1 ? 'is' : 'are'} the only{' '}
+              {history.unused.length === 1 ? 'one' : 'ones'} still eligible.
+            </li>
+          )}
         </ul>
         <p>
-          None of this requires memorizing word lists. Treat the list as a thinking aid rather than an
-          answer key — it does the recall so your attention stays on placement and logic. Want more? The
-          {' '}<a href="/how-to-play/">how-to-play guide</a> breaks down full strategy, and you can
+          Full strategy lives in the <a href="/how-to-play/">how-to-play guide</a>, and you can
           practice any time on the <a href="/">unlimited Wordle board</a>.
         </p>
       </div>
@@ -470,24 +470,30 @@ const breadcrumbSchema = {
           </a>
           <a class="related-card" href={`/5-letter-words-with-${x}/`}>
             <span class="related-card__title">All {X} Words</span>
-            <p class="related-card__body">Every five-letter word containing {X}, with answer words flagged.</p>
+            <p class="related-card__body">
+              Drop the {Y} requirement and the list widens well past these {data.n}.
+            </p>
             <span class="related-card__cta">Browse →</span>
           </a>
           <a class="related-card" href={`/5-letter-words-with-${y}/`}>
             <span class="related-card__title">All {Y} Words</span>
-            <p class="related-card__body">Every five-letter word containing {Y}, filterable and playable.</p>
+            <p class="related-card__body">
+              Every five-letter word carrying {Y}, whether or not {X} is in it.
+            </p>
             <span class="related-card__cta">Browse →</span>
           </a>
-          <a class="related-card" href="/">
-            <span class="related-card__title">Play 5-Letter Wordle</span>
-            <p class="related-card__body">Unlimited classic boards — no daily limit, no signup.</p>
-            <span class="related-card__cta">Play →</span>
+          <a class="related-card" href="/wordle-answers/">
+            <span class="related-card__title">Past Wordle Answers</span>
+            <p class="related-card__body">
+              All {ARCHIVE_SIZE} solutions so far, including the {history.hits.length} with {X} and {Y}.
+            </p>
+            <span class="related-card__cta">Browse →</span>
           </a>
         </div>
         <p class="related-note">
           Browse the full <a href="/words/">word-list hub</a>, rank the
-          {' '}<a href="/best-wordle-starting-words/">best starting words</a>, or check
-          {' '}<a href="/wordle-answers/">past Wordle answers</a>.
+          {' '}<a href="/best-wordle-starting-words/">best starting words</a>, or play an
+          {' '}<a href="/">unlimited board</a>.
         </p>
       </div>
     </section>
@@ -581,6 +587,18 @@ const breadcrumbSchema = {
   .ptable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
   .ptable td { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
   .ptable td:first-child { color: var(--ink); font-family: var(--font-mono); letter-spacing: 0.06em; }
+
+  /* Answer-history table — every row is unique to this letter pair. */
+  .ptable__cap {
+    caption-side: top; text-align: left; padding: 0 0 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+  .ptable--history td { font-variant-numeric: tabular-nums; }
+  .ptable__word {
+    font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.08em;
+    color: var(--color-game-correct);
+  }
 
   .related-note { font-size: 14px; color: var(--ink-muted); margin-top: 16px; }
   .related-note a { color: var(--accent); }

@@ -112,6 +112,9 @@ export const ALL_COMBOS: { start: string; end: string }[] = Object.values(COMBOS
   .map((c) => ({ start: c.start, end: c.end }))
   .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
 
+/** Full records for every combo — see ALL_PAIR_DATA. Build-time only. */
+export const ALL_COMBO_DATA: ComboData[] = Object.values(COMBOS);
+
 /** Which (start,end) pairs are built now — the full pruned set (>= 8 words). */
 export const COMBO_ROLLOUT: { start: string; end: string }[] = ALL_COMBOS;
 
@@ -172,6 +175,10 @@ export function getPairData(a: string, b: string): PairData {
 export const ALL_PAIRS: { x: string; y: string }[] = Object.values(PAIRS)
   .map((p) => ({ x: p.x, y: p.y }))
   .sort((a, b) => a.x.localeCompare(b.x) || a.y.localeCompare(b.y));
+
+/** Full records for every pair — the narrative layer needs the whole set to
+ *  work out where a given pair sits in the size distribution. Build-time only. */
+export const ALL_PAIR_DATA: PairData[] = Object.values(PAIRS);
 
 /** Which pairs are built now — the full pruned set. */
 export const PAIR_ROLLOUT: { x: string; y: string }[] = ALL_PAIRS;

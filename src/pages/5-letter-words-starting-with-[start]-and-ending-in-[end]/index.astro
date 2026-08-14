@@ -4,12 +4,14 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import WordListExplorer from '../../components/game/WordListExplorer.tsx';
 import {
+  ALL_COMBO_DATA,
   COMBO_ROLLOUT,
   getComboData,
   endingsForStart,
   startsForEnding,
   POOL_ANSWERS,
 } from '../../lib/wordlist';
+import { ARCHIVE_SIZE, buildComboNarrative } from '../../lib/wordlist-narrative';
 
 export function getStaticPaths() {
   return COMBO_ROLLOUT.map(({ start, end }) => ({
@@ -38,6 +40,12 @@ const sampleStr = (arr: string[], n: number) => arr.slice(0, n).join(', ');
 // most common ending vowel inside the middle: how many words have a vowel in
 // slot 2/3/4 is implicit — surface the count with 2+ vowels as the headline fact
 const pct = (x: number) => Math.round((x / data.n) * 100);
+
+// Data-driven prose — each page branches on its own numbers rather than filling
+// slots in one shared essay. See src/lib/wordlist-narrative.ts.
+const narrative = buildComboNarrative(data, ALL_COMBO_DATA);
+const history = narrative.archive;
+const recentHits = history.hits.slice(0, 12);
 
 const title = `5 Letter Words Starting With ${S} and Ending in ${E}`;
 const description = `All ${data.n} five-letter words starting with ${S} and ending in ${E}, with ${data.m} Wordle answer words flagged. Filter the ${S}···${E} pattern, sort, and tap to play. Free, no signup.`;
@@ -69,23 +77,42 @@ const faqs = [
       ? `${data.openers.map((o) => o.w).join(', ')} are the strongest. ${topOpener.w} eliminates about ${topOpener.pct}% of the answer pool on average, so if a clue has already fixed ${S} and ${E}, guessing ${topOpener.w} both tests the pattern and rules out the most remaining words. See more <a href="/best-wordle-starting-words/">best Wordle starting words</a>.`
       : `Few answer words fit ${S}···${E}, so words rich in common letters elsewhere tend to score higher.`,
   },
-  {
-    q: `Which ${S} to ${E} words have actually been Wordle answers?`,
-    a: `${data.m} five-letter words starting with ${S} and ending in ${E} are in the answer pool${answerWords.length ? `, including ${sampleStr(answerWords, 6)}` : ''}. These are the everyday words the daily game draws from — safer bets than obscure entries. Browse the full <a href="/wordle-answers/">past Wordle answers</a> archive for more.`,
-  },
+  history.hits.length > 0
+    ? {
+        q: `Which ${S} to ${E} words have been Wordle answers?`,
+        a: `${history.hits.length} of them, across ${ARCHIVE_SIZE} puzzles. The most recent was ${history.hits[0]!.w} (#${history.hits[0]!.n}) on ${history.hits[0]!.d}${
+          history.hits.length > 1
+            ? `, and the first was ${history.hits[history.hits.length - 1]!.w} on ${history.hits[history.hits.length - 1]!.d}`
+            : ''
+        }. ${
+          history.unused.length
+            ? `${history.unused.length} answer-eligible ${pattern} ${history.unused.length === 1 ? 'word has' : 'words have'} never come up, including ${sampleStr(history.unused, 4)}.`
+            : `Every answer-eligible ${pattern} word has already been used.`
+        } Browse the full <a href="/wordle-answers/">past Wordle answers</a> archive.`,
+      }
+    : {
+        q: `Has a ${pattern} word ever been a Wordle answer?`,
+        a: `No. In ${ARCHIVE_SIZE} puzzles the daily Wordle has never landed on a word starting with ${S} and ending in ${E}${
+          data.m ? `, despite ${data.m} of them being answer-eligible` : ''
+        }. See the <a href="/wordle-answers/">full answer archive</a> for what has come up instead.`,
+      },
   {
     q: `Do these ${pattern} words work in hard mode?`,
-    a: `Yes. Every word here is an accepted guess, and once ${S} and ${E} are green you must keep them, so this list is exactly your hard-mode candidate set. Favor the ${noRepeatCount} words with no repeated letters to reveal more of the board — see the <a href="/how-to-play/">how-to-play guide</a>.`,
+    a: `Yes. Once ${S} and ${E} are green you must keep them, so this list is exactly your hard-mode candidate set. ${noRepeatCount} of the ${data.n} words use five distinct letters and ${data.n - noRepeatCount} repeat one — worth knowing, because hard mode will not let you drop a confirmed letter to probe elsewhere. See the <a href="/how-to-play/">how-to-play guide</a>.`,
+  },
+  topSecond && {
+    q: `What is the most common second letter in ${pattern} words?`,
+    a: `${topSecond.l} — ${S}${topSecond.l} accounts for ${topSecond.count} of the ${data.n} words (${pct(topSecond.count)}%)${
+      data.seconds[1]
+        ? `, ahead of ${S}${data.seconds[1].l} with ${data.seconds[1].count}`
+        : ''
+    }. With both ends already green, square two is usually the tile worth testing first.`,
   },
   {
-    q: `Is this the full list or a filtered one?`,
-    a: `It is the full set of ${data.n} valid ${S}···${E} guesses from the same dictionary the games on this site run on. Use the "Answers only" toggle to collapse it to the ${data.m} answer-eligible words, or browse the wider <a href="/words/">word-list hub</a>.`,
+    q: `How many vowels do ${pattern} words usually have?`,
+    a: `${pct(twoVowelPlus)}% of these ${data.n} words carry two or more vowels — ${data.vowels['2']} have exactly two and ${data.vowels['3']} have three or more, against ${data.vowels['1']} with one or fewer. With ${S} and ${E} already fixed, that tells you how much vowel room the three middle squares still need. For a full clue-by-clue solve, send your board to the <a href="/wordle-solver/">Wordle Solver</a>.`,
   },
-  {
-    q: `How do I narrow ${pattern} to my exact board?`,
-    a: `Add any yellow letter to "Contains", drop grey letters into "Excludes", or tap a second-letter chip to fix the ${S}_ opening — the list collapses to real candidates instantly. For a full clue-by-clue solve, send it to the <a href="/wordle-solver/">Wordle Solver</a>.`,
-  },
-];
+].filter(Boolean) as { q: string; a: string }[];
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -208,30 +235,14 @@ const mastheadTiles = [S, '', '', '', E];
       <div class="container-prose">
         <p class="section-meta">Section 01 · Overview</p>
         <h2 class="section-h2">How Many 5-Letter Words Start With {S} and End in {E}?</h2>
-        <p class="lead">
-          There are <strong>{data.n} valid five-letter words starting with {S} and ending in {E}</strong>,
-          and <strong>{data.m}</strong> of them can be a Wordle answer.
-        </p>
-        <p>
-          When two tiles are already locked — a green {S} on the first square and a green {E} on the
-          last — the puzzle stops being about the whole word and becomes about the three squares in
-          the middle. That is exactly what this page is built for: the list above is every word that
-          fits the <strong>{S} _ _ _ {E}</strong> shape, so you can read the remaining candidates
-          instead of guessing blind.
-        </p>
+        <p class="lead">{narrative.scale}</p>
+        {narrative.second && <p>{narrative.second}</p>}
+        {narrative.vowels && <p>{narrative.vowels}</p>}
         <p>
           Green-dotted words are answer-eligible — the everyday vocabulary the daily puzzle actually
           draws from — while hollow-dotted words are valid guesses you can play but that will never be
           the solution. Flip on <strong>Answers only</strong> to focus on the {data.m} words that could
           truly win the board.
-        </p>
-        <h3 class="section-h3">The {pattern} pattern at a glance</h3>
-        <p>
-          With the first and last letters fixed, the three middle squares carry all the information
-          left in the puzzle. Across these {data.n} words, <strong>{pct(twoVowelPlus)}%</strong> hold
-          at least two vowels, which tells you the middle almost always needs at least one more vowel
-          beyond any that {S} or {E} imply. Knowing that up front stops you wasting a guess on an
-          impossible consonant cluster.
         </p>
       </div>
     </section>
@@ -286,58 +297,57 @@ const mastheadTiles = [S, '', '', '', E];
       <div class="container-prose">
         <p class="section-meta">Section 03 · Browse</p>
         <h2 class="section-h2">The Full List, Grouped by Second Letter</h2>
-        <p>
-          The second letter — the square right after {S} — is the first middle tile you usually pin
-          down. The chips above jump straight to that group: {topSecond ? `${S}${topSecond.l} alone holds ${topSecond.count} words, ` : ''}
-          and grouping this way mirrors the real moment in a game where you have locked {S}_ and need
-          every candidate that fits.
-        </p>
-        <h3 class="section-h3">Reading the list against your board</h3>
-        <p>
-          Everything is filterable in place. Add a known yellow letter to <strong>Contains</strong>,
-          drop a grey letter into <strong>Excludes</strong>, or set the <strong>Vowels</strong> count,
-          and the {data.n}-word list collapses to only the words your clues still allow. Sort by
-          <strong> Answers first</strong> to float the {data.m} answer-eligible words to the top.
-        </p>
-        <p>
-          The order the game reveals its clues matters here. On a {S}···{E} board you often lock the
-          two end tiles early and spend the middle guesses narrowing three unknowns at once. Grouping
-          by the second letter turns that into a two-step read: pick the {S}-group that matches your
-          yellow tile, then scan the shortlist for a word whose remaining two squares fit the rest of
-          your clues. It is far faster than scrolling one long alphabetical column, and it keeps every
-          candidate that fits {S} _ _ _ {E} in view instead of the handful you happen to remember.
-        </p>
+        <p>{narrative.browse}</p>
       </div>
     </section>
 
     <section class="section section--rule">
       <div class="container-prose">
-        <p class="section-meta">Section 04 · Answer words</p>
+        <p class="section-meta">Section 04 · Answer history</p>
         <h2 class="section-h2">{S}···{E} Words That Have Been Wordle Answers</h2>
-        {data.m > 0 ? (
+        <p class="lead">{narrative.historyProse}</p>
+
+        {recentHits.length > 0 && (
+          <div class="table-wrap">
+            <table class="ptable ptable--history">
+              <caption class="ptable__cap">
+                Most recent {pattern} answers — {history.hits.length} total across {ARCHIVE_SIZE} puzzles
+              </caption>
+              <thead>
+                <tr><th>Puzzle</th><th>Date</th><th>Answer</th></tr>
+              </thead>
+              <tbody>
+                {recentHits.map((h) => (
+                  <tr>
+                    <td>#{h.n}</td>
+                    <td>{h.d}</td>
+                    <td class="ptable__word">{h.w}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {history.unused.length > 0 && (
           <>
+            <h3 class="section-h3">Never used as an answer</h3>
             <p>
-              Of the {data.n} words that fit {S} _ _ _ {E}, <strong>{data.m}</strong> sit in the answer
-              pool — the curated list of common words the daily puzzle can land on. When you are down
-              to a few candidates, the everyday word is almost always the safer bet over the obscure one.
-            </p>
-            <p>
-              A representative slice: <strong>{sampleStr(answerWords, 14)}</strong>
-              {answerWords.length > 14 ? ', and more.' : '.'} Toggle
-              <strong> Answers only</strong> above to see the complete answer-eligible set.
-            </p>
-            <h3 class="section-h3">Answer words vs valid-only guesses</h3>
-            <p>
-              The other {data.n - data.m} words are valid guesses the game accepts but will never
-              choose as a solution. They are still useful as probes — words you play to expose new
-              letters — but when you are guessing to win, a green-dotted answer word is the smarter pick.
+              {history.unused.length} answer-eligible {pattern}{' '}
+              {history.unused.length === 1 ? 'word has' : 'words have'} never been the solution:{' '}
+              <strong>{sampleStr(history.unused, 18)}</strong>
+              {history.unused.length > 18 ? ', among others.' : '.'} Wordle does not repeat answers,
+              so these are the ones still in play — see{' '}
+              <a href="/wordle-repeated-answers/">how repeats work</a> for the full picture.
             </p>
           </>
-        ) : (
+        )}
+
+        {data.m > 0 && (
           <p>
-            None of the {S}···{E} words in our dictionary are in the answer pool, so while you can
-            guess them freely, the daily puzzle will not land on one. Use them as probes to expose
-            middle letters rather than as attempts to win outright.
+            The other {data.n - data.m} words are valid guesses the game accepts but will never choose
+            as a solution. They are still useful as probes — words you play to expose new letters — but
+            when you are guessing to win, a green-dotted answer word is the smarter pick.
           </p>
         )}
       </div>
@@ -376,12 +386,6 @@ const mastheadTiles = [S, '', '', '', E];
             </tbody>
           </table>
         </div>
-        <h3 class="section-h3">Using the middle vowel as a tiebreaker</h3>
-        <p>
-          When two candidates feel equally likely, the vowel table usually breaks the tie: the middle
-          slot most often carries an A, O, or E, so a candidate built on a common middle vowel is the
-          safer guess than one leaning on a rare consonant run.
-        </p>
       </div>
     </section>
 
@@ -389,41 +393,30 @@ const mastheadTiles = [S, '', '', '', E];
       <div class="container-prose">
         <p class="section-meta">Section 06 · Strategy</p>
         <h2 class="section-h2">How to Use These Words to Win Wordle</h2>
-        <p>
-          A word list only helps if you turn it into better guesses. Here is how strong players work a
-          fixed-pattern list like {S} _ _ _ {E}:
-        </p>
         <ul class="features">
+          {topSecond && (
+            <li>
+              <strong>Pin the second letter first.</strong> The square after {S} splits the list
+              fastest — {S}{topSecond.l} alone accounts for {topSecond.count} of the {data.n}{' '}
+              candidates, so fixing that tile drops most of the rest.
+            </li>
+          )}
           <li>
-            <strong>Match the clues, don't memorize.</strong> Use the contains and excludes filters to
-            mirror your board — the list collapses to real candidates instantly.
+            <strong>Favor distinct letters early.</strong> {noRepeatCount} of the {data.n} words here
+            use five different letters and {data.n - noRepeatCount} repeat one.
           </li>
-          <li>
-            <strong>Prefer answer words when guessing for the win.</strong> If you think you know it,
-            pick a green-dotted word; save valid-only words for probing new middle letters.
-          </li>
-          <li>
-            <strong>Spend a guess on coverage, not a long shot.</strong> With several candidates left,
-            a word that tests new high-frequency middle letters often beats guessing one candidate
-            directly — the same logic the <a href="/wordle-solver/">Wordle Solver</a> uses.
-          </li>
-          <li>
-            <strong>Mind repeats and vowels.</strong> Early on, favor the {noRepeatCount} words here
-            with five distinct letters; they reveal more of the board per guess.
-          </li>
-          <li>
-            <strong>Pin the second letter first.</strong> The square after {S} splits the list fastest —
-            fix it with a yellow or green tile and most of the {data.n} candidates fall away.
-          </li>
-          <li>
-            <strong>Keep one guess in reserve.</strong> If you have the letters but not the order, spend
-            a guess that rearranges the middle rather than repeating a near-miss.
-          </li>
+          {history.unused.length > 0 && (
+            <li>
+              <strong>Bet on an unused word.</strong> Wordle never repeats an answer, so the{' '}
+              {history.unused.length} never-used {pattern}{' '}
+              {history.unused.length === 1 ? 'word' : 'words'} above{' '}
+              {history.unused.length === 1 ? 'is' : 'are'} the only{' '}
+              {history.unused.length === 1 ? 'one' : 'ones'} still eligible.
+            </li>
+          )}
         </ul>
         <p>
-          None of this requires memorizing word lists. Treat the list as a thinking aid rather than an
-          answer key — it does the recall so your attention stays on the logic. Want more? The
-          {' '}<a href="/how-to-play/">how-to-play guide</a> breaks down full strategy, and you can
+          Full strategy lives in the <a href="/how-to-play/">how-to-play guide</a>, and you can
           practice any time on the <a href="/">unlimited Wordle board</a>.
         </p>
       </div>
@@ -459,18 +452,24 @@ const mastheadTiles = [S, '', '', '', E];
           </a>
           <a class="related-card" href={`/5-letter-words-starting-with-${start}/`}>
             <span class="related-card__title">All {S} Words</span>
-            <p class="related-card__body">Every five-letter word starting with {S}, filterable and playable.</p>
+            <p class="related-card__body">
+              Free the last square and the {S} list runs far past these {data.n}.
+            </p>
             <span class="related-card__cta">Browse →</span>
           </a>
           <a class="related-card" href={`/5-letter-words-ending-in-${end}/`}>
             <span class="related-card__title">Words Ending in {E}</span>
-            <p class="related-card__body">Every five-letter word ending in {E}, with answer words flagged.</p>
+            <p class="related-card__body">
+              Every five-letter word closing on {E}, whatever it opens with.
+            </p>
             <span class="related-card__cta">Browse →</span>
           </a>
-          <a class="related-card" href="/">
-            <span class="related-card__title">Play 5-Letter Wordle</span>
-            <p class="related-card__body">Unlimited classic boards — no daily limit, no signup.</p>
-            <span class="related-card__cta">Play →</span>
+          <a class="related-card" href="/wordle-answers/">
+            <span class="related-card__title">Past Wordle Answers</span>
+            <p class="related-card__body">
+              All {ARCHIVE_SIZE} solutions so far, including the {history.hits.length} matching {pattern}.
+            </p>
+            <span class="related-card__cta">Browse →</span>
           </a>
         </div>
         <p class="related-note">
@@ -575,6 +574,18 @@ const mastheadTiles = [S, '', '', '', E];
   .ptable th { font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 600; }
   .ptable td { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
   .ptable td:first-child { color: var(--ink); font-family: var(--font-mono); letter-spacing: 0.06em; }
+
+  /* Answer-history table — every row is unique to this start/end shape. */
+  .ptable__cap {
+    caption-side: top; text-align: left; padding: 0 0 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+  .ptable--history td { font-variant-numeric: tabular-nums; }
+  .ptable__word {
+    font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.08em;
+    color: var(--color-game-correct);
+  }
 
   .related-note { font-size: 14px; color: var(--ink-muted); margin-top: 16px; }
   .related-note a { color: var(--accent); }
