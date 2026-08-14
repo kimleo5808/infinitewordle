@@ -11,7 +11,7 @@ import {
   startsForEnding,
   POOL_ANSWERS,
 } from '../../lib/wordlist';
-import { ARCHIVE_SIZE, buildComboNarrative } from '../../lib/wordlist-narrative';
+import { ARCHIVE_SIZE, REPEATS, buildComboNarrative } from '../../lib/wordlist-narrative';
 
 export function getStaticPaths() {
   return COMBO_ROLLOUT.map(({ start, end }) => ({
@@ -336,8 +336,10 @@ const mastheadTiles = [S, '', '', '', E];
               {history.unused.length} answer-eligible {pattern}{' '}
               {history.unused.length === 1 ? 'word has' : 'words have'} never been the solution:{' '}
               <strong>{sampleStr(history.unused, 18)}</strong>
-              {history.unused.length > 18 ? ', among others.' : '.'} Wordle does not repeat answers,
-              so these are the ones still in play — see{' '}
+              {history.unused.length > 18 ? ', among others.' : '.'} Wordle avoided repeats entirely
+              for its first 1,688 puzzles and only began reusing old answers in{' '}
+              {REPEATS.sinceLabel} — {REPEATS.count} times so far. An unused word is still the
+              likelier bet, just no longer a certainty; see{' '}
               <a href="/wordle-repeated-answers/">how repeats work</a> for the full picture.
             </p>
           </>
@@ -407,11 +409,11 @@ const mastheadTiles = [S, '', '', '', E];
           </li>
           {history.unused.length > 0 && (
             <li>
-              <strong>Bet on an unused word.</strong> Wordle never repeats an answer, so the{' '}
+              <strong>Lean toward an unused word.</strong> Repeats stayed at zero until{' '}
+              {REPEATS.sinceLabel} and number just {REPEATS.count} in {ARCHIVE_SIZE} puzzles, so the{' '}
               {history.unused.length} never-used {pattern}{' '}
               {history.unused.length === 1 ? 'word' : 'words'} above{' '}
-              {history.unused.length === 1 ? 'is' : 'are'} the only{' '}
-              {history.unused.length === 1 ? 'one' : 'ones'} still eligible.
+              {history.unused.length === 1 ? 'remains' : 'remain'} the stronger bet.
             </li>
           )}
         </ul>

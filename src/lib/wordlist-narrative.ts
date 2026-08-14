@@ -81,6 +81,39 @@ export function matchHistory(words: WordEntry[]): AnswerHistory {
 
 export const ARCHIVE_SIZE = ANSWERS.length;
 
+/** Repeat statistics, computed rather than asserted.
+ *
+ *  Wordle went 1,688 puzzles without ever reusing a word, then started in
+ *  February 2026 — the first repeat was CIGAR, which had also been puzzle #0.
+ *  Pages must not claim answers "never repeat": that contradicts the archive
+ *  and /wordle-repeated-answers/. */
+function computeRepeats() {
+  const seen = new Map<string, AnswerRow>();
+  const repeats: { w: string; first: AnswerRow; again: AnswerRow }[] = [];
+  for (const r of ANSWERS) {
+    const w = r.w.toUpperCase();
+    const prior = seen.get(w);
+    if (prior) repeats.push({ w, first: prior, again: r });
+    else seen.set(w, r);
+  }
+  repeats.sort((a, b) => a.again.n - b.again.n);
+  return {
+    count: repeats.length,
+    /** Date of the first-ever repeat, or null if none. */
+    firstRepeatDate: repeats[0]?.again.d ?? null,
+    /** Month label like "February 2026" for prose. */
+    sinceLabel: repeats[0]
+      ? new Date(repeats[0].again.d + 'T00:00:00Z').toLocaleDateString('en-US', {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
+      : null,
+  };
+}
+
+export const REPEATS = computeRepeats();
+
 // ---------------------------------------------------------------------------
 // Percentile baselines — let each page say where it sits relative to its peers.
 // ---------------------------------------------------------------------------
