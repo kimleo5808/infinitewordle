@@ -1906,5 +1906,6 @@
   {"n":1908,"d":"2026-09-09","w":"BURST"},
   {"n":1909,"d":"2026-09-10","w":"DRYLY"},
   {"n":1910,"d":"2026-09-11","w":"ASTER"},
-  {"n":1911,"d":"2026-09-12","w":"NIFTY"}
+  {"n":1911,"d":"2026-09-12","w":"NIFTY"},
+  {"n":1912,"d":"2026-09-13","w":"FOCUS","m":"A point at which reflected or refracted rays of light converge."}
 ]
