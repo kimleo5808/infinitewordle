@@ -252,7 +252,7 @@ URL 为暂定,以各页 SEO 方案的关键词调研为准。
 - [ ] 屏蔽词表扩展到 3、8–11 字母
 - [ ] 生成 3、8、9、10、11 字母词库 + 人工抽查
 - [x] `/8-letter-wordle/`(2026-10-27 实现,待部署)
-- [ ] (插队)`/word-search/` + 圣诞主题页,见第三批
+- [x] (插队)`/word-search/` + `/word-search/christmas/`(2026-10-27 实现,待部署;方案见 `SEO_WORDSEARCH_PLAN.md` / `UI_WORDSEARCH_PLAN.md`)
 - [ ] `/9-letter-wordle/`
 - [ ] `/10-letter-wordle/`
 - [ ] `/11-letter-wordle/`
@@ -269,7 +269,7 @@ URL 为暂定,以各页 SEO 方案的关键词调研为准。
 
 ### 第三批: 新词库品类
 
-- [ ] `/word-search/` + 圣诞主题页(截止 2026-11-30)
+- [x] `/word-search/` + 圣诞主题页(截止 2026-11-30)— 已实现,见上
 - [ ] 其他主题页(上线时 ≤ 5 个)
 - [ ] 字母方格游戏(词库 + 求解器 + 测试)
 

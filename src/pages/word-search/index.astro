@@ -1,0 +1,610 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import WordSearchGame from '../../components/game/WordSearchGame.tsx';
+import themes from '../../data/wordsearch-themes.json';
+import stats from '../../data/wordsearch-stats.json';
+import { LEVELS, MAX_SEED } from '../../lib/wordsearch';
+
+const title = 'Word Search — Free Online Puzzles to Play or Print';
+const description =
+  'Play free word search puzzles online or print them with an answer key. Three levels, ten themes, and every grid checked so each word appears once.';
+const keywords =
+  'word search, word search puzzles, printable word search, free word search, word search online, word find';
+
+const siteUrl = 'https://infinitewordle.net';
+const pageUrl = `${siteUrl}/word-search/`;
+
+// Figures come from scripts/generate-wordsearch-stats.mjs, which runs the
+// same generator as the game, so the prose moves with the code.
+const fmt = (n: number) => n.toLocaleString('en-US');
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+const { easy, medium, hard } = stats.levels;
+const grids = fmt(stats.gridsTotal);
+const scanCut = Math.round((easy.scanCutPct + medium.scanCutPct + hard.scanCutPct) / 3);
+const dupOneIn = Math.round(100 / hard.uncheckedDuplicatePct);
+const themeCount = stats.general.themes;
+const updated = new Date(stats.generatedAt).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const howToSteps = [
+  {
+    name: 'Step 1: Pick a theme and a level',
+    text: 'Choose a theme from the menu above the grid, then Easy, Medium or Hard. Each change loads a fresh puzzle.',
+  },
+  {
+    name: 'Step 2: Find a word from the list',
+    text: 'The list beside the grid shows every hidden word. Pick one and look for its letters in a straight line.',
+  },
+  {
+    name: 'Step 3: Drag across it, or tap the first and last letter',
+    text: 'Drag from the first letter to the last. On a phone you can also tap the two ends, and on a keyboard you can use the arrow keys and Enter.',
+  },
+  {
+    name: 'Step 4: Watch it get crossed off',
+    text: 'A found word is circled in color and struck from the list. A wrong line simply fades away, with no penalty.',
+  },
+  {
+    name: 'Step 5: Finish the list, or start a new puzzle',
+    text: `The clock stops when the last word is found. Press New puzzle for another grid; every theme has ${fmt(MAX_SEED)} of them at each level.`,
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is this word search free?',
+    a: 'Yes. Every word search here is free to play and to print, with no signup and no download. We may show occasional ads to cover hosting.',
+  },
+  {
+    q: 'Can words go backwards or diagonally?',
+    a: 'On Hard, yes: words run in all eight directions, including backwards. Medium adds the two forward diagonals, and Easy keeps to across and down.',
+  },
+  {
+    q: 'Can I print a word search with the answers?',
+    a: 'Yes. Press Print for the puzzle and Answer key for the same grid with every word outlined. Both print cleanly in black and white.',
+  },
+  {
+    q: 'Can a word appear twice in the grid?',
+    a: `No. Every grid is checked in all eight directions before you see it, and refilled if a word shows up twice. Without that check, ${hard.uncheckedDuplicatePct}% of hard grids would contain a duplicate.`,
+  },
+  {
+    q: 'How many words are in each puzzle?',
+    a: `Easy hides ${easy.words} words in a ${easy.size}×${easy.size} grid, Medium ${medium.words} in a ${medium.size}×${medium.size} grid, and Hard ${hard.words} in a ${hard.size}×${hard.size} grid.`,
+  },
+  {
+    q: 'Do I get the same puzzle every time?',
+    a: `The first puzzle of each theme and level is always No. 1, so a printed sheet can be printed again later. Press New puzzle for any of the other ${fmt(MAX_SEED - 1)}.`,
+  },
+  {
+    q: 'Does it work on a phone or tablet?',
+    a: 'Yes. Drag across a word with your finger, or tap its first and last letter. The grid shrinks to fit the screen.',
+  },
+  {
+    q: 'Who invented the word search?',
+    a: 'The first published word search is generally credited to Norman E. Gibat, in the Selenby Digest of Norman, Oklahoma, in 1968.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Word Search',
+  url: pageUrl,
+  description:
+    'Free word search puzzles to play online or print with an answer key, in three levels and ten themes.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play Word Search',
+  step: howToSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: 'Word Search', item: pageUrl },
+  ],
+};
+
+const img = stats.images;
+---
+
+<Layout title={title} description={description} keywords={keywords} ogImage={`${siteUrl}/og/word-search.png`}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main class="data-page">
+    <section class="hero">
+      <div class="container-wide hero__inner">
+        <h1 class="hero__title no-print">Word Search</h1>
+        <p class="hero__sub no-print">
+          Find every hidden word. Drag across the letters, or tap the first and last.
+        </p>
+        <WordSearchGame
+          client:load
+          themes={themes.general}
+          title="Word Search"
+          pageUrl={pageUrl}
+          storageId="ws"
+        />
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview · Updated {updated}</p>
+        <h2 class="section-h2">What Is a Word Search?</h2>
+        <p class="lead">
+          A word search is a grid of letters with a list of words hidden inside
+          it. Words can run across, down, diagonally or backwards, and you win by
+          finding every one.
+        </p>
+        <p>
+          The puzzle is generally credited to Norman E. Gibat, who published one
+          in the <em>Selenby Digest</em> in Norman, Oklahoma, in 1968. Depending
+          on where you grew up, you may know it as a word find or a word seek.
+        </p>
+        <p>
+          This word search is free and needs no signup. Pick one of
+          {themeCount} themes and three levels, then play it in your browser or
+          print a copy with its answer key.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play Word Search in 5 Steps</h2>
+        <p>
+          Every word search works the same way. These steps cover this one,
+          including the controls.
+        </p>
+        {howToSteps.map((s) => (
+          <Fragment>
+            <h3 class="section-h3">{s.name}</h3>
+            <p>{s.text}</p>
+          </Fragment>
+        ))}
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Your best time for each level is saved in your browser, so the next
+              word search has a time to beat.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 03 · Levels</p>
+        <h2 class="section-h2">Easy, Medium and Hard Word Search: What Changes</h2>
+        <p>
+          The three levels change the grid size, the number of hidden words and
+          the directions they can run. Here is the full spec of this word search.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Level</th>
+                <th scope="col">Grid</th>
+                <th scope="col">Words</th>
+                <th scope="col">Directions</th>
+                <th scope="col">Longest word</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Easy</th>
+                <td class="num">{easy.size} × {easy.size}</td>
+                <td class="num">{easy.words}</td>
+                <td>Across and down</td>
+                <td class="num">{LEVELS.easy.maxLength} letters</td>
+              </tr>
+              <tr>
+                <th scope="row">Medium</th>
+                <td class="num">{medium.size} × {medium.size}</td>
+                <td class="num">{medium.words}</td>
+                <td>Adds both forward diagonals</td>
+                <td class="num">{LEVELS.medium.maxLength} letters</td>
+              </tr>
+              <tr>
+                <th scope="row">Hard</th>
+                <td class="num">{hard.size} × {hard.size}</td>
+                <td class="num">{hard.words}</td>
+                <td>All {hard.directions}, including backwards</td>
+                <td class="num">{LEVELS.hard.maxLength} letters</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Easy suits early readers and anyone who wants a quick round. Medium adds
+          diagonals, which is where most people start to slow down.
+        </p>
+        <p>
+          Hard is the classic newspaper word search. Every direction is fair game,
+          including words that read right to left or bottom to top.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">We Generated {grids} Word Search Grids. Here's What Hides a Word</h2>
+        <p class="datahook">
+          In a {hard.size}×{hard.size} word search, a hidden word's first letter
+          appears in about <strong>{hard.firstLetterCells} cells</strong>. Its
+          rarest letter appears in about <strong>{hard.rarestLetterCells}</strong>.
+        </p>
+        <p>
+          That gap is the most useful thing we found. We built {grids} grids with
+          the same generator that runs this page, then counted what a player has
+          to scan through.
+        </p>
+
+        <h3 class="section-h3">Scan for the rarest letter, not the first</h3>
+        <p>
+          Most people look for a word's first letter, then check its neighbors.
+          But common first letters like S, T and E are everywhere, so most of them
+          are false leads.
+        </p>
+        <p>
+          Scanning for the word's least common letter cuts the cells to check by
+          about {scanCut}% at every level. For OCTOPUS, hunt the P instead of the
+          O; for ZEBRA, go straight to the Z.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.rareLetterMobile.src}
+              width={img.rareLetterMobile.width}
+              height={img.rareLetterMobile.height}
+            />
+            <img
+              src={img.rareLetter.src}
+              width={img.rareLetter.width}
+              height={img.rareLetter.height}
+              alt={`Paired bars: on Easy a word's first letter fills ${easy.firstLetterCells} cells against ${easy.rarestLetterCells} for its rarest letter; on Hard, ${hard.firstLetterCells} against ${hard.rarestLetterCells}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            Average cells holding the letter you scan for. Green is the word's
+            rarest letter.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">About one hard grid in {dupOneIn} hides a duplicate</h3>
+        <p>
+          Fill the empty cells with random letters and short words start to
+          appear twice. Without a check, {hard.uncheckedDuplicatePct}% of hard
+          grids showed some hidden word in two places.
+        </p>
+        <p>
+          The usual suspects are short words like {list(hard.topDuplicates.slice(0, 3))}.
+          So every grid here is checked in all eight directions before you see
+          it, and refilled if any word shows up twice.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.duplicatesMobile.src}
+              width={img.duplicatesMobile.width}
+              height={img.duplicatesMobile.height}
+            />
+            <img
+              src={img.duplicates.src}
+              width={img.duplicates.width}
+              height={img.duplicates.height}
+              alt={`Bar chart of randomly filled grids that hide a word twice: Easy ${easy.uncheckedDuplicatePct}%, Medium ${medium.uncheckedDuplicatePct}%, Hard ${hard.uncheckedDuplicatePct}%. After the check, none.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            Share of grids with a duplicate before the check. After it, none of
+            the {grids}.
+          </figcaption>
+        </figure>
+
+        <h4 class="section-h4">How we measured it</h4>
+        <p class="method">
+          We generated {fmt(hard.grids / themeCount)} puzzles for each of the
+          {themeCount} themes at each level, {grids} grids in all. Empty cells
+          are filled with letters weighted by how often they appear in English,
+          so E and T are common and Q and Z are rare.
+        </p>
+        <p class="method">
+          The numbers describe the grids, not how fast people solve them. Source:
+          <code>scripts/generate-wordsearch-stats.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Strategy</p>
+        <h2 class="section-h2">8 Tips to Find Words Faster in a Word Search</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <h3 class="tip__title">Hunt the rarest letter first</h3>
+              Look for the J, Q, X, Z, V or K in a word before anything else.
+              Rare letters stand out, and the grid holds only a few of each.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <h3 class="tip__title">Look for double letters</h3>
+              Pairs like LL, EE and OO are easy to pick out of a grid. Words such
+              as COFFEE or SQUIRREL give themselves away.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <h3 class="tip__title">Sweep one direction at a time</h3>
+              Read every row, then every column, then each diagonal. A system
+              beats darting around the grid.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <h3 class="tip__title">Find the long words first</h3>
+              Long words cross more of the grid and are harder to hide. Once they
+              are circled, the short ones have fewer places to be.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <h3 class="tip__title">Check the edges</h3>
+              Long words often run along a border, because that is where they
+              fit. Run your eye around the frame early.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">06</span>
+            <div>
+              <h3 class="tip__title">Read backwards on Hard</h3>
+              On Hard, a word can start where you expect it to end. If a row
+              reads ELPPA, you have found APPLE.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">07</span>
+            <div>
+              <h3 class="tip__title">Use the list as a checklist</h3>
+              Work down the list instead of hunting at random. The crossed-off
+              words show exactly what is left.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">08</span>
+            <div>
+              <h3 class="tip__title">Take a short break</h3>
+              Stuck on the last word? Look away for a moment. Fresh eyes catch a
+              pattern that tired ones skip.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Print</p>
+        <h2 class="section-h2">Printable Word Search: Print a Puzzle and Its Answer Key</h2>
+        <p>
+          Every puzzle on this page doubles as a printable word search. The
+          printout drops the website around it and keeps only what belongs on
+          paper.
+        </p>
+        <h3 class="section-h3">Print the puzzle</h3>
+        <p>
+          Press Print. You get the title, the theme and level, a line for a name
+          and date, the grid and the word list. Your browser's print dialog can
+          also save it as a PDF.
+        </p>
+        <h3 class="section-h3">Print the answer key</h3>
+        <p>
+          Press Answer key to print the same grid with every word outlined. The
+          outlines are dark gray, so they stay clear on a black-and-white printer.
+        </p>
+        <h3 class="section-h3">Share one puzzle with a class</h3>
+        <p>
+          Use Copy link above the grid. The link names the theme, level and
+          puzzle number, so everyone who opens it gets the same word search.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Themes</p>
+        <h2 class="section-h2">Word Search Themes</h2>
+        <p>
+          There are {themeCount} themes with {stats.general.words} different words
+          between them. Each puzzle draws its words at random from the theme, so
+          one word search rarely repeats another.
+        </p>
+        <ul class="theme-list">
+          {themes.general.map((t) => (
+            <li>
+              <strong>{t.name}:</strong> {t.words.slice(0, 4).join(', ')} and more
+            </li>
+          ))}
+        </ul>
+        <h3 class="section-h3">Seasonal: Christmas</h3>
+        <p>
+          For the holidays there is a separate
+          <a href="/word-search/christmas/">Christmas word search</a> with six
+          festive themes, from Santa's workshop to the Nativity, and the same
+          three levels.
+        </p>
+        <h3 class="section-h3">A warm-up for Wordle</h3>
+        <p>
+          The Five-Letter Words theme uses everyday words like the ones in our
+          <a href="/words/">five-letter word lists</a>. It makes a gentle warm-up
+          before a round of Wordle.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · Classroom</p>
+        <h2 class="section-h2">Word Search for Kids and Classrooms</h2>
+        <p>
+          Teachers use a word search as a spelling check, a vocabulary review or
+          a quiet task for students who finish early. The printable answer key
+          makes marking quick.
+        </p>
+        <p>
+          For younger children, start on Easy: words only run across and down,
+          and the grid is small. Move to Medium once diagonals feel comfortable.
+        </p>
+        <p>
+          Each printout carries its puzzle number. You can print the same sheet
+          again next term, or send the link to a substitute teacher.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 10 · More to play</p>
+        <h2 class="section-h2">More Puzzles to Play</h2>
+        <p>
+          Finished the list? Try a holiday grid, or switch to a different kind of
+          word game. Everything is in <a href="/games/">all games</a>.
+        </p>
+        <div class="related-grid">
+          <a href="/word-search/christmas/" class="related-card">
+            <strong class="related-card__title">Christmas Word Search</strong>
+            <p class="related-card__body">
+              Six holiday themes to play or print, answer key included.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              Guess the hidden five-letter word in six tries, as often as you like.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/connections/" class="related-card">
+            <strong class="related-card__title">Connections</strong>
+            <p class="related-card__body">
+              Sort sixteen words into four hidden groups.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 580px;
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .theme-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 8px;
+    display: grid;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+  .theme-list strong { color: var(--ink); font-weight: 600; }
+</style>

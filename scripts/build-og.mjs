@@ -36,3 +36,5 @@ render('og-image.svg', 'og-image.png', 1200);
 render('apple-touch-icon.svg', 'logo.png', 512);
 render('apple-touch-icon.svg', 'apple-touch-icon.png', 180);
 render('og/8-letter-wordle.svg', 'og/8-letter-wordle.png', 1200);
+render('og/word-search.svg', 'og/word-search.png', 1200);
+render('og/christmas-word-search.svg', 'og/christmas-word-search.png', 1200);

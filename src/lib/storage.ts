@@ -93,6 +93,28 @@ export function saveStatsById(id: string, stats: GameStats): void {
   writeJson(`${NS}.stats.${id}`, stats);
 }
 
+/** Untimed-guess games (word search): puzzles finished and best time per level. */
+export interface TimedRecord {
+  completed: number;
+  /** Fastest finish in seconds, keyed by level. */
+  best: Record<string, number>;
+}
+
+export function loadTimedRecord(id: string): TimedRecord {
+  const raw = readJson<Partial<TimedRecord>>(`${NS}.times.${id}`, {});
+  const best: Record<string, number> = {};
+  if (raw.best && typeof raw.best === 'object') {
+    for (const [k, v] of Object.entries(raw.best)) {
+      if (typeof v === 'number' && v > 0) best[k] = v;
+    }
+  }
+  return { completed: typeof raw.completed === 'number' ? raw.completed : 0, best };
+}
+
+export function saveTimedRecord(id: string, record: TimedRecord): void {
+  writeJson(`${NS}.times.${id}`, record);
+}
+
 export function loadHistoryById(id: string): string[] {
   const raw = readJson<unknown>(`${NS}.history.${id}`, []);
   if (!Array.isArray(raw)) return [];

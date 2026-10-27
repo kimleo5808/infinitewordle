@@ -27,7 +27,11 @@ const byLetter = [
   { name: '8 Letter Wordle', href: '/8-letter-wordle/', letters: 8, level: 'Expert', lv: 5, desc: 'The longest board: eight letters, still only six guesses.' },
 ];
 
-const allGames = [...byBoard, ...byLetter.filter((g) => g.letters !== 5)];
+const allGames = [
+  ...byBoard,
+  ...byLetter.filter((g) => g.letters !== 5),
+  { name: 'Word Search', href: '/word-search/' },
+];
 
 const itemListSchema = {
   '@context': 'https://schema.org',
@@ -183,8 +187,18 @@ const breadcrumbSchema = {
     <section class="section section--rule">
       <div class="container-prose">
         <p class="section-meta">Section 03 · Tools & twists</p>
-        <h2 class="section-h2">Tools & Number Games</h2>
+        <h2 class="section-h2">More Puzzles & Tools</h2>
         <div class="cards">
+          <a href="/word-search/" class="card">
+            <img src="/thumbs/word-search.svg" class="card__thumb" alt="Word search grid" loading="lazy" />
+            <span class="card__chip">Puzzle</span>
+            <strong class="card__name">Word Search</strong>
+            <span class="card__desc">
+              Find every hidden word in ten themes and three levels. Play online
+              or print it with an answer key.
+            </span>
+            <span class="badge badge-1">Word game</span>
+          </a>
           <a href="/connections/" class="card">
             <img src="/thumbs/connections.svg" class="card__thumb" alt="Connections grouping grid" loading="lazy" />
             <span class="card__chip">Grouping</span>

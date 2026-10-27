@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAFAF7"/>
+  <rect x="96" y="80" width="300" height="34" rx="17" fill="none" stroke="#3A6F31" stroke-width="1.5" opacity="0.6"/>
+  <text x="246" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#3A6F31" letter-spacing="1.6">HOLIDAY PUZZLE · PRINTABLE</text>
+  <text x="92" y="206.64" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" font-size="88" fill="#14140F" letter-spacing="-1">Christmas Word Search</text>
+  <text x="96" y="258.64" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#5E5E57">Six holiday themes, three levels, answer key included.</text>
+  <rect x="84" y="324" width="888" height="240" rx="8" fill="#FFFFFF" stroke="#E6E4DC"/>
+  <rect x="172" y="344" width="568" height="56" rx="28" fill="#b8433a" fill-opacity="0.38"/>
+  <rect x="316" y="416" width="280" height="56" rx="28" fill="#c9a23f" fill-opacity="0.38"/>
+  <rect x="100" y="488" width="568" height="56" rx="28" fill="#3f7a4f" fill-opacity="0.38"/>
+  <g font-family="Consolas, 'Courier New', monospace" font-size="38" font-weight="700" fill="#14140F" text-anchor="middle">
+    <text x="132" y="385">T</text><text x="204" y="385">R</text><text x="276" y="385">E</text><text x="348" y="385">I</text><text x="420" y="385">N</text><text x="492" y="385">D</text><text x="564" y="385">E</text><text x="636" y="385">E</text><text x="708" y="385">R</text><text x="780" y="385">S</text><text x="852" y="385">O</text><text x="924" y="385">H</text>
+    <text x="132" y="457">A</text><text x="204" y="457">W</text><text x="276" y="457">N</text><text x="348" y="457">S</text><text x="420" y="457">T</text><text x="492" y="457">A</text><text x="564" y="457">R</text><text x="636" y="457">E</text><text x="708" y="457">L</text><text x="780" y="457">K</text><text x="852" y="457">G</text><text x="924" y="457">O</text>
+    <text x="132" y="529">Y</text><text x="204" y="529">U</text><text x="276" y="529">L</text><text x="348" y="529">E</text><text x="420" y="529">T</text><text x="492" y="529">I</text><text x="564" y="529">D</text><text x="636" y="529">E</text><text x="708" y="529">B</text><text x="780" y="529">M</text><text x="852" y="529">P</text><text x="924" y="529">C</text>
+  </g>
+  <text x="1104" y="600" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="22" fill="#8A8A82">infinitewordle.net/word-search/christmas</text>
+</svg>

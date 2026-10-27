@@ -76,6 +76,8 @@ infinitewordle.net (Cloudflare DNS)
 | `/6-letter-wordle/` | 6 letter wordle | — | 6 字母变体 (`wordLength={6}`)，进阶定位 |
 | `/7-letter-wordle/` | 7 letter wordle | — | 7 字母变体 (`wordLength={7}`)，硬核挑战定位 |
 | `/8-letter-wordle/` | 8 letter wordle | — | 8 字母变体 (`wordLength={8}`)，独有数据：12,031 局求解模拟（`scripts/generate-length-stats.mjs`），方案见 `SEO_8LETTER_PLAN.md` / `UI_8LETTER_PLAN.md` |
+| `/word-search/` | word search | — | 找词游戏 (`WordSearchGame`，带种子的生成器 `lib/wordsearch.ts`，3 档难度 / 10 个主题 / 打印题目和答案页)，方案见 `SEO_WORDSEARCH_PLAN.md` / `UI_WORDSEARCH_PLAN.md` |
+| `/word-search/christmas/` | christmas word search | 季节词 | 圣诞主题找词 (6 个圣诞主题，同一引擎)，12 月流量窗口 |
 | `/dordle/` | dordle | — | 双棋盘变体 (2板/7猜)，多棋盘引擎 `MultiGameBoard` |
 | `/quordle/` | quordle | — | 四棋盘变体 (4板/9猜)，Merriam-Webster 背书 |
 | `/octordle/` | octordle | — | 八棋盘变体 (8板/13猜)，进阶硬核定位 |
@@ -87,7 +89,7 @@ infinitewordle.net (Cloudflare DNS)
 | `/privacy/` | — | — | 隐私政策 (GDPR/CCPA 兼容) |
 | `/terms/` | — | — | 使用条款 + 商标免责声明 |
 
-**共 18 个内容页（+404）。** 5 个字母变体页 (4/5/6/7/8) 共用 `<GameBoard wordLength>`；4 个多格变体页 (dordle/quordle/octordle/sedecordle) 共用 `<MultiGameBoard>`；1 个数学变体 `/nerdle/`（`NerdleGame`，8格等式/6猜/绿紫灰，独立等式校验 `lib/nerdle.ts`，复用 reducer/Board/Tile）；1 个工具页 `/wordle-solver/`；1 个目录 hub `/games/`（CollectionPage，难度阶梯 + 双轴分组，变体内链中枢）。各页文案/FAQ/数据独立。Header nav: Play/Unlimited/Unblocked/Games/Solver/Guide。
+**共 20 个内容页（+404）。** 5 个字母变体页 (4/5/6/7/8) 共用 `<GameBoard wordLength>`；4 个多格变体页 (dordle/quordle/octordle/sedecordle) 共用 `<MultiGameBoard>`；1 个数学变体 `/nerdle/`（`NerdleGame`，8格等式/6猜/绿紫灰，独立等式校验 `lib/nerdle.ts`，复用 reducer/Board/Tile）；1 个工具页 `/wordle-solver/`；1 个目录 hub `/games/`（CollectionPage，难度阶梯 + 双轴分组，变体内链中枢）。各页文案/FAQ/数据独立。Header nav: Play/Unlimited/Unblocked/Games/Solver/Guide。
 
 > 变体扩展路线 (字母数变体 ✅ → 多格变体 ✅ → 工具页 ✅) 见 `SEO_6LETTER_PLAN.md` / `UI_6LETTER_PLAN.md`。单板词库 `scripts/generate-wordlists.mjs <length>`；起手词 `scripts/starter-word-analysis.mjs <length>`。多格变体与 solver 复用 5 字母词库。难度阶梯互链：Wordle → Quordle → Octordle → Sedecordle。
 

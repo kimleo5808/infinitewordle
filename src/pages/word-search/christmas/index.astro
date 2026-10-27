@@ -1,0 +1,567 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import WordSearchGame from '../../../components/game/WordSearchGame.tsx';
+import themes from '../../../data/wordsearch-themes.json';
+import stats from '../../../data/wordsearch-stats.json';
+import { MAX_SEED } from '../../../lib/wordsearch';
+
+const title = 'Christmas Word Search — Play Online or Print Free';
+const description =
+  "Free Christmas word search puzzles to play online or print with an answer key. Easy to hard, six holiday themes from Santa's workshop to the Nativity.";
+const keywords =
+  'christmas word search, christmas word search printable, hard christmas word search, christmas word search for kids, holiday word search';
+
+const siteUrl = 'https://infinitewordle.net';
+const pageUrl = `${siteUrl}/word-search/christmas/`;
+
+// Figures come from scripts/generate-wordsearch-stats.mjs (same generator as
+// the game), so the ranking and the prose cannot drift apart.
+const fmt = (n: number) => n.toLocaleString('en-US');
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+const { easy, medium, hard } = stats.levels;
+const xmas = stats.christmas;
+const [hardest, second, third] = xmas.hardest;
+const [easiest, easiest2] = xmas.easiest;
+const hardestTheme = xmas.themes[0]!;
+const easiestTheme = xmas.themes.at(-1)!;
+const pair = (w: string) => w.slice(0, 2);
+const perTheme = themes.christmas[0]!.words.length;
+const themeByID = Object.fromEntries(themes.christmas.map((t) => [t.id, t]));
+const updated = new Date(stats.generatedAt).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+// Theme blurbs; the sample words are read from the theme list itself.
+const themeNotes: Record<string, string> = {
+  classic: 'The decorations and traditions most people picture first.',
+  workshop: 'Everything at the North Pole, from the toy bench to the naughty list.',
+  reindeer:
+    'The eight reindeer named in the 1823 poem A Visit from St. Nicholas, in their modern spelling, plus the rooftop scene it describes.',
+  treats: 'Holiday food and drink, from gingerbread to panettone.',
+  winter: 'Snow, ice and cozy things: a winter puzzle that anyone can enjoy, whatever they celebrate.',
+  nativity: "The Christmas story: Bethlehem, the manger, the shepherds and the Magi's gifts. This is the one religious theme.",
+};
+
+const howToSteps = [
+  {
+    name: 'Play online',
+    text: 'Drag across a word, or tap its first and last letter. Found words are circled in holiday colors and crossed off the list, and the clock stops on the last one.',
+  },
+  {
+    name: 'Print the puzzle and the answer key',
+    text: 'Press Print for a clean sheet with a name line, the grid and the word list. Press Answer key for the same grid with every word outlined, ready for marking.',
+  },
+  {
+    name: 'Send the same puzzle to a whole class',
+    text: 'Copy link above the grid shares the exact puzzle: theme, level and number. Everyone who opens it gets the same grid, which makes for a fair race.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is this Christmas word search free to print?',
+    a: 'Yes. Play and print as many as you like, free and without signup. Press Print for the puzzle; your browser can also save it as a PDF.',
+  },
+  {
+    q: 'Does it come with an answer key?',
+    a: 'Yes. Press Answer key to print the same grid with every word outlined. It prints clearly in black and white.',
+  },
+  {
+    q: 'Is there a hard Christmas word search for adults?',
+    a: `Yes. Hard is a ${hard.size}×${hard.size} grid with ${hard.words} words in all eight directions, including backwards. The Nativity and Christmas Treats include the longest words, like FRANKINCENSE and GINGERBREAD.`,
+  },
+  {
+    q: 'Which level is best for kids?',
+    a: `Easy, for most young readers: ${easy.words} words in a ${easy.size}×${easy.size} grid, running only across and down. Older kids usually enjoy Medium, which adds diagonals.`,
+  },
+  {
+    q: 'How many words are in each puzzle?',
+    a: `Easy has ${easy.words}, Medium ${medium.words} and Hard ${hard.words}. Each puzzle draws them at random from the theme's list of ${perTheme}, so puzzles rarely repeat.`,
+  },
+  {
+    q: 'Is there a religious Christmas word search?',
+    a: 'Yes. The Nativity theme uses words from the Christmas story, such as BETHLEHEM, MANGER, SHEPHERD and MYRRH. The other five themes are secular.',
+  },
+  {
+    q: 'Can I print a whole set for a class?',
+    a: 'Yes. Press New puzzle and Print as many times as you need, or share one puzzle link so every student gets the same grid. Each sheet shows its puzzle number.',
+  },
+  {
+    q: 'Do I need to download anything?',
+    a: 'No. The Christmas word search runs in your browser, and Print sends the sheet straight to your printer or to a PDF. There is no app and no file to download.',
+  },
+  {
+    q: 'Can I play on a phone or tablet?',
+    a: 'Yes. Drag across a word with your finger, or tap the first and last letter. The grid resizes to fit the screen.',
+  },
+  {
+    q: 'Can I get a different puzzle each time?',
+    a: `Yes. Press New puzzle for another grid; each theme has ${fmt(MAX_SEED)} at every level. Puzzle No. 1 stays the same, so a favorite sheet can be printed again.`,
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Christmas Word Search',
+  url: pageUrl,
+  description:
+    'Free Christmas word search puzzles to play online or print with an answer key, in six holiday themes and three levels.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play or Print a Christmas Word Search',
+  step: howToSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: 'Word Search', item: `${siteUrl}/word-search/` },
+    { '@type': 'ListItem', position: 4, name: 'Christmas Word Search', item: pageUrl },
+  ],
+};
+
+const img = stats.images;
+---
+
+<Layout title={title} description={description} keywords={keywords} ogImage={`${siteUrl}/og/christmas-word-search.png`}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main class="data-page">
+    <section class="hero">
+      <div class="container-wide hero__inner">
+        <h1 class="hero__title no-print">Christmas Word Search</h1>
+        <p class="hero__sub no-print">
+          Find the holiday words hidden in the grid. Play here or print it,
+          answer key included.
+        </p>
+        <WordSearchGame
+          client:load
+          themes={themes.christmas}
+          title="Christmas Word Search"
+          pageUrl={pageUrl}
+          storageId="ws-christmas"
+          palette="christmas"
+        />
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview · Updated {updated}</p>
+        <h2 class="section-h2">About This Christmas Word Search</h2>
+        <p class="lead">
+          This Christmas word search is a free holiday puzzle you can play online
+          or print. Pick one of six themes and three levels, then find every
+          festive word hidden in the grid.
+        </p>
+        <p>
+          Between them, the {xmas.themeCount} themes hold {xmas.words} holiday words.
+          Each theme has {fmt(MAX_SEED)} puzzles at every level, so you could play
+          a fresh Christmas word search every day of December and never see the
+          same grid twice.
+        </p>
+        <p>
+          It suits the whole family. Children can start on Easy, while adults
+          who want a challenge can take on the {hard.size}×{hard.size} Hard grid,
+          where words also run backwards.
+        </p>
+        <p>
+          One more difference from most printables: every Christmas word search
+          here is checked before you see it, so each word appears exactly once.
+          Nobody circles the wrong ELVES.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Play and print</p>
+        <h2 class="section-h2">How to Play or Print a Christmas Word Search</h2>
+        {howToSteps.map((s) => (
+          <Fragment>
+            <h3 class="section-h3">{s.name}</h3>
+            <p>{s.text}</p>
+          </Fragment>
+        ))}
+        <p>
+          If you came for a Christmas word search printable, this is it: one
+          click, and no PDF to download first.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Themes</p>
+        <h2 class="section-h2">6 Christmas Word Search Themes</h2>
+        <p>
+          Each theme has its own list of {perTheme} words. Five are secular, and
+          The Nativity tells the Christmas story from the Bible.
+        </p>
+        {['classic', 'workshop', 'reindeer', 'treats', 'winter', 'nativity'].map((id) => {
+          const t = themeByID[id]!;
+          return (
+            <Fragment>
+              <h3 class="section-h3">{t.name}</h3>
+              <p>
+                {themeNotes[id]} Words include {list(t.words.slice(0, 5))}.
+              </p>
+            </Fragment>
+          );
+        })}
+        <p>
+          Pick a theme from the menu above the grid. Every Christmas word search
+          on this page keeps to these lists, and none of them use trademarked
+          characters.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Levels</p>
+        <h2 class="section-h2">Easy, Medium or Hard Christmas Word Search?</h2>
+        <p>
+          The level sets the grid size, the number of words and the directions.
+          The table shows each one, with a rough guide to who it suits.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Level</th>
+                <th scope="col">Grid</th>
+                <th scope="col">Words</th>
+                <th scope="col">Directions</th>
+                <th scope="col">Good for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Easy</th>
+                <td class="num">{easy.size} × {easy.size}</td>
+                <td class="num">{easy.words}</td>
+                <td>Across and down</td>
+                <td>Early readers</td>
+              </tr>
+              <tr>
+                <th scope="row">Medium</th>
+                <td class="num">{medium.size} × {medium.size}</td>
+                <td class="num">{medium.words}</td>
+                <td>Adds forward diagonals</td>
+                <td>Older kids, casual players</td>
+              </tr>
+              <tr>
+                <th scope="row">Hard</th>
+                <td class="num">{hard.size} × {hard.size}</td>
+                <td class="num">{hard.words}</td>
+                <td>All {hard.directions}, including backwards</td>
+                <td>Teens and adults</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Looking for a hard Christmas word search? Hard hides {hard.words} words
+          among {hard.size * hard.size} letters, and some of them read right to
+          left or from the bottom up.
+        </p>
+        <p>
+          For a Christmas word search for kids, Easy keeps every word reading the
+          normal way. The guide is only a suggestion, so let a confident young
+          reader try Medium.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Original research</p>
+        <h2 class="section-h2">The Hardest Christmas Words to Find</h2>
+        <p class="datahook">
+          <strong>{hardest.word}</strong> is the hardest word in our Christmas
+          word search: a typical {hard.size}×{hard.size} grid holds about
+          {Math.round(hardest.falseStarts)} false starts for it. {easiest.word}
+          has fewer than {Math.ceil(easiest.falseStarts)}.
+        </p>
+        <p>
+          A false start is a pair of neighboring letters that matches the start of
+          a word but leads nowhere. Each one is a place your eye stops, checks and
+          moves on.
+        </p>
+        <p>
+          We counted them for all {xmas.ranked} words across {fmt(xmas.grids)}
+          hard grids.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.falseStartsMobile.src}
+              width={img.falseStartsMobile.width}
+              height={img.falseStartsMobile.height}
+            />
+            <img
+              src={img.falseStarts.src}
+              width={img.falseStarts.width}
+              height={img.falseStarts.height}
+              alt={`Lollipop chart of false starts per grid. Hardest: ${xmas.hardest.slice(0, 3).map((w) => `${w.word} ${w.falseStarts}`).join(', ')}. Easiest: ${xmas.easiest.slice(0, 3).map((w) => `${w.word} ${w.falseStarts}`).join(', ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            False starts per word, averaged over every hard grid it appeared in.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">Why {hardest.word} hides in plain sight</h3>
+        <p>
+          {hardest.word} begins with {pair(hardest.word)}, a pair built from two of
+          the most common letters in the grid. Every {pair(hardest.word)} pair, in
+          any direction, looks like it could be the start.
+        </p>
+        <p>
+          {second.word} and {third.word} suffer the same way, with
+          {pair(second.word)} and {pair(third.word)}. Words that open with a common
+          pair are usually the last ones found.
+        </p>
+
+        <h3 class="section-h3">Why {easiest.word} and {easiest2.word} jump out</h3>
+        <p>
+          {easiest.word} opens with {pair(easiest.word)} and {easiest2.word} with
+          {pair(easiest2.word)}, pairs that hardly ever turn up by chance. Find
+          the first letter and the word is usually right there.
+        </p>
+
+        <h3 class="section-h3">The hardest theme: {hardestTheme.name}</h3>
+        <p>
+          Averaged over every word, {hardestTheme.name} gives about
+          {hardestTheme.falseStarts} false starts per hidden word, the most of
+          the six. {easiestTheme.name} is the gentlest, at {easiestTheme.falseStarts}.
+        </p>
+        <p>
+          So for the toughest Christmas word search, pick {hardestTheme.name} on
+          Hard. For a younger player, {easiestTheme.name} on Easy is the kindest
+          start.
+        </p>
+
+        <h4 class="section-h4">How we counted false starts</h4>
+        <p class="method">
+          We generated {fmt(xmas.grids / xmas.themeCount)} hard puzzles for each of the
+          {xmas.themeCount} themes, {fmt(xmas.grids)} grids in all. In each, we counted
+          every neighboring letter pair that matched a word's first two letters
+          without being the word itself.
+        </p>
+        <p class="method">
+          Words are ranked by their average per grid. The figures describe the
+          grids, not players. Source: <code>scripts/generate-wordsearch-stats.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Strategy</p>
+        <h2 class="section-h2">6 Tips for Christmas Word Search Puzzles</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <h3 class="tip__title">Start with the rare letters</h3>
+              Look for J, V, X, Y and Z first. JOY, VIXEN, MYRRH and BLITZEN give
+              themselves away.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <h3 class="tip__title">Spot the doubles</h3>
+              HOLLY, BELLS, COOKIES and EGGNOG all carry a double letter that
+              stands out in a grid.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <h3 class="tip__title">Remember there are no spaces</h3>
+              Two-word phrases are written as one: CANDYCANE, NORTHPOLE,
+              MINCEPIE. Look for the full run of letters.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <h3 class="tip__title">Save the hardest for last</h3>
+              {hardest.word}, {second.word} and {third.word} have the most
+              lookalikes. Find the easy words first, so fewer letters are left to
+              check.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <h3 class="tip__title">Read backwards on Hard</h3>
+              On Hard, a word can run the wrong way. If a row reads LEGNA, you
+              have found ANGEL.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">06</span>
+            <div>
+              <h3 class="tip__title">Race on the same puzzle</h3>
+              Send the Copy link to a friend or relative and see who finds every
+              word first.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Ideas</p>
+        <h2 class="section-h2">Ways to Use a Christmas Word Search This Season</h2>
+        <h3 class="section-h3">An advent puzzle a day</h3>
+        <p>
+          Print one puzzle for each day from December 1 to 24. Rotate through the
+          six themes, or step the level up each week.
+        </p>
+        <h3 class="section-h3">A party or family game</h3>
+        <p>
+          Print a copy per person, start a timer and see who finishes first.
+          Mixed ages can play together: give children Easy and adults Hard on the
+          same theme.
+        </p>
+        <h3 class="section-h3">Sunday school and church groups</h3>
+        <p>
+          The Nativity theme follows the Christmas story, so it works as a quiet
+          activity after a lesson. Print one Christmas word search per child and
+          keep the answer key for the leader.
+        </p>
+        <h3 class="section-h3">Classroom and travel</h3>
+        <p>
+          A Christmas word search is a quiet activity for the last week of term,
+          or for a long drive to see family. Print the answer key too, so checking
+          takes seconds.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · More to play</p>
+        <h2 class="section-h2">More Holiday Puzzles</h2>
+        <p>
+          Want more after the holidays? The <a href="/word-search/">word search</a>
+          page has {stats.general.themes} year-round themes, and there are daily
+          word games in <a href="/games/">all games</a>.
+        </p>
+        <div class="related-grid">
+          <a href="/word-search/" class="related-card">
+            <strong class="related-card__title">Word Search</strong>
+            <p class="related-card__body">
+              Ten year-round themes, from animals to space, in three levels.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              Guess the hidden five-letter word in six tries, as often as you like.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/connections/" class="related-card">
+            <strong class="related-card__title">Connections</strong>
+            <p class="related-card__body">
+              Sort sixteen words into four hidden groups.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 580px;
+    margin: 0 0 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+</style>

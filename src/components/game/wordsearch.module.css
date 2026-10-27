@@ -1,0 +1,582 @@
+/* Word search — the grid is laid out like a newspaper puzzle: monospaced
+   capitals, one hairline frame, no cell borders. Found words get a
+   translucent marker capsule drawn underneath the letters.
+   See UI_WORDSEARCH_PLAN.md. */
+
+.root {
+  --ws-hl-1: #6aaa64;
+  --ws-hl-2: #c9b458;
+  --ws-hl-3: #6b8fb3;
+  --ws-hl-4: #c47e5a;
+  --ws-hl-5: #9a6b9e;
+  --ws-hl-6: #4f9a94;
+  --ws-hl-opacity: 0.32;
+  width: 100%;
+  /* Board 540 + gap 32 + word list 220, so the toolbar lines up with both. */
+  max-width: 792px;
+  margin-inline: auto;
+  text-align: left;
+}
+
+.christmas {
+  --ws-hl-1: #b8433a;
+  --ws-hl-2: #3f7a4f;
+  --ws-hl-3: #c9a23f;
+  --ws-hl-4: #6f9fb8;
+  --ws-hl-5: #8e3b55;
+  --ws-hl-6: #7fae6d;
+}
+
+:global([data-theme='dark']) .root {
+  --ws-hl-opacity: 0.42;
+}
+
+/* === Toolbar === */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.themePick {
+  flex: 1 1 180px;
+  max-width: 240px;
+}
+
+.select {
+  width: 100%;
+  height: 38px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background-color: var(--surface-raised);
+  /* Chevron drawn with two gradients so it follows currentColor in both themes. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%),
+    linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 16px,
+    calc(100% - 12px) 16px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  appearance: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select:focus-visible,
+.btn:focus-visible,
+.btnText:focus-visible,
+.level:focus-visible,
+.linkBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.levels {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.level {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.levelOn {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btnPrimary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .btnPrimary {
+  color: #11110f;
+}
+
+.btnText {
+  height: 38px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* === Layout === */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) 220px;
+  justify-content: center;
+  gap: 32px;
+}
+
+.boardCol {
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.linkBtn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* === Board === */
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface-raised);
+  container-type: inline-size;
+}
+
+.christmas .board {
+  border-top: 2px solid #b8433a;
+}
+
+.marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hl {
+  fill: var(--hl);
+  fill-opacity: var(--ws-hl-opacity);
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: draw 220ms ease-out;
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0.15);
+  }
+}
+
+.preview {
+  fill: var(--ink);
+  fill-opacity: 0.12;
+}
+
+.miss {
+  fill: var(--ink);
+  fill-opacity: 0.1;
+  animation: fade 260ms ease-out forwards;
+}
+
+@keyframes fade {
+  to {
+    fill-opacity: 0;
+  }
+}
+
+/* Answer-key outlines: printed only. */
+.key {
+  display: none;
+  fill: none;
+  stroke: #222;
+  stroke-width: 0.06;
+}
+
+.letters {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--size), 1fr);
+  font-family: var(--font-mono);
+  font-size: calc(100cqw / var(--size) * 0.56);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.letters:focus-visible {
+  outline: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(var(--size), 1fr);
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cellAnchor::after {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border: 2px solid var(--ink-muted);
+  border-radius: 50%;
+}
+
+.letters:focus-visible .cellFocus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  border-radius: 3px;
+}
+
+/* === Side panel: progress + word list === */
+.side {
+  min-width: 0;
+}
+
+.status {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 19px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.status strong {
+  color: var(--ink);
+}
+
+.clock {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.result {
+  margin: 19px 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.resultLine {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.best {
+  color: var(--ink-muted);
+}
+
+.resultActions {
+  display: flex;
+  gap: 8px;
+}
+
+.words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px 12px;
+}
+
+.word {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.wordFound {
+  color: var(--ink-subtle);
+  text-decoration: line-through;
+  text-decoration-color: var(--hl);
+  text-decoration-thickness: 2px;
+}
+
+/* Print-only furniture. */
+.printHead,
+.printFoot,
+.printKeyLabel {
+  display: none;
+}
+
+/* === Narrow screens: list under the grid === */
+@media (max-width: 899px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .boardCol {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+
+  .side {
+    width: 100%;
+    max-width: 540px;
+    margin-inline: auto;
+  }
+
+  .status,
+  .result {
+    margin-top: 8px;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+
+  .words {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 10px;
+  }
+
+  .word {
+    font-size: 12px;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Phones: theme and level share a row, actions take the next, so a 15×15
+   grid and all 16 words still fit a 390×844 screen. */
+@media (max-width: 479px) {
+  .toolbar {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .themePick {
+    flex: 1 1 110px;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .level {
+    padding: 0 10px;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions .btn {
+    flex: 1;
+    height: 34px;
+  }
+
+  .btnText {
+    height: 34px;
+  }
+}
+
+@media (max-width: 359px) {
+  .words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl,
+  .miss {
+    animation: none;
+  }
+}
+
+/* === Print: a worksheet, not a web page ===
+   Ctrl+P prints the blank puzzle; the Answer key button sets
+   html[data-print="key"] first. The page around the game (header, footer,
+   article) is hidden here too: this sheet only loads on word search pages. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :global(.site-header),
+  :global(.site-footer),
+  :global(.no-print),
+  :global(main > section:not(:first-child)) {
+    display: none !important;
+  }
+
+  .toolbar,
+  .meta,
+  .side .status,
+  .side .result,
+  .hl,
+  .preview,
+  .miss {
+    display: none !important;
+  }
+
+  .root {
+    max-width: none;
+  }
+
+  .printHead {
+    display: block;
+    margin-bottom: 6mm;
+  }
+
+  .printTitle {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 24pt;
+    color: #000;
+  }
+
+  .printMeta {
+    margin: 1mm 0 5mm;
+    font-size: 10pt;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #444;
+  }
+
+  .printName {
+    display: flex;
+    gap: 3mm;
+    margin: 0;
+    font-size: 11pt;
+    color: #000;
+  }
+
+  .printName span {
+    display: inline-block;
+    border-bottom: 1px solid #000;
+    width: 55mm;
+    margin-right: 6mm;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .boardCol {
+    max-width: none;
+  }
+
+  .board {
+    width: 160mm;
+    max-width: 100%;
+    margin-inline: auto;
+    border: 1px solid #000;
+    background: #fff;
+    break-inside: avoid;
+  }
+
+  .letters {
+    color: #000;
+  }
+
+  .side {
+    max-width: none;
+    margin-top: 6mm;
+  }
+
+  .words {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2mm 6mm;
+  }
+
+  .word,
+  .wordFound {
+    font-size: 11pt;
+    color: #000;
+    text-decoration: none;
+  }
+
+  .printFoot {
+    display: block;
+    margin-top: 6mm;
+    font-size: 8pt;
+    color: #666;
+  }
+
+  :global(html[data-print='key']) .key {
+    display: inline;
+  }
+
+  :global(html[data-print='key']) .printKeyLabel {
+    display: inline;
+  }
+}

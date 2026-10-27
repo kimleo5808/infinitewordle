@@ -1,0 +1,203 @@
+{
+  "generatedAt": "2026-10-27T08:11:12.085Z",
+  "gridsPerLevel": 4000,
+  "gridsTotal": 12000,
+  "levels": {
+    "easy": {
+      "size": 10,
+      "words": 8,
+      "directions": 2,
+      "grids": 4000,
+      "firstLetterCells": 5,
+      "rarestLetterCells": 2.8,
+      "scanCutPct": 44,
+      "uncheckedDuplicatePct": 1.5,
+      "checkedDuplicates": 0,
+      "topDuplicates": [
+        "DEW",
+        "OBOE",
+        "OAK",
+        "SEAL",
+        "TACO"
+      ]
+    },
+    "medium": {
+      "size": 12,
+      "words": 12,
+      "directions": 4,
+      "grids": 4000,
+      "firstLetterCells": 6.9,
+      "rarestLetterCells": 3.9,
+      "scanCutPct": 44,
+      "uncheckedDuplicatePct": 3.5,
+      "checkedDuplicates": 0,
+      "topDuplicates": [
+        "DEW",
+        "OBOE",
+        "OAK",
+        "POTATO",
+        "NOTE"
+      ]
+    },
+    "hard": {
+      "size": 15,
+      "words": 16,
+      "directions": 8,
+      "grids": 4000,
+      "firstLetterCells": 10.2,
+      "rarestLetterCells": 5.8,
+      "scanCutPct": 43,
+      "uncheckedDuplicatePct": 6.8,
+      "checkedDuplicates": 0,
+      "topDuplicates": [
+        "DEW",
+        "OBOE",
+        "OAK",
+        "TREE",
+        "ROSE"
+      ]
+    }
+  },
+  "general": {
+    "themes": 10,
+    "words": 289
+  },
+  "christmas": {
+    "themeCount": 6,
+    "words": 170,
+    "grids": 12000,
+    "ranked": 170,
+    "hardest": [
+      {
+        "word": "REINDEER",
+        "falseStarts": 16.7
+      },
+      {
+        "word": "TEDDY",
+        "falseStarts": 16.3
+      },
+      {
+        "word": "HEAVEN",
+        "falseStarts": 15.2
+      },
+      {
+        "word": "EARMUFFS",
+        "falseStarts": 12.7
+      },
+      {
+        "word": "TAGS",
+        "falseStarts": 11.4
+      },
+      {
+        "word": "ELVES",
+        "falseStarts": 11.3
+      },
+      {
+        "word": "TOOLS",
+        "falseStarts": 11.2
+      },
+      {
+        "word": "LETTERS",
+        "falseStarts": 11.1
+      }
+    ],
+    "easiest": [
+      {
+        "word": "YULETIDE",
+        "falseStarts": 0.9
+      },
+      {
+        "word": "JOY",
+        "falseStarts": 0.9
+      },
+      {
+        "word": "PUZZLES",
+        "falseStarts": 1
+      },
+      {
+        "word": "JOSEPH",
+        "falseStarts": 1.1
+      },
+      {
+        "word": "IVY",
+        "falseStarts": 1.1
+      },
+      {
+        "word": "VIXEN",
+        "falseStarts": 1.2
+      },
+      {
+        "word": "WISEMEN",
+        "falseStarts": 1.3
+      },
+      {
+        "word": "BLITZEN",
+        "falseStarts": 1.4
+      }
+    ],
+    "themes": [
+      {
+        "id": "workshop",
+        "name": "Santa's Workshop",
+        "falseStarts": 6.2
+      },
+      {
+        "id": "nativity",
+        "name": "The Nativity",
+        "falseStarts": 5.6
+      },
+      {
+        "id": "reindeer",
+        "name": "The Reindeer",
+        "falseStarts": 5
+      },
+      {
+        "id": "classic",
+        "name": "Classic Christmas",
+        "falseStarts": 4.9
+      },
+      {
+        "id": "treats",
+        "name": "Christmas Treats",
+        "falseStarts": 4.7
+      },
+      {
+        "id": "winter",
+        "name": "Winter Wonderland",
+        "falseStarts": 4.6
+      }
+    ]
+  },
+  "images": {
+    "rareLetter": {
+      "src": "/charts/ws-rare-letter.svg",
+      "width": 640,
+      "height": 310
+    },
+    "rareLetterMobile": {
+      "src": "/charts/ws-rare-letter-mobile.svg",
+      "width": 360,
+      "height": 300
+    },
+    "duplicates": {
+      "src": "/charts/ws-duplicates.svg",
+      "width": 640,
+      "height": 250
+    },
+    "duplicatesMobile": {
+      "src": "/charts/ws-duplicates-mobile.svg",
+      "width": 360,
+      "height": 218
+    },
+    "falseStarts": {
+      "src": "/charts/ws-christmas-false-starts.svg",
+      "width": 640,
+      "height": 494
+    },
+    "falseStartsMobile": {
+      "src": "/charts/ws-christmas-false-starts-mobile.svg",
+      "width": 360,
+      "height": 456
+    }
+  }
+}
