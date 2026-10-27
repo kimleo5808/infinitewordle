@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAFAF7"/>
+
+  <!-- Eyebrow chip -->
+  <rect x="96" y="96" width="300" height="34" rx="17" fill="none" stroke="#3A6F31" stroke-width="1.5" opacity="0.6"/>
+  <text x="246" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#3A6F31" letter-spacing="1.6">WORD GAME · AGAINST THE CLOCK</text>
+
+  <!-- H1 (Fraunces italic approximated with Georgia) -->
+  <text x="92" y="248" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" font-size="104" fill="#14140F" letter-spacing="-1">Timed Wordle</text>
+
+  <!-- Sub -->
+  <text x="96" y="306" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#5E5E57">Solve as many words as you can before time runs out.</text>
+
+  <!-- The clock, and one square per word: green solved, gray missed -->
+  <text x="96" y="452" font-family="Consolas, monospace" font-size="110" font-weight="700" fill="#14140F">3:00</text>
+  <g transform="translate(420 384)">
+    <rect x="0" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="62" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="124" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="186" width="52" height="52" rx="6" fill="#787C7E"/>
+    <rect x="248" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="310" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="372" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="434" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="496" width="52" height="52" rx="6" fill="#787C7E"/>
+    <rect x="558" width="52" height="52" rx="6" fill="#6AAA64"/>
+    <rect x="620" width="52" height="52" rx="6" fill="#6AAA64"/>
+  </g>
+
+  <!-- Domain -->
+  <text x="1086" y="566" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="22" fill="#8A8A82">infinitewordle.net/timed-wordle</text>
+</svg>

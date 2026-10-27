@@ -36,6 +36,7 @@ const allGames = [
   ...byLetter.filter((g) => g.letters !== 5),
   { name: 'Word Search', href: '/word-search/' },
   { name: 'Custom Wordle', href: '/custom-wordle/' },
+  { name: 'Timed Wordle', href: '/timed-wordle/' },
 ];
 
 const itemListSchema = {
@@ -213,6 +214,16 @@ const breadcrumbSchema = {
               is, and send a free link.
             </span>
             <span class="badge badge-2">Make your own</span>
+          </a>
+          <a href="/timed-wordle/" class="card">
+            <img src="/thumbs/timed.svg" class="card__thumb" alt="Timed Wordle clock and results" loading="lazy" />
+            <span class="card__chip">Speed</span>
+            <strong class="card__name">Timed Wordle</strong>
+            <span class="card__desc">
+              Solve as many words as you can in one, three or five minutes. Your
+              best score for each is saved.
+            </span>
+            <span class="badge badge-4">Against the clock</span>
           </a>
           <a href="/connections/" class="card">
             <img src="/thumbs/connections.svg" class="card__thumb" alt="Connections grouping grid" loading="lazy" />

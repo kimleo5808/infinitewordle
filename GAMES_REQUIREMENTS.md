@@ -257,8 +257,8 @@ URL 为暂定,以各页 SEO 方案的关键词调研为准。
 - [x] `/10-letter-wordle/`(2026-10-27 上线 `e000d29`;方案见 `SEO_10LETTER_PLAN.md` / `UI_10LETTER_PLAN.md`)
 - [x] `/11-letter-wordle/`(2026-10-27 上线 `e531c16`;方案见 `SEO_11LETTER_PLAN.md` / `UI_11LETTER_PLAN.md`)
 - [x] `/3-letter-wordle/`(2026-10-27 上线 `3157c0f`;方案见 `SEO_3LETTER_PLAN.md` / `UI_3LETTER_PLAN.md`)
-- [ ] `/custom-wordle/` ← **当前**:已实现，待提交(方案见 `SEO_CUSTOM_PLAN.md` / `UI_CUSTOM_PLAN.md`)
-- [ ] `/timed-wordle/`
+- [x] `/custom-wordle/`(2026-10-27 上线 `534f654`;方案见 `SEO_CUSTOM_PLAN.md` / `UI_CUSTOM_PLAN.md`)
+- [ ] `/timed-wordle/` ← **当前**:已实现，待提交(方案见 `SEO_TIMED_PLAN.md` / `UI_TIMED_PLAN.md`)
 
 ### 第二批: 通用品类
 

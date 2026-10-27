@@ -81,6 +81,7 @@ infinitewordle.net (Cloudflare DNS)
 | `/10-letter-wordle/` | 10 letter wordle | — | 10 字母变体 (`wordLength={10}`)，独有数据：开局后只剩唯一答案的比例（4–10 字母）；方案见 `SEO_10LETTER_PLAN.md` / `UI_10LETTER_PLAN.md` |
 | `/11-letter-wordle/` | 11 letter wordle | — | 11 字母变体 (`wordLength={11}`)，站内最长一档，独有数据：答案里藏着的 5 字母答案 + 词尾家族；方案见 `SEO_11LETTER_PLAN.md` / `UI_11LETTER_PLAN.md` |
 | `/custom-wordle/` | custom wordle | make your own wordle | 自定义出题 (`CustomWordle`，3–11 字母、4–8 次、可加提示，`?p=` 链接混淆答案并 canonical 到本页)，出题时实时难度检测 (`lib/custom.ts`)，独有数据：近似词数量 vs 求解步数；方案见 `SEO_CUSTOM_PLAN.md` / `UI_CUSTOM_PLAN.md` |
+| `/timed-wordle/` | timed wordle | speed wordle | 限时模式 (`TimedWordle`，1/3/5 分钟、5 字母、解出或 6 次用完自动换词、快速翻牌 0.25 秒、按时长记最好成绩)，独有数据：固定开局 RAISE + CLOUT 锁定答案比例与步数代价；方案见 `SEO_TIMED_PLAN.md` / `UI_TIMED_PLAN.md` |
 | `/word-search/` | word search | — | 找词游戏 (`WordSearchGame`，带种子的生成器 `lib/wordsearch.ts`，3 档难度 / 10 个主题 / 打印题目和答案页)，方案见 `SEO_WORDSEARCH_PLAN.md` / `UI_WORDSEARCH_PLAN.md` |
 | `/word-search/christmas/` | christmas word search | 季节词 | 圣诞主题找词 (6 个圣诞主题，同一引擎)，12 月流量窗口 |
 | `/dordle/` | dordle | — | 双棋盘变体 (2板/7猜)，多棋盘引擎 `MultiGameBoard` |

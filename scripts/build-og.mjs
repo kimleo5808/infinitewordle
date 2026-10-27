@@ -41,5 +41,6 @@ render('og/10-letter-wordle.svg', 'og/10-letter-wordle.png', 1200);
 render('og/11-letter-wordle.svg', 'og/11-letter-wordle.png', 1200);
 render('og/3-letter-wordle.svg', 'og/3-letter-wordle.png', 1200);
 render('og/custom-wordle.svg', 'og/custom-wordle.png', 1200);
+render('og/timed-wordle.svg', 'og/timed-wordle.png', 1200);
 render('og/word-search.svg', 'og/word-search.png', 1200);
 render('og/christmas-word-search.svg', 'og/christmas-word-search.png', 1200);

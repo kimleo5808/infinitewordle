@@ -115,6 +115,32 @@ export function saveTimedRecord(id: string, record: TimedRecord): void {
   writeJson(`${NS}.times.${id}`, record);
 }
 
+/** Timed Wordle: per run length in seconds, the best score, runs and words solved. */
+export interface TimedWordleRecord {
+  best: Record<string, number>;
+  runs: Record<string, number>;
+  solved: Record<string, number>;
+}
+
+function countMap(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (raw && typeof raw === 'object') {
+    for (const [k, v] of Object.entries(raw)) {
+      if (typeof v === 'number' && v >= 0) out[k] = v;
+    }
+  }
+  return out;
+}
+
+export function loadTimedWordleRecord(): TimedWordleRecord {
+  const raw = readJson<Partial<Record<keyof TimedWordleRecord, unknown>>>(`${NS}.timed-wordle`, {});
+  return { best: countMap(raw.best), runs: countMap(raw.runs), solved: countMap(raw.solved) };
+}
+
+export function saveTimedWordleRecord(record: TimedWordleRecord): void {
+  writeJson(`${NS}.timed-wordle`, record);
+}
+
 export function loadHistoryById(id: string): string[] {
   const raw = readJson<unknown>(`${NS}.history.${id}`, []);
   if (!Array.isArray(raw)) return [];

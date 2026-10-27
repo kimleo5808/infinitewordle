@@ -100,16 +100,17 @@
   animation: pop 100ms ease-out;
 }
 
+/* --flip-ms is set only by Timed Wordle, which flips faster. */
 .tileFlipCorrect {
-  animation: flipCorrect 600ms ease-in-out forwards;
+  animation: flipCorrect var(--flip-ms, 600ms) ease-in-out forwards;
 }
 
 .tileFlipPresent {
-  animation: flipPresent 600ms ease-in-out forwards;
+  animation: flipPresent var(--flip-ms, 600ms) ease-in-out forwards;
 }
 
 .tileFlipAbsent {
-  animation: flipAbsent 600ms ease-in-out forwards;
+  animation: flipAbsent var(--flip-ms, 600ms) ease-in-out forwards;
 }
 
 .tileCorrect {

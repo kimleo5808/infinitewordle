@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T12:44:06.356Z",
+  "generatedAt": "2026-10-27T13:05:59.894Z",
   "maxGuesses": 6,
   "randomRuns": 3,
   "lengths": [
@@ -1482,6 +1482,105 @@
       ]
     }
   },
+  "timed": {
+    "answers": 2295,
+    "openings": [
+      {
+        "words": [
+          "RAISE"
+        ],
+        "fixed": false,
+        "avgLeft": 60.45,
+        "onePct": 1.2,
+        "avgGuesses": 3.6,
+        "withinSixPct": 99.3
+      },
+      {
+        "words": [
+          "RAISE",
+          "CLOUT"
+        ],
+        "fixed": true,
+        "avgLeft": 5.05,
+        "onePct": 22.9,
+        "avgGuesses": 3.72,
+        "withinSixPct": 99.5
+      },
+      {
+        "words": [
+          "RAISE",
+          "CLOUT",
+          "NYMPH"
+        ],
+        "fixed": true,
+        "avgLeft": 1.75,
+        "onePct": 65,
+        "avgGuesses": 4.24,
+        "withinSixPct": 99.7
+      }
+    ],
+    "altSeconds": [
+      {
+        "word": "CLOTH",
+        "avgLeft": 5.25,
+        "onePct": 25.2
+      },
+      {
+        "word": "COUNT",
+        "avgLeft": 5.44,
+        "onePct": 23.7
+      },
+      {
+        "word": "HOTLY",
+        "avgLeft": 5.62,
+        "onePct": 21
+      }
+    ],
+    "thirdGuessPct": 42,
+    "runSeconds": 180,
+    "paces": [
+      {
+        "seconds": 3,
+        "words": 16.1
+      },
+      {
+        "seconds": 4,
+        "words": 12.1
+      },
+      {
+        "seconds": 5,
+        "words": 9.7
+      },
+      {
+        "seconds": 8,
+        "words": 6
+      },
+      {
+        "seconds": 10,
+        "words": 4.8
+      }
+    ],
+    "walkthrough": {
+      "answer": "ACTOR",
+      "steps": [
+        {
+          "guess": "RAISE",
+          "feedback": "11000",
+          "remaining": 76
+        },
+        {
+          "guess": "CLOUT",
+          "feedback": "10101",
+          "remaining": 1
+        },
+        {
+          "guess": "ACTOR",
+          "feedback": "22222",
+          "remaining": 1
+        }
+      ]
+    }
+  },
   "words3": {
     "families": {
       "top": [
@@ -2098,6 +2197,31 @@
       "src": "/custom-wordle-steps.svg",
       "width": 640,
       "height": 210
+    },
+    "fixedOpenings": {
+      "src": "/charts/fixed-openings.svg",
+      "width": 640,
+      "height": 226
+    },
+    "fixedOpeningsMobile": {
+      "src": "/charts/fixed-openings-mobile.svg",
+      "width": 360,
+      "height": 244
+    },
+    "wordsPerRun": {
+      "src": "/charts/words-per-run.svg",
+      "width": 640,
+      "height": 326
+    },
+    "wordsPerRunMobile": {
+      "src": "/charts/words-per-run-mobile.svg",
+      "width": 360,
+      "height": 290
+    },
+    "exampleTimed": {
+      "src": "/timed-wordle-example.svg",
+      "width": 256,
+      "height": 305
     },
     "hidden11": {
       "src": "/charts/hidden-words-11-letter.svg",

@@ -26,6 +26,8 @@
 // Run:  node scripts/generate-length-stats.mjs
 // The custom-Wordle page reads the classic pool's per-answer results: which
 // words take the solver longest, by lookalikes, repeats and rare letters.
+// The timed page tests openings played without reading the colors: the best
+// opener, then the fixed word that best follows it, then a third.
 //
 // Out:  src/data/length-stats.json
 //       public/charts/*.svg (desktop + -mobile)
@@ -508,6 +510,96 @@ const CUSTOM_STEPS_WORD = 'MAPLE';
     trapExample: { ...rate('WATCH'), members: familyOf('WATCH').members },
     ideas: Object.fromEntries(Object.entries(CUSTOM_IDEAS).map(([k, words]) => [k, words.map(rate)])),
     steps: { ...rate(CUSTOM_STEPS_WORD), path },
+  };
+}
+
+// The timed page: openings you can type without reading the colors.
+const TIMED_WALK = 'ACTOR';
+// Seconds per guess, flip included, for the words-per-run estimate.
+const TIMED_PACES = [3, 4, 5, 8, 10];
+const TIMED_RUN_SECONDS = 180;
+{
+  const pool = load(answersFile(5));
+  const valid = load(guessesFile(5));
+  const L = lengths.find((x) => x.length === 5);
+  const partition = (openers) => {
+    const groups = {};
+    for (const a of pool) {
+      const k = openers.map((o) => feedback(o, a)).join('|');
+      groups[k] = (groups[k] ?? 0) + 1;
+    }
+    const sizes = Object.values(groups);
+    return {
+      avgLeft: +(sizes.reduce((s, x) => s + x * x, 0) / pool.length).toFixed(2),
+      onePct: +((sizes.filter((x) => x === 1).length / pool.length) * 100).toFixed(1),
+    };
+  };
+  // The next fixed word: five letters none of the earlier openers used.
+  const nextWord = (openers) => {
+    const used = new Set(openers.join(''));
+    return valid
+      .filter((w) => new Set(w).size === 5 && ![...w].some((c) => used.has(c)))
+      .map((w) => ({ word: w, ...partition([...openers, w]) }))
+      .sort((a, b) => a.avgLeft - b.avgLeft || a.word.localeCompare(b.word));
+  };
+  // Fixed openers first, then the same solver as everywhere else.
+  const playFixed = (openers) => {
+    const dist = {};
+    let total = 0;
+    for (const answer of pool) {
+      let cands = pool;
+      let n = 0;
+      let done = false;
+      for (const o of openers) {
+        n++;
+        if (o === answer) { done = true; break; }
+        const fb = feedback(o, answer);
+        cands = cands.filter((w) => feedback(o, w) === fb);
+      }
+      if (!done) {
+        let guess = bestGuess(cands);
+        for (;;) {
+          n++;
+          if (guess === answer) break;
+          const fb = feedback(guess, answer);
+          cands = cands.filter((w) => feedback(guess, w) === fb);
+          guess = bestGuess(cands);
+        }
+      }
+      dist[n] = (dist[n] ?? 0) + 1;
+      total += n;
+    }
+    return { avgGuesses: +(total / pool.length).toFixed(2), withinSixPct: withinSix(dist, pool.length), dist };
+  };
+  const first = L.opener;
+  const seconds = nextWord([first]);
+  const second = seconds[0].word;
+  const third = nextWord([first, second])[0].word;
+  const two = playFixed([first, second]);
+  const three = playFixed([first, second, third]);
+  const openings = [
+    { words: [first], fixed: false, ...partition([first]), avgGuesses: L.solverAvgGuesses, withinSixPct: L.solvedWithinSixPct },
+    { words: [first, second], fixed: true, ...partition([first, second]), avgGuesses: two.avgGuesses, withinSixPct: two.withinSixPct },
+    { words: [first, second, third], fixed: true, ...partition([first, second, third]), avgGuesses: three.avgGuesses, withinSixPct: three.withinSixPct },
+  ];
+  // The walkthrough: the two fixed words, then the only answer left.
+  const steps = [];
+  let cands = pool;
+  for (const g of [first, second, TIMED_WALK]) {
+    const fb = feedback(g, TIMED_WALK);
+    cands = cands.filter((w) => feedback(g, w) === fb);
+    steps.push({ guess: g, feedback: fb, remaining: cands.length });
+  }
+  if (steps[1].remaining !== 1) throw new Error(`timed walkthrough ${TIMED_WALK} is not pinned by ${first} + ${second}`);
+  out.timed = {
+    answers: pool.length,
+    openings,
+    // Other fixed second words that are everyday answers, nearly as good.
+    altSeconds: seconds.filter((x) => x.word !== second && pool.includes(x.word)).slice(0, 3),
+    thirdGuessPct: +(((two.dist[3] ?? 0) / pool.length) * 100).toFixed(1),
+    runSeconds: TIMED_RUN_SECONDS,
+    paces: TIMED_PACES.map((s) => ({ seconds: s, words: +(TIMED_RUN_SECONDS / (s * two.avgGuesses)).toFixed(1) })),
+    walkthrough: { answer: TIMED_WALK, steps },
   };
 }
 
@@ -1114,11 +1206,84 @@ function chartCustomSteps() {
   });
 }
 
+// --- M. Timed Wordle: answers pinned down by openings typed without thinking ---
+function chartFixedOpenings({ w, narrow }) {
+  const rows = out.timed.openings;
+  const pad = narrow ? 12 : 24;
+  const m = narrow ? { t: 62, l: pad, r: pad } : { t: 70, l: 196, r: 120 };
+  const barH = narrow ? 18 : 24;
+  const rowGap = narrow ? 36 : 22;
+  const iw = w - m.l - m.r;
+  const label = (o) => (o.fixed ? o.words.join(' + ') : `${o.words[0]}, then think`);
+  let body = '';
+  rows.forEach((o, i) => {
+    const y = m.t + (narrow ? 16 : 0) + i * (barH + rowGap);
+    const isHi = i === 1;
+    const weight = isHi ? 700 : 600;
+    const bw = Math.max(2, iw * (o.onePct / 100));
+    if (narrow) body += text(pad, y - 6, label(o), { size: 12, weight, mono: true });
+    else body += text(pad, y + barH / 2 + 5, label(o), { size: 12, weight, mono: true });
+    body += rect(m.l, y, iw, barH, { fill: 'currentColor', opacity: 0.07, rx: 3 });
+    body += rect(m.l, y, bw, barH, { fill: isHi ? C.green : C.grey, opacity: isHi ? 1 : 0.75, rx: 3 });
+    body += text(m.l + bw + 8, y + barH / 2 + 5, `${o.onePct.toFixed(1)}%`, { size: narrow ? 12 : 13, weight });
+    const g = `${o.avgGuesses.toFixed(2)} guesses`;
+    if (narrow) body += text(w - pad, y - 6, g, { size: 11, anchor: 'end', opacity: 0.7 });
+    else body += text(w - pad, y + barH / 2 + 5, g, { size: 12, anchor: 'end', opacity: 0.75 });
+  });
+  const h = m.t + (narrow ? 16 : 0) + rows.length * (barH + rowGap) - rowGap + 40;
+  return svg({
+    w,
+    h,
+    title: 'Answers pinned down by fixed openings',
+    desc: `Share of the ${out.timed.answers} classic answers left as the only possible word after each opening, with the average guesses to solve: ${rows.map((o) => `${label(o)}: ${o.onePct}% pinned, ${o.avgGuesses} guesses`).join('; ')}.`,
+    body: `
+  ${text(pad, 26, narrow ? 'One answer left after the opening' : 'How often the opening leaves just one answer', { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Share of answers, and average guesses' : `Share of ${out.timed.answers.toLocaleString('en-US')} classic answers, and the average guesses to solve`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${body}
+  ${text(pad, h - 10, 'infinitewordle.net', { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
+// --- N. Timed Wordle: words a run can hold at each pace ---
+function chartWordsPerRun({ w, narrow }) {
+  const { paces, runSeconds, openings } = out.timed;
+  const pad = narrow ? 12 : 24;
+  const m = { t: narrow ? 70 : 76, b: 52, l: pad, r: pad };
+  const plotH = narrow ? 150 : 180;
+  const iw = w - m.l - m.r;
+  const groupW = iw / paces.length;
+  const barW = groupW * (narrow ? 0.5 : 0.42);
+  const max = Math.max(...paces.map((p) => p.words));
+  const base = m.t + plotH;
+  let bars = line(m.l, base, m.l + iw, base, { opacity: 0.25 });
+  paces.forEach((p, i) => {
+    const cx = m.l + groupW * i + groupW / 2;
+    const bh = (p.words / max) * plotH;
+    const isHi = p.seconds === 5;
+    bars += rect(cx - barW / 2, base - bh, barW, bh, { fill: isHi ? C.green : C.grey, opacity: isHi ? 1 : 0.75, rx: 3 });
+    bars += text(cx, base - bh - 8, String(Math.round(p.words)), { size: narrow ? 13 : 15, weight: 700, anchor: 'middle' });
+    bars += text(cx, base + 20, `${p.seconds} s`, { size: narrow ? 12 : 13, weight: 600, anchor: 'middle' });
+  });
+  bars += text(m.l + iw / 2, base + 40, 'Seconds per guess, flip included', { size: narrow ? 11 : 12, anchor: 'middle', opacity: 0.55 });
+  const h = base + 52 + 18;
+  const avg = openings[1].avgGuesses.toFixed(2);
+  return svg({
+    w,
+    h,
+    title: `Words solved in a ${runSeconds / 60}-minute run, by pace`,
+    desc: `Estimated words solved in ${runSeconds} seconds at ${avg} guesses per word: ${paces.map((p) => `${p.seconds} seconds per guess, about ${Math.round(p.words)} words`).join('; ')}.`,
+    body: `
+  ${text(pad, 26, narrow ? `Words in ${runSeconds / 60} minutes` : `Words you can solve in ${runSeconds / 60} minutes`, { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? `At ${avg} guesses per word` : `At ${avg} guesses per word, the average with a fixed two-word opening`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${bars}
+  ${text(pad, h - 8, 'infinitewordle.net', { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
 // --- A. A walkthrough board, in the style of the other N-letter examples ---
-function exampleBoard(length) {
-  const walk = out[`walkthrough${length}`];
+function exampleBoard(length, walk = out[`walkthrough${length}`], title = `A solved ${length} Letter Wordle board`) {
   const walkSteps = walk.steps;
   const cell = 44;
   const gap = 5;
@@ -1145,7 +1310,7 @@ function exampleBoard(length) {
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-labelledby="t d">
-  <title id="t">A solved ${length} Letter Wordle board</title>
+  <title id="t">${title}</title>
   <desc id="d">${NUMBER_WORDS[words.length]} guesses - ${words.join(', ')} - solving the hidden word ${walk.answer} in ${words.length} of ${MAX_GUESSES} tries.</desc>
   <style>
     .lt{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:700;font-size:23px;text-anchor:middle;dominant-baseline:central}
@@ -1186,6 +1351,11 @@ const files = {
   lookalikes: ['public/charts/lookalikes-difficulty.svg', chartLookalikes({ w: DESKTOP_W })],
   lookalikesMobile: ['public/charts/lookalikes-difficulty-mobile.svg', chartLookalikes({ w: MOBILE_W, narrow: true })],
   customSteps: ['public/custom-wordle-steps.svg', chartCustomSteps()],
+  fixedOpenings: ['public/charts/fixed-openings.svg', chartFixedOpenings({ w: DESKTOP_W })],
+  fixedOpeningsMobile: ['public/charts/fixed-openings-mobile.svg', chartFixedOpenings({ w: MOBILE_W, narrow: true })],
+  wordsPerRun: ['public/charts/words-per-run.svg', chartWordsPerRun({ w: DESKTOP_W })],
+  wordsPerRunMobile: ['public/charts/words-per-run-mobile.svg', chartWordsPerRun({ w: MOBILE_W, narrow: true })],
+  exampleTimed: ['public/timed-wordle-example.svg', exampleBoard(5, out.timed.walkthrough, 'A Timed Wordle word solved in three guesses')],
   hidden11: ['public/charts/hidden-words-11-letter.svg', chartHiddenWords({ w: DESKTOP_W })],
   hidden11Mobile: ['public/charts/hidden-words-11-letter-mobile.svg', chartHiddenWords({ w: MOBILE_W, narrow: true })],
   families11: ['public/charts/families-11-letter.svg', chartFamilies({ w: DESKTOP_W })],

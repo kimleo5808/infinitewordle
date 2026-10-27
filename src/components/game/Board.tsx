@@ -16,6 +16,8 @@ interface BoardProps {
   justTypedIndex: number;
   /** Rows to draw; custom puzzles allow 4–8. */
   rows?: number;
+  /** Gap between tile flips in the revealing row; Timed Wordle shortens it. */
+  flipStaggerMs?: number;
 }
 
 export function Board({
@@ -27,6 +29,7 @@ export function Board({
   shakeRow,
   justTypedIndex,
   rows: rowCount = MAX_GUESSES,
+  flipStaggerMs,
 }: BoardProps) {
   const lastGuessIndex = guesses.length - 1;
   const emptyStates: TileState[] = Array.from(
@@ -50,6 +53,7 @@ export function Board({
           states={states}
           revealing={isRevealing}
           waving={isWaving}
+          {...(flipStaggerMs !== undefined ? { staggerMs: flipStaggerMs } : {})}
         />
       );
     }

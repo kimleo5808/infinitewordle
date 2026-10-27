@@ -1,0 +1,281 @@
+/* Timed Wordle: the clock strip above the board, and the result card.
+   The board and keyboard are the classic game's own. */
+
+.root {
+  width: 100%;
+}
+
+/* === Clock strip === */
+/* As wide as the board, so the clock lines up with the tiles. */
+.strip {
+  width: calc(var(--cols) * var(--tile-size) + (var(--cols) - 1) * var(--tile-gap));
+  max-width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.stripTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.clock {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.clockWarn {
+  color: #b8433a;
+}
+
+.solved {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+.solved strong {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rule);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-game-correct);
+  transition: width 200ms linear;
+}
+
+.barWarn {
+  background: #b8433a;
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 12px;
+}
+
+.tallyCell {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  animation: drop 180ms ease-out;
+}
+
+.tallySolved { background: var(--color-game-correct); }
+.tallyMissed { background: var(--color-game-absent); }
+
+@keyframes drop {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
+.readyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segBtn {
+  height: 28px;
+  padding-inline: 10px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segBtn:last-child { border-right: 0; }
+
+.segOn {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.best {
+  font-size: 13px;
+  color: var(--ink-subtle);
+}
+
+/* === Buttons === */
+.btn {
+  height: 40px;
+  padding-inline: 20px;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.btnPrimary {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.btnPrimary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btnSecondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* === Result card === */
+.result {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 24px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  text-align: center;
+}
+
+.resultKicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.resultScore {
+  margin: 6px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 44px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.newBest {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-game-correct);
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.resultTally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 0 14px;
+}
+
+.resultTally span {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+}
+
+.resultSub {
+  margin: 6px 0 16px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.words li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.wordSolved {
+  background: color-mix(in srgb, var(--color-game-correct) 16%, transparent);
+}
+
+.wordMissed {
+  background: var(--code-bg);
+  color: var(--ink-subtle);
+}
+
+.wordText {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.wordMeta {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Phones: the clock strip sits above a full board, so keep it compact. */
+@media (max-width: 500px) {
+  .clock { font-size: 28px; }
+  .stripTop { min-height: 36px; }
+  .strip { gap: 6px; }
+}
