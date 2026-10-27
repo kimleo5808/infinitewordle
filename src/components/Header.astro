@@ -37,28 +37,87 @@ const currentPath = Astro.url.pathname;
       <span class="site-header__wordmark">Infinite Wordle</span>
     </a>
 
-    <nav class="site-header__nav" aria-label="Primary">
-      {
-        navItems.map((item) => (
-          <a
-            href={item.href}
-            class:list={[
-              'site-header__nav-link',
-              currentPath === item.href && 'is-current',
-            ]}
-            aria-current={currentPath === item.href ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        ))
-      }
-    </nav>
+    <div class="site-header__navwrap">
+      {/* Scroll arrows for when the links overflow. Pointer-only: keyboard
+         focus already scrolls a link into view, so they stay out of the tab
+         order and the accessibility tree. Shown by the script below. */}
+      <button
+        type="button"
+        class="site-header__more site-header__more--start"
+        data-dir="-1"
+        tabindex="-1"
+        aria-hidden="true"
+        hidden
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <nav class="site-header__nav" aria-label="Primary">
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                'site-header__nav-link',
+                currentPath === item.href && 'is-current',
+              ]}
+              aria-current={currentPath === item.href ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+      <button
+        type="button"
+        class="site-header__more site-header__more--end"
+        data-dir="1"
+        tabindex="-1"
+        aria-hidden="true"
+        hidden
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
 
     <div class="site-header__theme">
       <ThemeToggle client:load />
     </div>
   </div>
 </header>
+
+<script>
+  // When the nav overflows (phones, small tablets): show an arrow on each edge
+  // that has links out of view, and start scrolled to the current page's link
+  // so it isn't hidden off the end.
+  const nav = document.querySelector<HTMLElement>('.site-header__nav');
+  const arrows = document.querySelectorAll<HTMLButtonElement>('.site-header__more');
+  if (nav && arrows.length === 2) {
+    const prev = arrows[0]!;
+    const next = arrows[1]!;
+    const update = () => {
+      const max = nav.scrollWidth - nav.clientWidth;
+      prev.hidden = nav.scrollLeft <= 1;
+      next.hidden = nav.scrollLeft >= max - 1;
+    };
+    const current = nav.querySelector<HTMLElement>('.is-current');
+    if (current && nav.scrollWidth > nav.clientWidth) {
+      const offset = current.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+      nav.scrollLeft += offset - (nav.clientWidth - current.offsetWidth) / 2;
+    }
+    update();
+    nav.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(nav);
+    for (const btn of arrows) {
+      btn.addEventListener('click', () => {
+        nav.scrollBy({ left: Number(btn.dataset.dir) * nav.clientWidth * 0.75, behavior: 'smooth' });
+      });
+    }
+  }
+</script>
 
 <style>
   .site-header {
@@ -102,13 +161,58 @@ const currentPath = Astro.url.pathname;
   .site-header__nav {
     display: flex;
     gap: 8px;
-    justify-content: flex-end;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
   .site-header__nav::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Right-aligned with an auto margin, NOT justify-content: flex-end. With
+     flex-end, links that don't fit spill off the LEFT edge, which a scroll
+     container can't reach — phones and small tablets lost Play and Unlimited
+     entirely. An auto margin collapses to 0 on overflow, so the row starts at
+     Play and scrolls right instead. */
+  .site-header__nav-link:first-child {
+    margin-inline-start: auto;
+  }
+
+  .site-header__navwrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* Arrow over whichever edge has links out of view. A fade alone wasn't
+     enough: when the row happens to break between two links (e.g. 414px),
+     nothing is visibly cut and the hidden links look like they don't exist. */
+  .site-header__more {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .site-header__more[hidden] {
+    display: none;
+  }
+  .site-header__more:hover {
+    color: var(--ink);
+  }
+  .site-header__more--start {
+    left: 0;
+    justify-content: flex-start;
+    background: linear-gradient(to left, transparent, var(--surface) 55%);
+  }
+  .site-header__more--end {
+    right: 0;
+    justify-content: flex-end;
+    background: linear-gradient(to right, transparent, var(--surface) 55%);
   }
 
   .site-header__nav-link {
@@ -139,22 +243,24 @@ const currentPath = Astro.url.pathname;
     align-items: center;
   }
 
+  /* Tighter links on small tablets. At full padding the 7 links overflow
+     below ~830px; tightened, they fit from ~770px up. */
+  @media (max-width: 840px) {
+    .site-header__nav-link {
+      padding: 8px 8px;
+      letter-spacing: 0.05em;
+    }
+  }
+
   @media (max-width: 640px) {
     .site-header__inner {
       grid-template-columns: auto 1fr auto;
       gap: 8px;
     }
-    /* Drop the wordmark on mobile — the logo alone is enough,
-       and this frees space for all 4 nav items to fit. */
+    /* Drop the wordmark on mobile — the logo alone is enough, and the nav
+       needs the room (it still scrolls on phones; 7 links don't fit). */
     .site-header__wordmark {
       display: none;
-    }
-    .site-header__nav {
-      justify-content: flex-end;
-    }
-    .site-header__nav-link {
-      padding: 8px 8px;
-      letter-spacing: 0.05em;
     }
   }
 </style>
