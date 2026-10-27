@@ -254,8 +254,8 @@ URL 为暂定,以各页 SEO 方案的关键词调研为准。
 - [x] `/8-letter-wordle/`(2026-10-27 实现,待部署)
 - [x] (插队)`/word-search/` + `/word-search/christmas/`(2026-10-27 实现,待部署;方案见 `SEO_WORDSEARCH_PLAN.md` / `UI_WORDSEARCH_PLAN.md`)
 - [x] `/9-letter-wordle/`(2026-10-27 上线 `ddaf2a0`;方案见 `SEO_9LETTER_PLAN.md` / `UI_9LETTER_PLAN.md`)
-- [x] `/10-letter-wordle/`(2026-10-27 实现,待提交;方案见 `SEO_10LETTER_PLAN.md` / `UI_10LETTER_PLAN.md`)
-- [ ] `/11-letter-wordle/`
+- [x] `/10-letter-wordle/`(2026-10-27 上线 `e000d29`;方案见 `SEO_10LETTER_PLAN.md` / `UI_10LETTER_PLAN.md`)
+- [ ] `/11-letter-wordle/` ← **当前**:已实现，待提交(方案见 `SEO_11LETTER_PLAN.md` / `UI_11LETTER_PLAN.md`)
 - [ ] `/3-letter-wordle/`
 - [ ] `/custom-wordle/`
 - [ ] `/timed-wordle/`

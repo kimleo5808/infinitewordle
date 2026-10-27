@@ -132,6 +132,22 @@ schoolgirl sensuality striptease
 terrorists threesomes
 undressing
 voluptuous
+aboriginals amphetamine amputations aphrodisiac assassinate
+bisexuality
+cannibalism centerfolds circumcised confederacy confederate crucifixion cunnilingus
+decapitated defloration dismembered
+ejaculating ejaculation
+fornication
+hemorrhoids hillbillies homosexuals
+impregnated infanticide intercourse interracial
+masochistic masturbates miscarriage molestation
+orientalism
+perversions pornography promiscuity promiscuous prostitutes
+retardation
+schoolgirls seductively slaughtered supremacist
+terrorizing transsexual
+masturbator masturbated sexualities voyeuristic
+stillbirths mutilations abortionist
 `;
 
 const toSet = (s) =>

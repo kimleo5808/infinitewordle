@@ -1,0 +1,413 @@
+{
+  "generatedAt": "2026-10-27T10:41:45.140Z",
+  "poolSize": 2950,
+  "letterFrequency": [
+    {
+      "letter": "E",
+      "wordsContaining": 2244,
+      "pctOfAnswers": 76.1
+    },
+    {
+      "letter": "I",
+      "wordsContaining": 2220,
+      "pctOfAnswers": 75.3
+    },
+    {
+      "letter": "T",
+      "wordsContaining": 2037,
+      "pctOfAnswers": 69.1
+    },
+    {
+      "letter": "N",
+      "wordsContaining": 1981,
+      "pctOfAnswers": 67.2
+    },
+    {
+      "letter": "A",
+      "wordsContaining": 1914,
+      "pctOfAnswers": 64.9
+    },
+    {
+      "letter": "R",
+      "wordsContaining": 1905,
+      "pctOfAnswers": 64.6
+    },
+    {
+      "letter": "S",
+      "wordsContaining": 1726,
+      "pctOfAnswers": 58.5
+    },
+    {
+      "letter": "O",
+      "wordsContaining": 1649,
+      "pctOfAnswers": 55.9
+    },
+    {
+      "letter": "C",
+      "wordsContaining": 1281,
+      "pctOfAnswers": 43.4
+    },
+    {
+      "letter": "L",
+      "wordsContaining": 1234,
+      "pctOfAnswers": 41.8
+    },
+    {
+      "letter": "D",
+      "wordsContaining": 910,
+      "pctOfAnswers": 30.8
+    },
+    {
+      "letter": "U",
+      "wordsContaining": 892,
+      "pctOfAnswers": 30.2
+    },
+    {
+      "letter": "P",
+      "wordsContaining": 868,
+      "pctOfAnswers": 29.4
+    },
+    {
+      "letter": "G",
+      "wordsContaining": 769,
+      "pctOfAnswers": 26.1
+    },
+    {
+      "letter": "M",
+      "wordsContaining": 739,
+      "pctOfAnswers": 25.1
+    },
+    {
+      "letter": "H",
+      "wordsContaining": 530,
+      "pctOfAnswers": 18
+    },
+    {
+      "letter": "B",
+      "wordsContaining": 475,
+      "pctOfAnswers": 16.1
+    },
+    {
+      "letter": "Y",
+      "wordsContaining": 417,
+      "pctOfAnswers": 14.1
+    },
+    {
+      "letter": "V",
+      "wordsContaining": 365,
+      "pctOfAnswers": 12.4
+    },
+    {
+      "letter": "F",
+      "wordsContaining": 334,
+      "pctOfAnswers": 11.3
+    },
+    {
+      "letter": "K",
+      "wordsContaining": 152,
+      "pctOfAnswers": 5.2
+    },
+    {
+      "letter": "W",
+      "wordsContaining": 139,
+      "pctOfAnswers": 4.7
+    },
+    {
+      "letter": "Z",
+      "wordsContaining": 106,
+      "pctOfAnswers": 3.6
+    },
+    {
+      "letter": "X",
+      "wordsContaining": 84,
+      "pctOfAnswers": 2.8
+    },
+    {
+      "letter": "Q",
+      "wordsContaining": 50,
+      "pctOfAnswers": 1.7
+    },
+    {
+      "letter": "J",
+      "wordsContaining": 35,
+      "pctOfAnswers": 1.2
+    }
+  ],
+  "topLetters": [
+    "E",
+    "I",
+    "T",
+    "N",
+    "A"
+  ],
+  "topCoveragePct": 99.9,
+  "avgTopLettersPerAnswer": 3.52,
+  "meanEliminationPct": 99.79,
+  "top10All": [
+    {
+      "word": "CERTAINTIES",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "PERIODICALS",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "LEPRECHAUNS",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "N"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "MORTALITIES",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "AERONAUTICS",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "PERSECUTING",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.2,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "PERSECUTION",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.2,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "DESCRIPTION",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.2,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "RECITATIONS",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.2,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "CELEBRITIES",
+      "eliminationPct": 99.93,
+      "avgRemaining": 2.2,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": true
+    }
+  ],
+  "top10NoDuplicateLetters": [
+    {
+      "word": "PERCOLATING",
+      "eliminationPct": 99.92,
+      "avgRemaining": 2.3,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "PROSECUTING",
+      "eliminationPct": 99.92,
+      "avgRemaining": 2.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CAMPGROUNDS",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.5,
+      "topLettersCovered": [
+        "A",
+        "N"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SECONDARILY",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "PRECAUTIONS",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CUSTOMARILY",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.6,
+      "topLettersCovered": [
+        "A",
+        "I",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "PERSONALITY",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SPECULATING",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.7,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SPECULATION",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.7,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "FORECASTING",
+      "eliminationPct": 99.91,
+      "avgRemaining": 2.7,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "T"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    }
+  ]
+}

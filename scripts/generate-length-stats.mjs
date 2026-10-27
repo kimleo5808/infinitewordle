@@ -23,7 +23,7 @@
 // Run:  node scripts/generate-length-stats.mjs
 // Out:  src/data/length-stats.json
 //       public/charts/*.svg (desktop + -mobile)
-//       public/8-letter-wordle-example.svg, public/9-letter-wordle-example.svg
+//       public/{8,9,10,11}-letter-wordle-example.svg
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +34,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DATA = join(ROOT, 'src/data');
 
-const LENGTHS = [4, 5, 6, 7, 8, 9, 10];
+const LENGTHS = [4, 5, 6, 7, 8, 9, 10, 11];
 const MAX_GUESSES = 6;
 const RANDOM_RUNS = 3;
 // The 8-letter page's two charts and its "games simulated" figure cover 4–8;
@@ -49,6 +49,8 @@ const WALKTHROUGHS = [
   { length: 9, answer: 'ADVENTURE', guesses: ['ALTERNATE', 'ADVENTURE'] },
   // The opener alone leaves one possible answer: the page's whole point.
   { length: 10, answer: 'BASKETBALL', guesses: ['BASKETBALL'] },
+  // Two words fit after the opener; the plural goes first and loses the toss.
+  { length: 11, answer: 'PHOTOGRAPHY', guesses: ['PHOTOGRAPHS', 'PHOTOGRAPHY'] },
 ];
 
 const load = (file) =>
@@ -206,6 +208,72 @@ const hasRepeat = (w) => new Set(w).size < w.length;
 const endsS = (w) => w.endsWith('S') && !w.endsWith('SS');
 const endsEd = (w) => w.endsWith('ED');
 const endsIng = (w) => w.endsWith('ING');
+const distinct = (w) => new Set(w).size;
+
+// Five consecutive letters that are themselves a classic five-letter answer:
+// RATIO in CORPORATION, GRAPH in PHOTOGRAPHY. Counted once per long answer.
+const FIVE = new Set(load(answersFile(5)));
+function hiddenIn(w) {
+  const found = [];
+  for (let i = 0; i + 5 <= w.length; i++) {
+    const s = w.slice(i, i + 5);
+    if (FIVE.has(s) && !found.includes(s)) found.push(s);
+  }
+  return found;
+}
+
+/**
+ * The five-letter answers hiding most often, each with the most common long
+ * answer it hides in (pools are stored most frequent first).
+ */
+function hiddenWords(pool, n) {
+  const by = new Map();
+  let mostInOne = null;
+  for (const w of pool) {
+    const found = hiddenIn(w);
+    for (const s of found) {
+      if (!by.has(s)) by.set(s, []);
+      by.get(s).push(w);
+    }
+    if (!mostInOne || found.length > mostInOne.hidden.length) mostInOne = { word: w, hidden: found };
+  }
+  const top = [...by.entries()]
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .slice(0, n)
+    .map(([word, list]) => ({ word, count: list.length, example: list[0], at: list[0].indexOf(word) }));
+  // Why the leader hides so often: the commonest tail it starts, plural folded
+  // in (RATIO -> -RATION / -RATIONS).
+  const [lead] = top;
+  const tails = {};
+  for (const w of by.get(lead.word)) {
+    const tail = w.slice(w.indexOf(lead.word)).replace(/S$/, '');
+    (tails[tail] ??= []).push(w);
+  }
+  const [tail, tailWords] = Object.entries(tails).sort((a, b) => b[1].length - a[1].length)[0];
+  return {
+    top,
+    distinctWords: by.size,
+    mostInOne,
+    leaderTail: { tail, count: tailWords.length, examples: tailWords.slice(0, 4) },
+  };
+}
+
+// Endings shared by whole families of long words. Plain -S and -ED are
+// inflections rather than families, so they stay out; plurals are folded in.
+// The families do not overlap, so their shares add up.
+const FAMILIES = [
+  ['-ING', /ING$/],
+  ['-TION(S)', /TIONS?$/],
+  ['-LY', /LY$/],
+  ['-MENT(S)', /MENTS?$/],
+  ['-ITY / -ITIES', /(ITY|ITIES)$/],
+  ['-ABLE / -IBLE', /[AI]BLE$/],
+  ['-IVE(S)', /IVES?$/],
+  ['-ANCE / -ENCE', /[AE]NCES?$/],
+];
+const familyShares = (pool) =>
+  FAMILIES.map(([label, re]) => ({ label, pct: pct(pool, (w) => re.test(w)) })).sort((a, b) => b.pct - a.pct);
+const inFamily = (w) => FAMILIES.some(([, re]) => re.test(w));
 
 const lengths = [];
 for (const n of LENGTHS) {
@@ -228,6 +296,8 @@ for (const n of LENGTHS) {
     inflectedPct: pct(pool, (w) => endsS(w) || endsEd(w) || endsIng(w)),
     threePlusVowelsPct: pct(pool, (w) => vowels(w) >= 3),
     avgVowels: +(pool.reduce((s, w) => s + vowels(w), 0) / pool.length).toFixed(2),
+    avgDistinctLetters: +(pool.reduce((s, w) => s + distinct(w), 0) / pool.length).toFixed(2),
+    ...(n >= 6 ? { hiddenFivePct: pct(pool, (w) => hiddenIn(w).length > 0) } : {}),
     topEndings: topSlices(pool, (w) => w.slice(-3), 8),
     topStarts: topSlices(pool, (w) => w.slice(0, 2), 6),
     afterOpener: afterOpener(pool, opener),
@@ -270,6 +340,20 @@ const out = {
   lengths,
 };
 for (const w of WALKTHROUGHS) out[`walkthrough${w.length}`] = walkthrough(w);
+
+// The 11-letter page: how long answers are built.
+{
+  const pool = load(answersFile(11));
+  out.words11 = {
+    hidden: hiddenWords(pool, 10),
+    families: familyShares(pool),
+    familyPct: pct(pool, inFamily),
+    familyOrInflectedPct: pct(pool, (w) => inFamily(w) || endsS(w) || endsEd(w)),
+    tionOrIngPct: pct(pool, (w) => /TIONS?$/.test(w) || endsIng(w)),
+    ationPct: pct(pool, (w) => /ATIONS?$/.test(w)),
+    topStarts3: topSlices(pool, (w) => w.slice(0, 3), 6),
+  };
+}
 // ===========================================================================
 // Charts
 // ===========================================================================
@@ -544,6 +628,90 @@ function chartPinned({ w, narrow }, upTo) {
   });
 }
 
+// --- G. Five-letter answers hiding inside the 11-letter ones ---
+function chartHiddenWords({ w, narrow }) {
+  const { top } = out.words11.hidden;
+  const rows = narrow ? top.slice(0, 8) : top;
+  const L = lengths.find((x) => x.length === 11);
+  const pad = narrow ? 12 : 24;
+  const tile = 14;
+  const tileGap = 2;
+  const tilesW = 5 * tile + 4 * tileGap;
+  const x0 = pad + tilesW + (narrow ? 10 : 16);
+  const valueW = narrow ? 30 : 40;
+  const iw = w - x0 - pad - valueW;
+  const max = rows[0].count;
+  const top0 = narrow ? 66 : 74;
+  const rowH = narrow ? 40 : 42;
+  const mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+
+  let body = '';
+  rows.forEach((r, i) => {
+    const y = top0 + i * rowH;
+    const isTop = i === 0;
+    for (let k = 0; k < 5; k++) {
+      const tx = pad + k * (tile + tileGap);
+      body += rect(tx, y, tile, tile, { fill: C.green, rx: 2 });
+      body += text(tx + tile / 2, y + 11, r.word[k], { size: 10, weight: 700, anchor: 'middle', fill: '#fff' });
+    }
+    const bw = iw * (r.count / max);
+    body += rect(x0, y + 1, bw, tile - 2, { fill: isTop ? C.green : C.grey, opacity: isTop ? 1 : 0.75, rx: 3 });
+    body += text(x0 + bw + 8, y + 11, String(r.count), { size: narrow ? 12 : 13, weight: isTop ? 700 : 600, opacity: isTop ? 1 : 0.85 });
+    // The example, with the hidden word set bold and the rest faded.
+    const ex = r.example;
+    const pre = ex.slice(0, r.at);
+    const mid = ex.slice(r.at, r.at + 5);
+    const post = ex.slice(r.at + 5);
+    body += `<text x="${x0}" y="${y + tile + 14}" fill="currentColor" font-size="${narrow ? 10 : 11}" font-family="${mono}" letter-spacing="0.5">`;
+    body += `<tspan opacity="0.45">${pre}</tspan><tspan font-weight="700">${mid}</tspan><tspan opacity="0.45">${post}</tspan></text>`;
+  });
+  const h = top0 + rows.length * rowH + 22;
+  return svg({
+    w,
+    h,
+    title: 'Five-letter words hiding inside 11-letter answers',
+    desc: `How many 11-letter answers contain each five-letter answer, letter for letter: ${rows.map((r) => `${r.word} ${r.count} (for example ${r.example})`).join(', ')}.`,
+    body: `
+  ${text(pad, 26, narrow ? 'Five-letter words inside 11-letter ones' : 'Five-letter words hiding inside 11-letter answers', { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Answers that contain each word' : `How many of the ${L.answers.toLocaleString('en-US')} answers contain each word, letter for letter`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${body}
+  ${text(pad, h - 12, `${L.answers.toLocaleString('en-US')} answers · infinitewordle.net`, { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
+// --- H. Ending families of the 11-letter answers ---
+function chartFamilies({ w, narrow }) {
+  const { families } = out.words11;
+  const L = lengths.find((x) => x.length === 11);
+  const pad = narrow ? 12 : 24;
+  const m = narrow ? { t: 62, l: 118, r: 46 } : { t: 70, l: 150, r: 62 };
+  const barH = narrow ? 18 : 22;
+  const gapY = narrow ? 8 : 10;
+  const iw = w - m.l - m.r;
+  const max = families[0].pct;
+  const h = m.t + families.length * (barH + gapY) - gapY + 40;
+  let bars = '';
+  families.forEach((f, i) => {
+    const y = m.t + i * (barH + gapY);
+    const isTop = i === 0;
+    const bw = iw * (f.pct / max);
+    bars += rect(m.l, y, bw, barH, { fill: isTop ? C.green : C.grey, opacity: isTop ? 1 : 0.75, rx: 3 });
+    bars += text(pad, y + barH / 2 + 5, f.label, { size: narrow ? 11 : 13, weight: 700, mono: true });
+    bars += text(m.l + bw + 8, y + barH / 2 + 5, `${f.pct.toFixed(1)}%`, { size: narrow ? 12 : 13, weight: isTop ? 700 : 600, opacity: isTop ? 1 : 0.8 });
+  });
+  return svg({
+    w,
+    h,
+    title: 'Ending families of 11-letter answers',
+    desc: `Horizontal bars for the share of 11-letter answers in each ending family: ${families.map((f) => `${f.label} ${f.pct}%`).join(', ')}.`,
+    body: `
+  ${text(pad, 26, 'How 11-letter answers end', { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Share of answers in each ending family' : `Share of the ${L.answers.toLocaleString('en-US')} answers in each ending family, plurals included`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${bars}
+  ${text(pad, h - 10, 'infinitewordle.net', { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
 // --- A. A walkthrough board, in the style of the other N-letter examples ---
@@ -607,6 +775,11 @@ const files = {
   pinned10Mobile: ['public/charts/pinned-by-length-mobile.svg', chartPinned({ w: MOBILE_W, narrow: true }, 10)],
   endings10: ['public/charts/endings-10-letter.svg', chartEndings({ w: DESKTOP_W }, 10)],
   endings10Mobile: ['public/charts/endings-10-letter-mobile.svg', chartEndings({ w: MOBILE_W, narrow: true }, 10)],
+  example11: ['public/11-letter-wordle-example.svg', exampleBoard(11)],
+  hidden11: ['public/charts/hidden-words-11-letter.svg', chartHiddenWords({ w: DESKTOP_W })],
+  hidden11Mobile: ['public/charts/hidden-words-11-letter-mobile.svg', chartHiddenWords({ w: MOBILE_W, narrow: true })],
+  families11: ['public/charts/families-11-letter.svg', chartFamilies({ w: DESKTOP_W })],
+  families11Mobile: ['public/charts/families-11-letter-mobile.svg', chartFamilies({ w: MOBILE_W, narrow: true })],
 };
 // The page reads src and size from here, so an <img> never carries stale
 // width/height after a chart grows a row.

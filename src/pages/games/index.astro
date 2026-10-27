@@ -5,7 +5,7 @@ import Footer from '../../components/Footer.astro';
 
 const title = 'Wordle Games — Play Every Wordle Variant Free';
 const description =
-  'Play every Wordle variant in one place: 4 to 10-letter boards, Dordle, Quordle, Octordle and Sedecordle, plus a Wordle solver. All free, unlimited, no signup.';
+  'Play every Wordle variant in one place: 4 to 11-letter boards, Dordle, Quordle, Octordle and Sedecordle, plus a Wordle solver. All free, unlimited, no signup.';
 const keywords =
   'wordle games, wordle variants, games like wordle, wordle spinoffs, unlimited wordle games, multi wordle';
 
@@ -26,7 +26,8 @@ const byLetter = [
   { name: '7 Letter Wordle', href: '/7-letter-wordle/', letters: 7, level: 'Very Hard', lv: 4, desc: 'Seven letters in six guesses — true hard mode.' },
   { name: '8 Letter Wordle', href: '/8-letter-wordle/', letters: 8, level: 'Expert', lv: 5, desc: 'Eight letters, still only six guesses.' },
   { name: '9 Letter Wordle', href: '/9-letter-wordle/', letters: 9, level: 'Expert', lv: 5, desc: 'Nine letters, and six guesses is still plenty.' },
-  { name: '10 Letter Wordle', href: '/10-letter-wordle/', letters: 10, level: 'Expert', lv: 5, desc: 'The longest board: one strong guess often leaves just one answer.' },
+  { name: '10 Letter Wordle', href: '/10-letter-wordle/', letters: 10, level: 'Expert', lv: 5, desc: 'Ten letters: one strong guess often leaves just one answer.' },
+  { name: '11 Letter Wordle', href: '/11-letter-wordle/', letters: 11, level: 'Expert', lv: 5, desc: 'The longest board, with five-letter words hiding inside.' },
 ];
 
 const allGames = [
@@ -281,7 +282,7 @@ const breadcrumbSchema = {
         </p>
         <ul class="features">
           <li><strong>Want it easier or quicker?</strong> Drop to <a href="/4-letter-wordle/">4 Letter Wordle</a> for short, fast rounds, ideal for beginners, kids, and English learners.</li>
-          <li><strong>Want a tougher single word?</strong> Step up to <a href="/6-letter-wordle/">6 Letter</a>, <a href="/7-letter-wordle/">7 Letter</a>, <a href="/8-letter-wordle/">8 Letter</a>, <a href="/9-letter-wordle/">9 Letter</a> or <a href="/10-letter-wordle/">10 Letter Wordle</a> — same six guesses, a longer word to crack.</li>
+          <li><strong>Want a tougher single word?</strong> Step up to <a href="/6-letter-wordle/">6 Letter</a>, <a href="/7-letter-wordle/">7 Letter</a>, <a href="/8-letter-wordle/">8 Letter</a>, <a href="/9-letter-wordle/">9 Letter</a>, <a href="/10-letter-wordle/">10 Letter</a> or <a href="/11-letter-wordle/">11 Letter Wordle</a> — same six guesses, a longer word to crack.</li>
           <li><strong>Want to juggle several words?</strong> Climb the board ladder: <a href="/dordle/">Dordle</a> (2) → <a href="/quordle/">Quordle</a> (4) → <a href="/octordle/">Octordle</a> (8) → <a href="/sedecordle/">Sedecordle</a> (16). Each doubles the words you track at once.</li>
           <li><strong>Stuck mid-game?</strong> The <a href="/wordle-solver/">Wordle Solver</a> filters the answer list from your clues and suggests the strongest next guess.</li>
         </ul>

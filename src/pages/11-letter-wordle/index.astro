@@ -1,0 +1,953 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+import starterData from '../../data/starter-words-11.json';
+import starterTen from '../../data/starter-words-10.json';
+import classicAnswers from '../../data/answers.json';
+import lengthStats from '../../data/length-stats.json';
+
+const title = '11 Letter Wordle — Play Unlimited Free Online';
+const description =
+  'Play 11 Letter Wordle free and unlimited. Guess the hidden eleven-letter word in six tries, and spot the five-letter words hiding inside it.';
+const keywords =
+  '11 letter wordle, eleven letter wordle, 11 letter wordle unlimited, wordle 11 letters, 11 letter word game';
+
+const siteUrl = 'https://infinitewordle.net';
+const ogImage = `${siteUrl}/og/11-letter-wordle.png`;
+
+// Every figure below comes from scripts/generate-length-stats.mjs and
+// scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
+const pageLengths = lengthStats.lengths.filter((l) => l.length <= 11);
+const byLength = Object.fromEntries(pageLengths.map((l) => [l.length, l]));
+const eleven = byLength[11]!;
+const ten = byLength[10]!;
+const five = byLength[5]!;
+const words11 = lengthStats.words11;
+const hidden = words11.hidden;
+const [lead, second, third] = hidden.top;
+const families = words11.families;
+const [fam1, fam2] = families;
+const tionFamily = families.find((f) => f.label.startsWith('-TION'))!;
+const ingFamily = families.find((f) => f.label === '-ING')!;
+const [pre1, pre2, pre3] = words11.topStarts3;
+const [start1, start2, start3] = eleven.topStarts;
+const walk = lengthStats.walkthrough11;
+const [openStep, missStep, winStep] = walk.steps;
+const img = lengthStats.images;
+
+// The share of answers that hide a five-letter word, from six letters up.
+const hiddenRows = pageLengths.filter((l) => l.length >= 6);
+const hiddenMin = Math.min(...hiddenRows.map((l) => l.hiddenFivePct!));
+const hiddenMax = Math.max(...hiddenRows.map((l) => l.hiddenFivePct!));
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const one = (n: number) => n.toFixed(1);
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+const spell = (n: number) => NUMBER_WORDS[n] ?? fmt(n);
+// "nearly one in three", "more than one in four": a share as a plain ratio.
+const oneIn = (pct: number, noun = '') => {
+  const n = Math.round(100 / pct);
+  const exact = 100 / n;
+  const q = Math.abs(pct - exact) < 0.5 ? 'about' : pct < exact ? 'nearly' : 'more than';
+  return `${q} one${noun ? ` ${noun}` : ''} in ${spell(n)}`;
+};
+// A long word with its hidden five letters marked.
+const split = (word: string, inner: string) => {
+  const i = word.indexOf(inner);
+  return { pre: word.slice(0, i), mid: inner, post: word.slice(i + inner.length) };
+};
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const best = top10[0]!;
+const runnersUp = top10.slice(1, 3).map((w) => w.word);
+const fullCover = top10
+  .filter((w) => w.topLettersCovered.length === topLetters.length)
+  .map((w) => w.word)
+  .filter((w) => w !== best.word);
+const bestExtras = [...new Set(best.word)].filter((c) => !topLetters.includes(c));
+const joined = topLetters.filter((c) => !starterTen.topLetters.includes(c));
+const dropped = starterTen.topLetters.filter((c) => !topLetters.includes(c));
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+// A top-ten opener that covers few of the top letters: rare letters split
+// long words well too.
+const outlier = top10.reduce((a, b) => (b.topLettersCovered.length < a.topLettersCovered.length ? b : a));
+const outlierRank = top10.indexOf(outlier) + 1;
+
+// Where the hidden word sits in its example: front, end or middle.
+const place = (r: (typeof hidden.top)[number]) =>
+  r.at === 0 ? 'front' : r.at + 5 === r.example.length ? 'end' : 'middle';
+const byPlace = (p: string) => hidden.top.find((r) => place(r) === p);
+const atFront = byPlace('front');
+const atEnd = byPlace('end');
+const inMiddle = byPlace('middle');
+
+// Walkthrough clues, read from the stored feedback string.
+const at = (code: string) => [...openStep.guess].map((c, i) => (openStep.feedback[i] === code ? c : null));
+const greens = at('2')
+  .map((c, i) => (c ? { c, square: i + 1 } : null))
+  .filter((g): g is { c: string; square: number } => g !== null);
+const yellows = at('1').filter((c): c is string => c !== null);
+const grays = [...new Set(at('0').filter((c): c is string => c !== null))];
+const pattern = [...openStep.guess].map((c, i) => (openStep.feedback[i] === '2' ? c : '_')).join(' ');
+const missSquare = [...missStep.feedback].indexOf('0') + 1;
+
+const classicPool = classicAnswers.length;
+const ORDINALS = ['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const graphRank = hidden.top.findIndex((r) => r.word === 'GRAPH') + 1;
+const graphPlace =
+  graphRank === 1 ? 'the most common hidden word' : graphRank > 1 ? `the ${ORDINALS[graphRank]} most common hidden word` : 'one of the hidden words';
+
+const updated = new Date(lengthStats.generatedAt).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const howToSteps = [
+  {
+    name: `Step 1: Open with a word that covers ${list(topLetters)}`,
+    text: 'Type any valid eleven-letter word and press Enter. These five letters appear in almost every answer, so testing all of them at once tells you the most.',
+  },
+  {
+    name: 'Step 2: Read all eleven tiles as clues',
+    text: 'Each tile turns green, yellow or gray. Read the row as a set of rules: which letters go where, which belong somewhere else, and which are out.',
+  },
+  {
+    name: 'Step 3: Lock greens, move yellows, drop grays',
+    text: 'Keep green letters in place and try yellow letters in new squares. A gray tile can also mean the word holds fewer copies of a letter than you typed.',
+  },
+  {
+    name: 'Step 4: Solve within six guesses',
+    text: 'You get six tries, as with every length on this site. One good guess usually leaves only a handful of words, so the rest is about finding them.',
+  },
+  {
+    name: 'Step 5: Start a new round instantly',
+    text: 'Win or lose, press New Game for a fresh eleven-letter word. There is no countdown and no waiting until tomorrow.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'How many guesses do you get in 11 Letter Wordle?',
+    a: `Six, the same as every other length on this site. In our test, even a player guessing any word that fits never needed more than ${spell(eleven.randomMaxGuesses)}.`,
+  },
+  {
+    q: 'Is 11 Letter Wordle the longest version?',
+    a: 'Yes. Our games run from four to eleven letters, and eleven is the longest. Even at this length we set aside hundreds of technical terms so that every answer is a word you could know.',
+  },
+  {
+    q: 'Is 11 Letter Wordle harder than 10 Letter Wordle?',
+    a: `For information, no: a strong opener leaves ${one(eleven.avgLeftAfterOpener)} answers on average, against ${one(ten.avgLeftAfterOpener)} at ten letters. For vocabulary, yes, because eleven-letter words are harder to call to mind. Compare with <a href="/10-letter-wordle/">10 Letter Wordle</a>.`,
+  },
+  {
+    q: 'What is the best starting word for 11 Letter Wordle?',
+    a: `${best.word} ranks first in our test, leaving about ${one(best.avgRemaining)} answers after one guess. ${list(runnersUp)} are close behind.`,
+  },
+  {
+    q: 'Can I play 11 Letter Wordle unlimited?',
+    a: 'Yes. There is no daily limit: press New Game after any round and a new word loads at once. Answers you saw recently are skipped.',
+  },
+  {
+    q: 'Why do so many answers end in -TION?',
+    a: `English turns verbs into long nouns with -TION: INFORM becomes INFORMATION and PREPARE becomes PREPARATION. ${tionFamily.label} ends ${one(tionFamily.pct)}% of our eleven-letter answers, second only to -ING.`,
+  },
+  {
+    q: 'Are my stats saved?',
+    a: 'Yes, in your browser’s local storage, kept apart from the other word lengths. Nothing is sent to a server, so stats stay on the device you play on.',
+  },
+  {
+    q: 'Is this the official Wordle?',
+    a: 'No. 11 Letter Wordle is an independent game inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '11 Letter Wordle',
+  url: `${siteUrl}/11-letter-wordle/`,
+  description:
+    'Play 11 Letter Wordle free and unlimited: guess the hidden eleven-letter word in six tries, no daily limit, no signup.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play 11 Letter Wordle',
+  step: howToSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: '11 Letter Wordle', item: `${siteUrl}/11-letter-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords} ogImage={ogImage}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main class="data-page">
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">11 Letter Wordle</h1>
+        <p class="hero__sub">
+          Guess the hidden eleven-letter word in six tries. Unlimited rounds, no
+          signup.
+        </p>
+
+        <div class="game-reservation game-reservation--11">
+          <GameBoard client:load wordLength={11} shareTitle="Infinite Wordle (11 Letters)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview · Updated {updated}</p>
+        <h2 class="section-h2">What Is 11 Letter Wordle?</h2>
+        <p class="lead">
+          11 Letter Wordle is a free, unlimited word puzzle where you guess a
+          hidden eleven-letter word in six tries, using the same green, yellow
+          and gray clues as the classic game.
+        </p>
+        <p>
+          In 11 Letter Wordle, green means the right letter in the right square.
+          Yellow means the letter is in the word but somewhere else, and gray
+          means it is not in the word at all.
+        </p>
+        <p>
+          The answer pool holds {fmt(eleven.answers)} common eleven-letter words,
+          and the game accepts {fmt(eleven.validGuesses)} guesses. With no daily
+          cap, 11 Letter Wordle unlimited play is the default: one word ends and
+          the next begins.
+        </p>
+        <p>
+          If you searched for “Wordle 11 letters”, this is that game, and the
+          longest length on this site. It runs in any modern browser on a phone
+          or a computer, with no signup and no app.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play 11 Letter Wordle in 5 Steps</h2>
+        <p>
+          The rules of 11 Letter Wordle are the classic ones. What changes is how
+          much each guess tells you, and how long the words are.
+        </p>
+        {howToSteps.map((s) => (
+          <Fragment>
+            <h3 class="section-h3">{s.name}</h3>
+            <p>{s.text}</p>
+          </Fragment>
+        ))}
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              11 Letter Wordle keeps its own streak and guess stats in your
+              browser, apart from the other word lengths.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Original research</p>
+        <h2 class="section-h2">Words Inside Words: The Five-Letter Answers Hiding in 11 Letter Wordle</h2>
+        <p class="datahook">
+          <strong>{oneIn(eleven.hiddenFivePct!).replace(/^./, (c) => c.toUpperCase())}</strong>
+          11 Letter Wordle answers has a classic five-letter answer hiding inside
+          it. {lead.word} alone hides in {lead.count} of them.
+        </p>
+        <p>
+          We searched all {fmt(eleven.answers)} eleven-letter answers for the
+          {fmt(classicPool)} words in our <a href="/">classic five-letter Wordle</a>
+          pool, letter for letter. {fmt(hidden.distinctWords)} different
+          five-letter answers turned up at least once.
+        </p>
+
+        <h3 class="section-h3">The five-letter words that hide most often</h3>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.hidden11Mobile.src}
+              width={img.hidden11Mobile.width}
+              height={img.hidden11Mobile.height}
+            />
+            <img
+              src={img.hidden11.src}
+              width={img.hidden11.width}
+              height={img.hidden11.height}
+              alt={`Bar chart of the five-letter answers found most often inside 11-letter answers: ${hidden.top.map((r) => `${r.word} in ${r.count}, for example ${r.example}`).join('; ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            Each bar counts the eleven-letter answers that contain the word, with
+            the most common one shown underneath.
+          </figcaption>
+        </figure>
+        <p>
+          {lead.word} leads with {lead.count} answers, then {second.word} with
+          {second.count} and {third.word} with {third.count}. Some sit at the
+          front, some at the end and some in the middle:
+        </p>
+        <ul class="hidden-list">
+          {atFront && (
+            <li>
+              <span class="hidden-word">{split(atFront.example, atFront.word).pre}<mark>{atFront.word}</mark>{split(atFront.example, atFront.word).post}</span>
+              opens with {atFront.word}.
+            </li>
+          )}
+          {atEnd && (
+            <li>
+              <span class="hidden-word">{split(atEnd.example, atEnd.word).pre}<mark>{atEnd.word}</mark>{split(atEnd.example, atEnd.word).post}</span>
+              closes with {atEnd.word}.
+            </li>
+          )}
+          {inMiddle && (
+            <li>
+              <span class="hidden-word">{split(inMiddle.example, inMiddle.word).pre}<mark>{inMiddle.word}</mark>{split(inMiddle.example, inMiddle.word).post}</span>
+              keeps {inMiddle.word} in the middle.
+            </li>
+          )}
+        </ul>
+
+        <h3 class="section-h3">Why {lead.word} turns up so often</h3>
+        <p>
+          {lead.word} is the core of a whole word family. Of the {lead.count}
+          answers that hide it, {hidden.leaderTail.count} end in
+          <span class="sfx">-{hidden.leaderTail.tail}</span> or
+          <span class="sfx">-{hidden.leaderTail.tail}S</span>:
+          {list(hidden.leaderTail.examples)}.
+        </p>
+        <p>
+          Those are -ATION words, and -ATION or -ATIONS alone ends
+          {one(words11.ationPct)}% of every answer in 11 Letter Wordle. So once
+          -ATION is green at the end, an R in front of it is worth testing: that
+          completes {lead.word}.
+        </p>
+
+        <h3 class="section-h3">Use the words you already know</h3>
+        <p>
+          This is good news if you play the five-letter game. You already know
+          {list(hidden.top.slice(0, 3).map((r) => r.word))} as whole answers, so
+          you can spot them as parts.
+        </p>
+        <p>
+          When a row shows T, A, B, L and E in a run, think of -TABLE endings like
+          COMFORTABLE. When I, N, T, E and R sit together at the front, try an
+          INTER- word. One familiar piece fixes five squares at once.
+        </p>
+        <p>
+          Our <a href="/words/">five-letter word lists</a> are a quick way to
+          refresh those pieces before a round of 11 Letter Wordle.
+        </p>
+
+        <h4 class="section-h4">How we counted</h4>
+        <p class="method">
+          For each answer we slid a five-letter window along the word and checked
+          every stop against the classic pool. A five-letter word counts once per
+          answer, even if it appears twice. {hidden.mostInOne.word} holds the
+          record with {spell(hidden.mostInOne.hidden.length)}:
+          {list(hidden.mostInOne.hidden)}.
+        </p>
+        <p class="method">
+          The share barely moves with length. From six to eleven letters it stays
+          between {Math.floor(hiddenMin)}% and {Math.ceil(hiddenMax)}%:
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Word length</th>
+                <th scope="col">Answers hiding a five-letter answer</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hiddenRows.map((l) => (
+                <tr class={l.length === 11 ? 'is-current' : undefined}>
+                  <th scope="row">{l.length} letters</th>
+                  <td class="num">{one(l.hiddenFivePct!)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">How 11-Letter Wordle Answers Are Built</h2>
+        <p>
+          11 Letter Wordle answers are rarely random strings of letters. Most are
+          a root word plus a familiar ending, and the endings come in families.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.families11Mobile.src}
+              width={img.families11Mobile.width}
+              height={img.families11Mobile.height}
+            />
+            <img
+              src={img.families11.src}
+              width={img.families11.width}
+              height={img.families11.height}
+              alt={`Bar chart of ending families in 11-letter answers: ${families.map((f) => `${f.label} ${one(f.pct)}%`).join(', ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            The share of answers in each ending family, with plurals counted in.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">Two endings cover {oneIn(words11.tionOrIngPct, 'answer')}</h3>
+        <p class="datahook">
+          <span class="sfx">{fam1.label}</span> ends <strong>{one(fam1.pct)}%</strong>
+          of answers and <span class="sfx">{fam2.label}</span>
+          <strong>{one(fam2.pct)}%</strong>: {one(words11.tionOrIngPct)}% between
+          them.
+        </p>
+        <p>
+          The eight families in the chart cover {one(words11.familyPct)}% of the
+          pool. Count plain -S and -ED as well, and {one(words11.familyOrInflectedPct)}%
+          of 11 Letter Wordle answers end in a pattern you can test early.
+        </p>
+
+        <h3 class="section-h3">{eleven.repeatLetterPct >= 95 ? 'Nearly every answer repeats a letter' : 'Most answers repeat a letter'}</h3>
+        <p>
+          <strong>{one(eleven.repeatLetterPct)}%</strong> of eleven-letter answers
+          contain a repeated letter, against {one(five.repeatLetterPct)}% in
+          classic Wordle. The average answer uses only
+          {one(eleven.avgDistinctLetters)} different letters.
+        </p>
+        <p>
+          So about {one(11 - eleven.avgDistinctLetters)} of the eleven squares
+          repeat a letter already in the word. Once most of it is placed, look
+          for the double.
+        </p>
+
+        <h3 class="section-h3">Prefixes are worth a guess too</h3>
+        <p>
+          At the front, {pre1.part} starts {one(pre1.pct)}% of answers,
+          {pre2.part} {one(pre2.pct)}% and {pre3.part} {one(pre3.pct)}%. By the
+          first two letters alone, {start1.part}, {start2.part} and {start3.part}
+          lead with {one(start1.pct)}%, {one(start2.pct)}% and {one(start3.pct)}%.
+        </p>
+        <p>
+          When the first squares are still gray, a guess that tries a common
+          prefix and a common ending tests both ends of the word at once.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 05 · Comparison</p>
+        <h2 class="section-h2">11 Letter Wordle vs 10 Letter and Classic Wordle</h2>
+        <p>
+          How does 11 Letter Wordle compare with its neighbors? These figures come
+          from this site's own word lists.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="us">11 Letter</th>
+                <th scope="col">10 Letter</th>
+                <th scope="col">Classic 5-Letter</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Guesses allowed</th>
+                <td class="num us">{lengthStats.maxGuesses}</td>
+                <td class="num">{lengthStats.maxGuesses}</td>
+                <td class="num">{lengthStats.maxGuesses}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answer pool</th>
+                <td class="num us">{fmt(eleven.answers)}</td>
+                <td class="num">{fmt(ten.answers)}</td>
+                <td class="num">{fmt(five.answers)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Accepted guesses</th>
+                <td class="num us">{fmt(eleven.validGuesses)}</td>
+                <td class="num">{fmt(ten.validGuesses)}</td>
+                <td class="num">{fmt(five.validGuesses)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers left after a strong opener</th>
+                <td class="num us">{one(eleven.avgLeftAfterOpener)}</td>
+                <td class="num">{one(ten.avgLeftAfterOpener)}</td>
+                <td class="num">{one(five.avgLeftAfterOpener)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Games pinned down by the opener</th>
+                <td class="num us">{one(eleven.afterOpener.one)}%</td>
+                <td class="num">{one(ten.afterOpener.one)}%</td>
+                <td class="num">{one(five.afterOpener.one)}%</td>
+              </tr>
+              <tr>
+                <th scope="row">Solver's average guesses</th>
+                <td class="num us">{eleven.solverAvgGuesses.toFixed(2)}</td>
+                <td class="num">{ten.solverAvgGuesses.toFixed(2)}</td>
+                <td class="num">{five.solverAvgGuesses.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers with a repeated letter</th>
+                <td class="num us">{one(eleven.repeatLetterPct)}%</td>
+                <td class="num">{one(ten.repeatLetterPct)}%</td>
+                <td class="num">{one(five.repeatLetterPct)}%</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers hiding a five-letter answer</th>
+                <td class="num us">{one(eleven.hiddenFivePct!)}%</td>
+                <td class="num">{one(ten.hiddenFivePct!)}%</td>
+                <td class="num">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Each extra letter adds information per guess and asks more of your
+          vocabulary. In 11 Letter Wordle, a strong opener pins the answer down
+          in {one(eleven.afterOpener.one)}% of games, but you still have to think
+          of the word.
+        </p>
+        <p>
+          If eleven letters feel like a lot, warm up with
+          <a href="/10-letter-wordle/">10 Letter Wordle</a> or
+          <a href="/9-letter-wordle/">9 Letter Wordle</a> first.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule" id="starter-words">
+      <div class="container-table">
+        <p class="section-meta">Section 06 · Original research</p>
+        <h2 class="section-h2">The Best 11-Letter Starter Words (Data-Backed)</h2>
+        <p class="datahook">
+          Five letters, <strong>{list(topLetters)}</strong>, appear in
+          {starterData.topCoveragePct}% of our {fmt(starterData.poolSize)}
+          eleven-letter answers.
+          {joined.length > 0 && dropped.length > 0 && ` At eleven letters ${list(joined)} joins the top five and ${list(dropped)} drops out.`}
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Starter word</th>
+                <th scope="col">Top letters covered</th>
+                <th scope="col">Avg answers eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) / Math.max(eliminationMax - eliminationMin, 0.001)) * 80 + 20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-h3">Why {best.word} comes out on top</h3>
+        <p>
+          {best.word} leaves an average of {one(best.avgRemaining)} answers after
+          one guess, the lowest of any eleven-letter word with no repeats. It tests
+          {best.topLettersCovered.length === topLetters.length ? 'all five' : spell(best.topLettersCovered.length)}
+          top letters, plus {list(bestExtras)}.
+        </p>
+        {best.word.endsWith('ING') && (
+          <p>
+            It also ends in -ING, the most common ending family at
+            {one(ingFamily.pct)}%, so one guess tests the last three squares too.
+          </p>
+        )}
+        {outlier.topLettersCovered.length <= 2 && (
+          <p>
+            Coverage is not everything. {outlier.word} ranks {spell(outlierRank)}
+            with only {spell(outlier.topLettersCovered.length)} of the top letters,
+            because rarer letters split long words well too.
+          </p>
+        )}
+
+        <h3 class="section-h3">Easier-to-remember alternatives</h3>
+        <p>
+          {list(fullCover.slice(0, 3))} also cover all five top letters and trail
+          the leader by a fraction of a percent. Any word in the top ten is a
+          strong 11 Letter Wordle opener, so pick one you will remember.
+        </p>
+
+        <h4 class="section-h4">Method</h4>
+        <p class="method">
+          For each candidate opener, we grouped all {fmt(starterData.poolSize)}
+          answers by the color pattern it would produce and averaged the size of
+          the group each answer falls into. Fewer words left means a higher
+          elimination rate; the pool-wide mean is {starterData.meanEliminationPct}%.
+        </p>
+        <p>
+          Playing the five-letter game instead? See our
+          <a href="/best-wordle-starting-words/">best starting words for classic
+          Wordle</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Walkthrough</p>
+        <h2 class="section-h2">Watch an 11 Letter Wordle Get Solved</h2>
+        <p>
+          Here is a real round of 11 Letter Wordle, played the way a person would.
+          The hidden word is <strong>{walk.answer}</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src={img.example11.src}
+            width={img.example11.width}
+            height={img.example11.height}
+            alt={`An 11 Letter Wordle board solving ${walk.answer} in ${walk.steps.length} guesses: ${walk.steps.map((s) => s.guess).join(', then ')}.`}
+            loading="lazy"
+          />
+          <figcaption>
+            {walk.steps.map((s) => s.guess).join(' → ')}: solved in
+            {walk.steps.length} of {lengthStats.maxGuesses} tries.
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">{openStep.guess}.</strong>
+              <span class="step__text">
+                {greens.map((g) => `${g.c} turns green in square ${spell(g.square)}`).join(' and ')},
+                and {list(yellows)} come back yellow; {list(grays)} are gray.
+                Only {spell(openStep.remaining)} answers in the pool fit:
+                {list(openStep.candidates)}.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">{missStep.guess}.</strong>
+              <span class="step__text">
+                Every square turns green except square {spell(missSquare)}. A coin
+                flip between two words, and this time the plural lost.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">{winStep.guess}.</strong>
+              <span class="step__text">
+                Solved in {spell(walk.steps.length)} guesses, with
+                {spell(lengthStats.maxGuesses - walk.steps.length)} to spare.
+              </span>
+            </div>
+          </li>
+        </ol>
+        <p>
+          Our solver would have guessed {walk.solverSecondGuess} second. With two
+          words left, either choice is a fair bet; it simply tries the more common
+          word first.
+        </p>
+
+        <h3 class="section-h3">Spotting the word family</h3>
+        <p>
+          After the opener, the clues read like this:
+        </p>
+        <p class="pattern">
+          <code>{pattern}</code>
+          <span>has {list(yellows)} · not {grays.join(' ')}</span>
+        </p>
+        <p>
+          Start with the yellows. G, R and A, with a P already in hand, spell
+          most of <span class="hidden-word"><mark>GRAPH</mark></span>, {graphPlace} in the
+          chart above.
+        </p>
+        <p>
+          The P in square one and the O in square five suggest
+          <span class="hidden-word"><mark>PHOTO</mark></span> at the front. Put the two
+          five-letter words together and ten squares are filled:
+          <span class="hidden-word"><mark>PHOTO</mark><mark>GRAPH</mark>_</span>.
+        </p>
+        <p>
+          The last square is an ending, -Y or -S. That is how 11 Letter Wordle
+          rewards a five-letter player: two words you already know build most of
+          the answer.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · Strategy</p>
+        <h2 class="section-h2">6 Tips to Win More 11 Letter Wordle Games</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <h3 class="tip__title">Cover {list(topLetters)} first</h3>
+              At least one of these letters is in {starterData.topCoveragePct}% of
+              answers. A starter like {best.word} tests all five in one go.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <h3 class="tip__title">Hunt for a five-letter word inside</h3>
+              {one(eleven.hiddenFivePct!)}% of answers hide one, led by
+              {list(hidden.top.slice(0, 3).map((r) => r.word))}. Spot one and five
+              squares fall into place.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <h3 class="tip__title">Test {fam1.label} and {fam2.label} early</h3>
+              Together they end {one(words11.tionOrIngPct)}% of answers. Confirm
+              the ending and the part left to find gets much shorter.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <h3 class="tip__title">Expect repeated letters</h3>
+              {one(eleven.repeatLetterPct)}% of answers have at least one, and the
+              average answer uses only {one(eleven.avgDistinctLetters)} different
+              letters.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <h3 class="tip__title">Think in word families</h3>
+              Families like -GRAPHY, -RATION and -MENT share most of their
+              letters. Once you see the family, list its members and match them
+              to the clues.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">06</span>
+            <div>
+              <h3 class="tip__title">Split the family before you guess the answer</h3>
+              If three or more words differ in just one or two squares, use a
+              guess that tests those squares together. With only two left, just
+              guess one.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 10 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <p>
+          Finished a round of 11 Letter Wordle? Every other length keeps the
+          six-guess rule too, and all of them are listed in
+          <a href="/games/">all Wordle games</a>.
+        </p>
+        <div class="related-grid">
+          <a href="/10-letter-wordle/" class="related-card">
+            <strong class="related-card__title">10 Letter Wordle</strong>
+            <p class="related-card__body">
+              One letter shorter, where one strong guess often leaves a single
+              answer.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/9-letter-wordle/" class="related-card">
+            <strong class="related-card__title">9 Letter Wordle</strong>
+            <p class="related-card__body">
+              Nine letters, with a test of whether six guesses are enough.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The classic five-letter game, home of RATIO, GRAPH and the other
+              hidden words.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 580px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* Eleven 28px tiles on a phone make the board ~170px shorter than the
+     five-letter board the shared reservation is sized for. */
+  @media (max-width: 500px) {
+    .game-reservation--11 { min-height: 585px; }
+  }
+
+  .sfx { white-space: nowrap; }
+
+  /* A long word with the five-letter answer inside it marked. */
+  .hidden-word {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-subtle);
+    white-space: nowrap;
+  }
+  .hidden-word mark {
+    background: none;
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .hidden-list {
+    display: grid;
+    gap: 6px;
+    padding-left: 1.2em;
+  }
+
+  /* The walkthrough's clues, written out the way you would on paper. */
+  .pattern {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 18px;
+    background: var(--code-bg);
+    border-radius: 4px;
+  }
+  .pattern code {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  .pattern span {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+</style>

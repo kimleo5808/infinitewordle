@@ -19,7 +19,7 @@ const dry = process.argv.includes('--dry');
 
 const POOLS = [
   'answers.json', 'answers-4.json', 'answers-6.json', 'answers-7.json', 'answers-8.json',
-  'answers-9.json', 'answers-10.json',
+  'answers-9.json', 'answers-10.json', 'answers-11.json',
 ];
 
 let totalRemoved = 0;

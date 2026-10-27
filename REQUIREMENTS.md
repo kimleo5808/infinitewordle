@@ -78,6 +78,7 @@ infinitewordle.net (Cloudflare DNS)
 | `/8-letter-wordle/` | 8 letter wordle | — | 8 字母变体 (`wordLength={8}`)，独有数据：12,031 局求解模拟（`scripts/generate-length-stats.mjs`），方案见 `SEO_8LETTER_PLAN.md` / `UI_8LETTER_PLAN.md` |
 | `/9-letter-wordle/` | 9 letter wordle | — | 9 字母变体 (`wordLength={9}`)，独有数据：两种策略的猜测次数分布 + 常见结尾/开头；方案见 `SEO_9LETTER_PLAN.md` / `UI_9LETTER_PLAN.md` |
 | `/10-letter-wordle/` | 10 letter wordle | — | 10 字母变体 (`wordLength={10}`)，独有数据：开局后只剩唯一答案的比例（4–10 字母）；方案见 `SEO_10LETTER_PLAN.md` / `UI_10LETTER_PLAN.md` |
+| `/11-letter-wordle/` | 11 letter wordle | — | 11 字母变体 (`wordLength={11}`)，站内最长一档，独有数据：答案里藏着的 5 字母答案 + 词尾家族；方案见 `SEO_11LETTER_PLAN.md` / `UI_11LETTER_PLAN.md` |
 | `/word-search/` | word search | — | 找词游戏 (`WordSearchGame`，带种子的生成器 `lib/wordsearch.ts`，3 档难度 / 10 个主题 / 打印题目和答案页)，方案见 `SEO_WORDSEARCH_PLAN.md` / `UI_WORDSEARCH_PLAN.md` |
 | `/word-search/christmas/` | christmas word search | 季节词 | 圣诞主题找词 (6 个圣诞主题，同一引擎)，12 月流量窗口 |
 | `/dordle/` | dordle | — | 双棋盘变体 (2板/7猜)，多棋盘引擎 `MultiGameBoard` |

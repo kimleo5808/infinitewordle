@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T10:23:14.733Z",
+  "generatedAt": "2026-10-27T10:48:11.412Z",
   "maxGuesses": 6,
   "randomRuns": 3,
   "lengths": [
@@ -49,6 +49,7 @@
       "inflectedPct": 16.4,
       "threePlusVowelsPct": 1.1,
       "avgVowels": 1.45,
+      "avgDistinctLetters": 3.8,
       "topEndings": [
         {
           "part": "AYS",
@@ -158,6 +159,7 @@
       "inflectedPct": 2.7,
       "threePlusVowelsPct": 9.9,
       "avgVowels": 1.78,
+      "avgDistinctLetters": 4.65,
       "topEndings": [
         {
           "part": "ING",
@@ -262,6 +264,8 @@
       "inflectedPct": 34.2,
       "threePlusVowelsPct": 28.2,
       "avgVowels": 2.2,
+      "avgDistinctLetters": 5.4,
+      "hiddenFivePct": 30.5,
       "topEndings": [
         {
           "part": "ING",
@@ -365,6 +369,8 @@
       "inflectedPct": 43,
       "threePlusVowelsPct": 53.3,
       "avgVowels": 2.59,
+      "avgDistinctLetters": 6.1,
+      "hiddenFivePct": 23.6,
       "topEndings": [
         {
           "part": "ING",
@@ -467,6 +473,8 @@
       "inflectedPct": 48.2,
       "threePlusVowelsPct": 77.3,
       "avgVowels": 3,
+      "avgDistinctLetters": 6.75,
+      "hiddenFivePct": 29.5,
       "topEndings": [
         {
           "part": "ING",
@@ -567,6 +575,8 @@
       "inflectedPct": 47.2,
       "threePlusVowelsPct": 92,
       "avgVowels": 3.44,
+      "avgDistinctLetters": 7.38,
+      "hiddenFivePct": 32.7,
       "topEndings": [
         {
           "part": "ING",
@@ -667,6 +677,8 @@
       "inflectedPct": 47.5,
       "threePlusVowelsPct": 97.1,
       "avgVowels": 3.83,
+      "avgDistinctLetters": 7.96,
+      "hiddenFivePct": 30.9,
       "topEndings": [
         {
           "part": "ING",
@@ -733,6 +745,108 @@
         "fourToTen": 21.7,
         "elevenPlus": 1.7,
         "largestGroup": 19
+      }
+    },
+    {
+      "length": 11,
+      "answers": 2950,
+      "validGuesses": 37539,
+      "opener": "PERCOLATING",
+      "avgLeftAfterOpener": 2.3,
+      "solverAvgGuesses": 2.31,
+      "solvedWithinSixPct": 100,
+      "solverMaxGuesses": 4,
+      "guessDistribution": {
+        "1": 1,
+        "2": 2031,
+        "3": 915,
+        "4": 3
+      },
+      "randomAvgGuesses": 2.33,
+      "randomWithinSixPct": 100,
+      "randomMaxGuesses": 5,
+      "randomGuessDistribution": {
+        "1": 3,
+        "2": 6057,
+        "3": 2688,
+        "4": 101,
+        "5": 1
+      },
+      "repeatLetterPct": 98,
+      "endsSPct": 26.5,
+      "endsEdPct": 10.6,
+      "endsIngPct": 12.5,
+      "inflectedPct": 49.7,
+      "threePlusVowelsPct": 99.3,
+      "avgVowels": 4.27,
+      "avgDistinctLetters": 8.49,
+      "hiddenFivePct": 31.7,
+      "topEndings": [
+        {
+          "part": "ING",
+          "pct": 12.5
+        },
+        {
+          "part": "ION",
+          "pct": 7.8
+        },
+        {
+          "part": "ONS",
+          "pct": 4.9
+        },
+        {
+          "part": "TED",
+          "pct": 4.1
+        },
+        {
+          "part": "ERS",
+          "pct": 3.2
+        },
+        {
+          "part": "BLE",
+          "pct": 2.9
+        },
+        {
+          "part": "ENT",
+          "pct": 2.7
+        },
+        {
+          "part": "IES",
+          "pct": 2.5
+        }
+      ],
+      "topStarts": [
+        {
+          "part": "CO",
+          "pct": 7.7
+        },
+        {
+          "part": "RE",
+          "pct": 6.4
+        },
+        {
+          "part": "IN",
+          "pct": 6.2
+        },
+        {
+          "part": "UN",
+          "pct": 4.3
+        },
+        {
+          "part": "PR",
+          "pct": 3.8
+        },
+        {
+          "part": "DI",
+          "pct": 3.4
+        }
+      ],
+      "afterOpener": {
+        "one": 52,
+        "twoToThree": 30.5,
+        "fourToTen": 16.7,
+        "elevenPlus": 0.8,
+        "largestGroup": 14
       }
     }
   ],
@@ -835,6 +949,188 @@
       }
     ]
   },
+  "walkthrough11": {
+    "answer": "PHOTOGRAPHY",
+    "solverSecondGuess": "PHOTOGRAPHY",
+    "solverSecondGuessPatterns": 2,
+    "steps": [
+      {
+        "guess": "PERCOLATING",
+        "feedback": "20102011001",
+        "remaining": 2,
+        "candidates": [
+          "PHOTOGRAPHY",
+          "PHOTOGRAPHS"
+        ]
+      },
+      {
+        "guess": "PHOTOGRAPHS",
+        "feedback": "22222222220",
+        "remaining": 1,
+        "candidates": [
+          "PHOTOGRAPHY"
+        ]
+      },
+      {
+        "guess": "PHOTOGRAPHY",
+        "feedback": "22222222222",
+        "remaining": 1,
+        "candidates": [
+          "PHOTOGRAPHY"
+        ]
+      }
+    ]
+  },
+  "words11": {
+    "hidden": {
+      "top": [
+        {
+          "word": "RATIO",
+          "count": 43,
+          "example": "CORPORATION",
+          "at": 5
+        },
+        {
+          "word": "INTER",
+          "count": 34,
+          "example": "INTERESTING",
+          "at": 0
+        },
+        {
+          "word": "GRAPH",
+          "count": 29,
+          "example": "PHOTOGRAPHY",
+          "at": 5
+        },
+        {
+          "word": "TABLE",
+          "count": 26,
+          "example": "COMFORTABLE",
+          "at": 6
+        },
+        {
+          "word": "UNDER",
+          "count": 20,
+          "example": "UNDERGROUND",
+          "at": 0
+        },
+        {
+          "word": "PRESS",
+          "count": 18,
+          "example": "COMPRESSION",
+          "at": 3
+        },
+        {
+          "word": "TRACT",
+          "count": 18,
+          "example": "ATTRACTIONS",
+          "at": 2
+        },
+        {
+          "word": "SUPER",
+          "count": 16,
+          "example": "SUPERVISION",
+          "at": 0
+        },
+        {
+          "word": "COUNT",
+          "count": 15,
+          "example": "ENCOUNTERED",
+          "at": 2
+        },
+        {
+          "word": "DISCO",
+          "count": 13,
+          "example": "DISCOGRAPHY",
+          "at": 0
+        }
+      ],
+      "distinctWords": 426,
+      "mostInOne": {
+        "word": "INTROVERTED",
+        "hidden": [
+          "INTRO",
+          "TROVE",
+          "ROVER",
+          "OVERT"
+        ]
+      },
+      "leaderTail": {
+        "tail": "RATION",
+        "count": 36,
+        "examples": [
+          "CORPORATION",
+          "INTEGRATION",
+          "PREPARATION",
+          "COOPERATION"
+        ]
+      }
+    },
+    "families": [
+      {
+        "label": "-ING",
+        "pct": 12.5
+      },
+      {
+        "label": "-TION(S)",
+        "pct": 11.2
+      },
+      {
+        "label": "-LY",
+        "pct": 5.6
+      },
+      {
+        "label": "-MENT(S)",
+        "pct": 3
+      },
+      {
+        "label": "-ITY / -ITIES",
+        "pct": 3
+      },
+      {
+        "label": "-ABLE / -IBLE",
+        "pct": 2.9
+      },
+      {
+        "label": "-IVE(S)",
+        "pct": 2.1
+      },
+      {
+        "label": "-ANCE / -ENCE",
+        "pct": 2.1
+      }
+    ],
+    "familyPct": 42.3,
+    "familyOrInflectedPct": 72.9,
+    "tionOrIngPct": 23.7,
+    "ationPct": 7.7,
+    "topStarts3": [
+      {
+        "part": "CON",
+        "pct": 4.1
+      },
+      {
+        "part": "DIS",
+        "pct": 2.6
+      },
+      {
+        "part": "PRO",
+        "pct": 1.9
+      },
+      {
+        "part": "COM",
+        "pct": 1.8
+      },
+      {
+        "part": "INT",
+        "pct": 1.8
+      },
+      {
+        "part": "PRE",
+        "pct": 1.7
+      }
+    ]
+  },
   "images": {
     "wordsLeft": {
       "src": "/charts/words-left-by-length.svg",
@@ -908,6 +1204,31 @@
     },
     "endings10Mobile": {
       "src": "/charts/endings-10-letter-mobile.svg",
+      "width": 360,
+      "height": 302
+    },
+    "example11": {
+      "src": "/11-letter-wordle-example.svg",
+      "width": 550,
+      "height": 305
+    },
+    "hidden11": {
+      "src": "/charts/hidden-words-11-letter.svg",
+      "width": 640,
+      "height": 516
+    },
+    "hidden11Mobile": {
+      "src": "/charts/hidden-words-11-letter-mobile.svg",
+      "width": 360,
+      "height": 408
+    },
+    "families11": {
+      "src": "/charts/families-11-letter.svg",
+      "width": 640,
+      "height": 356
+    },
+    "families11Mobile": {
+      "src": "/charts/families-11-letter-mobile.svg",
       "width": 360,
       "height": 302
     }
