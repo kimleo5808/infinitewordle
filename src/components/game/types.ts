@@ -49,6 +49,8 @@ export interface Toast {
 export interface GameState {
   /** Target word length for this game (5 classic, 6 for /6-letter-wordle/, …). */
   wordLength: number;
+  /** Rows on the board: 6 everywhere except custom puzzles. */
+  maxGuesses: number;
   answer: string; // uppercase, wordLength chars; empty before INIT
   guesses: string[]; // each uppercase, wordLength chars
   currentGuess: string; // uppercase, 0..wordLength chars
@@ -69,6 +71,7 @@ export type Action =
       stats: GameStats;
       history: string[];
       wordLength: number;
+      maxGuesses?: number;
     }
   | { type: 'TYPE_LETTER'; letter: string }
   | { type: 'BACKSPACE' }

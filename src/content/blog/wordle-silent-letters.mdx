@@ -256,7 +256,7 @@ When you sound out a candidate, count letters, not syllables or sounds. It is an
 
 ## Methodology
 
-**Pronunciations.** Every word in Wordle's 2,296-word answer pool was looked up in the CMU Pronouncing Dictionary (Copyright © 1993–2015 Carnegie Mellon University, BSD-style license), including every alternative pronunciation it lists.
+**Pronunciations.** Every word in Wordle's {STATS.poolSize.toLocaleString()}-word answer pool was looked up in the CMU Pronouncing Dictionary (Copyright © 1993–2015 Carnegie Mellon University, BSD-style license), including every alternative pronunciation it lists.
 
 **Silent letters.** A word is counted when a spelling rule flags a letter, such as K before N at the start of a word, and no listed pronunciation sounds it. Final E and vowel teams are excluded. The rules are applied by a script, not by hand.
 

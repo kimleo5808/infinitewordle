@@ -1,0 +1,333 @@
+/* Custom Wordle: the creator card and the strip above a shared puzzle.
+   Tiles echo the game board; everything else uses the site tokens. */
+
+.root {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  text-align: left;
+}
+
+/* === Creator card === */
+.card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.tiles {
+  --gap: 6px;
+  --size: min(52px, calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)));
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--size));
+  gap: var(--gap);
+  justify-content: center;
+}
+
+.tile {
+  width: var(--size);
+  height: var(--size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--rule);
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: calc(var(--size) * 0.5);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.filled {
+  border-style: solid;
+  border-color: var(--ink-subtle);
+}
+
+.pop {
+  animation: pop 120ms ease-out;
+}
+
+@keyframes pop {
+  50% { transform: scale(1.1); }
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.input,
+.hintInput {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 14px;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+.input {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.input:focus,
+.hintInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.count {
+  flex: none;
+  font-size: 12px;
+  color: var(--ink-subtle);
+}
+
+/* === Difficulty reading === */
+.meter {
+  min-height: 82px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.meterIdle {
+  color: var(--ink-muted);
+}
+
+.meterError {
+  color: #b8433a;
+  font-weight: 600;
+}
+
+.meterHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.level {
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.level_easy { background: #6aaa64; }
+.level_fair { background: #5b8f55; }
+.level_tricky { background: #b29a3c; }
+.level_hard { background: #787c7e; }
+.level_unknown { background: transparent; color: var(--ink); border: 1.5px solid var(--ink-subtle); }
+
+.readings {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-muted);
+}
+
+.readings strong {
+  color: var(--ink);
+}
+
+.family {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.warn {
+  color: #b8433a;
+}
+
+/* === Options === */
+.options {
+  display: grid;
+  gap: 10px;
+}
+
+.guesses {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.guesses legend {
+  float: left;
+  margin-right: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.seg {
+  display: inline-flex;
+  border: 1.5px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segBtn {
+  width: 40px;
+  height: 34px;
+  border: 0;
+  border-right: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segBtn:last-child {
+  border-right: 0;
+}
+
+.segOn {
+  background: var(--accent);
+  /* The page surface reads on the accent in both themes; white does not on
+     the dark theme's light green. */
+  color: var(--surface);
+}
+
+.tip {
+  font-size: 12px;
+  color: var(--ink-subtle);
+}
+
+/* === Buttons and the link === */
+.primary,
+.secondary {
+  height: 44px;
+  padding-inline: 20px;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.result {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.stale {
+  opacity: 0.45;
+}
+
+.link {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions > * {
+  flex: 1 1 auto;
+}
+
+/* === A shared puzzle === */
+.playMeta {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+
+.hint {
+  max-width: 420px;
+  margin: 8px auto 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--code-bg);
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.broken {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #b8433a;
+}
+
+@media (max-width: 500px) {
+  .card {
+    padding: 16px;
+    gap: 12px;
+  }
+  .count {
+    display: none;
+  }
+}

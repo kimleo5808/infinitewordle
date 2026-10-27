@@ -11,6 +11,9 @@ interface GameOverModalProps {
   onPlayAgain: () => void;
   onShare: () => void;
   onClose: () => void;
+  /** Off for one-off custom puzzles, which keep no stats. */
+  showStats?: boolean;
+  playAgainLabel?: string;
 }
 
 export function GameOverModal({
@@ -21,6 +24,8 @@ export function GameOverModal({
   onPlayAgain,
   onShare,
   onClose,
+  showStats = true,
+  playAgainLabel = 'Play Again',
 }: GameOverModalProps) {
   const playAgainRef = useRef<HTMLButtonElement>(null);
 
@@ -61,7 +66,7 @@ export function GameOverModal({
         </h2>
         <div className={styles.modalAnswer}>{answer}</div>
 
-        <StatsPanel stats={stats} />
+        {showStats && <StatsPanel stats={stats} />}
 
         <div className={styles.buttonRow} style={{ marginTop: 24 }}>
           <button
@@ -70,7 +75,7 @@ export function GameOverModal({
             className={`${styles.btn} ${styles.btnPrimary}`}
             onClick={onPlayAgain}
           >
-            Play Again
+            {playAgainLabel}
           </button>
           <button
             type="button"

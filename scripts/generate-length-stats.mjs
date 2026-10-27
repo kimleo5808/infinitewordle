@@ -24,6 +24,9 @@
 // apply-blocklist.mjs is re-run, and the full pass takes a while.
 //
 // Run:  node scripts/generate-length-stats.mjs
+// The custom-Wordle page reads the classic pool's per-answer results: which
+// words take the solver longest, by lookalikes, repeats and rare letters.
+//
 // Out:  src/data/length-stats.json
 //       public/charts/*.svg (desktop + -mobile)
 //       public/{3,8,9,10,11}-letter-wordle-example.svg
@@ -32,6 +35,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { C, DESKTOP_W, MOBILE_W, sizeOf, svg, text, rect, line } from './_svg.mjs';
+// Loaded through Node's type stripping: the page's difficulty check and this
+// script share one labelling rule.
+import { levelFor } from '../src/lib/custom.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -136,6 +142,7 @@ function seededRandom(seed) {
 /** Play every answer, with `pick` choosing each guess after the opener. */
 function play(pool, opener, pick) {
   const dist = {};
+  const per = [];
   let total = 0;
   let leftAfterOpener = 0;
   for (const answer of pool) {
@@ -151,10 +158,14 @@ function play(pool, opener, pick) {
       guess = pick(cands);
     }
     dist[n] = (dist[n] ?? 0) + 1;
+    per.push(n);
     total += n;
   }
-  return { dist, total, leftAfterOpener };
+  return { dist, total, leftAfterOpener, per };
 }
+
+// The solver's guesses for every answer, by length, in pool order.
+const solverRuns = new Map();
 
 const withinSix = (dist, games) =>
   +(
@@ -168,6 +179,7 @@ const maxOf = (dist) => Math.max(...Object.keys(dist).map(Number));
 
 function simulate(pool, opener, guesses) {
   const solver = play(pool, opener, bestGuess);
+  solverRuns.set(opener.length, solver.per);
   // Seeded, so the published figures are reproducible.
   const random = { dist: {}, total: 0 };
   for (let run = 1; run <= RANDOM_RUNS; run++) {
@@ -417,6 +429,87 @@ const out = {
   lengths,
 };
 for (const w of WALKTHROUGHS) out[`walkthrough${w.length}`] = walkthrough(w);
+
+// The custom-Wordle page: what makes a word hard, on the classic pool.
+// Example words for the page's occasions; every one must be an answer.
+const CUSTOM_IDEAS = {
+  birthdays: ['PARTY', 'CANDY', 'HAPPY'],
+  classrooms: ['PLANT', 'OCEAN', 'EARTH'],
+  valentines: ['LOVER', 'HEART', 'SWEET'],
+  halloween: ['GHOST', 'WITCH', 'SCARY'],
+  christmas: ['MERRY', 'CAROL', 'ANGEL'],
+  teams: ['COACH', 'SCORE', 'CHEER'],
+};
+const CUSTOM_STEPS_WORD = 'MAPLE';
+{
+  const pool = load(answersFile(5));
+  const L = lengths.find((x) => x.length === 5);
+  const per = solverRuns.get(5);
+  const guessesOf = new Map(pool.map((w, i) => [w, per[i]]));
+  // Each answer's largest family: answers that differ from it in one square.
+  const keyed = {};
+  for (const w of pool) for (let i = 0; i < 5; i++) (keyed[w.slice(0, i) + '_' + w.slice(i + 1)] ??= []).push(w);
+  const familyOf = (w) => {
+    let best = { pattern: w, members: [w] };
+    for (let i = 0; i < 5; i++) {
+      const pattern = w.slice(0, i) + '_' + w.slice(i + 1);
+      if (keyed[pattern].length > best.members.length) best = { pattern, members: keyed[pattern] };
+    }
+    return best;
+  };
+  const size = (w) => familyOf(w).members.length;
+  const group = (label, test) => {
+    const g = pool.filter(test).map((w) => guessesOf.get(w));
+    return {
+      label,
+      answers: g.length,
+      avgGuesses: +(g.reduce((s, x) => s + x, 0) / g.length).toFixed(2),
+      overSixPct: +((g.filter((x) => x > MAX_GUESSES).length / g.length) * 100).toFixed(1),
+    };
+  };
+  const RARE = /[JQXZVK]/;
+  const rate = (w) => {
+    if (!guessesOf.has(w)) throw new Error(`custom example ${w} is not a 5-letter answer`);
+    const f = familyOf(w);
+    return { word: w, guesses: guessesOf.get(w), level: levelFor(guessesOf.get(w), f.members.length), pattern: f.pattern, lookalikes: f.members.length - 1 };
+  };
+  // The solver's path for the steps picture.
+  const path = [];
+  {
+    let cands = pool;
+    let guess = L.opener;
+    for (;;) {
+      const fb = feedback(guess, CUSTOM_STEPS_WORD);
+      path.push({ guess, feedback: fb });
+      if (guess === CUSTOM_STEPS_WORD) break;
+      cands = cands.filter((w) => feedback(guess, w) === fb);
+      guess = bestGuess(cands);
+    }
+  }
+  out.custom = {
+    opener: L.opener,
+    answers: pool.length,
+    all: group('All answers', () => true),
+    byLookalikes: [
+      group('No lookalikes', (w) => size(w) === 1),
+      group('1–2 lookalikes', (w) => size(w) >= 2 && size(w) <= 3),
+      group('3–4 lookalikes', (w) => size(w) >= 4 && size(w) <= 5),
+      group('5 or more', (w) => size(w) >= 6),
+    ],
+    repeated: group('Repeated letter', hasRepeat),
+    noRepeat: group('No repeated letter', (w) => !hasRepeat(w)),
+    rare: group('J, Q, X, Z, V or K', (w) => RARE.test(w)),
+    noRare: group('None of those', (w) => !RARE.test(w)),
+    // Stable sort: ties keep the pool's most-common-first order.
+    hardest: pool
+      .map((w) => ({ word: w, guesses: guessesOf.get(w), lookalikes: size(w) - 1 }))
+      .sort((a, b) => b.guesses - a.guesses)
+      .slice(0, 15),
+    trapExample: { ...rate('WATCH'), members: familyOf('WATCH').members },
+    ideas: Object.fromEntries(Object.entries(CUSTOM_IDEAS).map(([k, words]) => [k, words.map(rate)])),
+    steps: { ...rate(CUSTOM_STEPS_WORD), path },
+  };
+}
 
 // The 3-letter page: trap families, the word shape, and the burner guess.
 {
@@ -932,6 +1025,95 @@ function chartTrapFamilies({ w, narrow }) {
   });
 }
 
+// --- K. Custom Wordle: guesses needed, by how many lookalikes a word has ---
+function chartLookalikes({ w, narrow }) {
+  const rows = out.custom.byLookalikes;
+  const pad = narrow ? 12 : 24;
+  const m = narrow ? { t: 62, l: pad, r: pad } : { t: 70, l: 150, r: 150 };
+  const barH = narrow ? 18 : 24;
+  const rowGap = narrow ? 34 : 18;
+  const iw = w - m.l - m.r;
+  const max = Math.max(...rows.map((r) => r.avgGuesses));
+  let body = '';
+  rows.forEach((r, i) => {
+    const y = m.t + (narrow ? 16 : 0) + i * (barH + rowGap);
+    const isHi = i === rows.length - 1;
+    const weight = isHi ? 700 : 600;
+    const bw = iw * (r.avgGuesses / max);
+    if (narrow) body += text(pad, y - 6, `${r.label} · ${r.answers.toLocaleString('en-US')}`, { size: 12, weight });
+    else body += text(pad, y + barH / 2 + 5, r.label, { size: 13, weight });
+    body += rect(m.l, y, bw, barH, { fill: isHi ? C.green : C.grey, opacity: isHi ? 1 : 0.75, rx: 3 });
+    body += text(m.l + bw - 8, y + barH / 2 + 5, r.avgGuesses.toFixed(2), { size: narrow ? 11 : 12, weight: 700, anchor: 'end', fill: '#fff' });
+    const over = `${r.overSixPct.toFixed(1)}% over six`;
+    if (narrow) body += text(w - pad, y - 6, over, { size: 11, weight, anchor: 'end', opacity: isHi ? 1 : 0.75 });
+    else body += text(m.l + iw + 14, y + barH / 2 + 5, over, { size: 12, weight, opacity: isHi ? 1 : 0.75 });
+  });
+  const h = m.t + (narrow ? 16 : 0) + rows.length * (barH + rowGap) - rowGap + 40;
+  return svg({
+    w,
+    h,
+    title: 'Guesses needed by how many lookalikes a word has',
+    desc: `Average solver guesses for classic Wordle answers, grouped by one-letter lookalikes in the same square: ${rows.map((r) => `${r.label}: ${r.avgGuesses} guesses, ${r.overSixPct}% over six`).join('; ')}.`,
+    body: `
+  ${text(pad, 26, narrow ? 'Lookalikes make a word hard' : 'Lookalikes make a word hard to guess', { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Average guesses, opening with ' + out.custom.opener : `Average guesses for all ${out.custom.answers.toLocaleString('en-US')} classic answers, opening with ${out.custom.opener}`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${body}
+  ${text(pad, h - 10, 'infinitewordle.net', { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
+// --- L. Custom Wordle: the four steps, drawn from a real example ---
+function chartCustomSteps() {
+  const { steps } = out.custom;
+  const w = DESKTOP_W;
+  const h = 210;
+  const colW = 136;
+  const gap = (w - 24 * 2 - colW * 4) / 3;
+  const x = (i) => 24 + i * (colW + gap);
+  const fill = { 2: '#6AAA64', 1: '#C9B458', 0: '#787C7E' };
+  const LABEL = { easy: 'Easy', fair: 'Fair', tricky: 'Tricky', hard: 'Hard' };
+  let body = '';
+  const titles = ['1. Pick a word', '2. See how hard', '3. Send the link', '4. They play'];
+  titles.forEach((t, i) => (body += text(x(i), 30, t, { size: 13, weight: 700 })));
+  for (let i = 0; i < 3; i++) {
+    const ax = x(i) + colW + 6;
+    body += line(ax, 112, ax + gap - 12, 112, { opacity: 0.35, sw: 1.5 });
+    body += `<path d="M${ax + gap - 16} 107 L${ax + gap - 10} 112 L${ax + gap - 16} 117" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.35"/>`;
+  }
+  // 1. The word, typed into tiles.
+  const t1 = 24;
+  [...steps.word].forEach((c, i) => {
+    const tx = x(0) + i * (t1 + 4);
+    body += `<rect x="${tx + 0.75}" y="${100 - t1 / 2 + 0.75}" width="${t1 - 1.5}" height="${t1 - 1.5}" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55"/>`;
+    body += text(tx + t1 / 2, 100 + 5, c, { size: 13, weight: 700, anchor: 'middle' });
+  });
+  // 2. The reading the checker gives for it.
+  body += rect(x(1), 84, colW, 32, { fill: C.green, opacity: 0.14, rx: 16 });
+  body += text(x(1) + colW / 2, 105, `${LABEL[steps.level]} · ${steps.guesses} guesses`, { size: 13, weight: 700, anchor: 'middle' });
+  body += text(x(1), 140, steps.lookalikes ? `${steps.lookalikes} lookalike${steps.lookalikes === 1 ? '' : 's'}: ${steps.pattern}` : 'No lookalikes', { size: 11, opacity: 0.6, mono: true });
+  // 3. The link.
+  body += `<rect x="${x(2) + 0.75}" y="84.75" width="${colW - 1.5}" height="30.5" rx="15.25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.45"/>`;
+  body += text(x(2) + colW / 2, 104, '…/custom-wordle/?p=…', { size: 11, mono: true, anchor: 'middle', opacity: 0.8 });
+  body += text(x(2), 140, 'The word stays hidden', { size: 11, opacity: 0.6 });
+  // 4. A friend's board, the solver's own path.
+  const t4 = 14;
+  steps.path.slice(0, 5).forEach((p, r) => {
+    [...p.guess].forEach((_, c) => {
+      body += rect(x(3) + c * (t4 + 3), 62 + r * (t4 + 3), t4, t4, { fill: fill[p.feedback[c]], rx: 1.5 });
+    });
+  });
+  body += text(x(3), 62 + 5 * (t4 + 3) + 14, `Solved in ${steps.path.length}`, { size: 11, opacity: 0.6 });
+  return svg({
+    w,
+    h,
+    title: 'How a custom Wordle works',
+    desc: `Four steps: type a word (${steps.word}), see how hard it is (${LABEL[steps.level]}, ${steps.guesses} guesses), send the link, and a friend plays it, solving in ${steps.path.length} guesses.`,
+    body: `
+  ${body}
+  ${text(24, h - 10, 'infinitewordle.net', { size: 11, opacity: 0.42 })}`,
+  });
+}
+
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
 // --- A. A walkthrough board, in the style of the other N-letter examples ---
@@ -1001,6 +1183,9 @@ const files = {
   winRateMobile: ['public/charts/win-rate-by-length-mobile.svg', chartWinRate({ w: MOBILE_W, narrow: true })],
   trap3: ['public/charts/trap-families-3-letter.svg', chartTrapFamilies({ w: DESKTOP_W })],
   trap3Mobile: ['public/charts/trap-families-3-letter-mobile.svg', chartTrapFamilies({ w: MOBILE_W, narrow: true })],
+  lookalikes: ['public/charts/lookalikes-difficulty.svg', chartLookalikes({ w: DESKTOP_W })],
+  lookalikesMobile: ['public/charts/lookalikes-difficulty-mobile.svg', chartLookalikes({ w: MOBILE_W, narrow: true })],
+  customSteps: ['public/custom-wordle-steps.svg', chartCustomSteps()],
   hidden11: ['public/charts/hidden-words-11-letter.svg', chartHiddenWords({ w: DESKTOP_W })],
   hidden11Mobile: ['public/charts/hidden-words-11-letter-mobile.svg', chartHiddenWords({ w: MOBILE_W, narrow: true })],
   families11: ['public/charts/families-11-letter.svg', chartFamilies({ w: DESKTOP_W })],

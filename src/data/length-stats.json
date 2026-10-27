@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T11:44:42.720Z",
+  "generatedAt": "2026-10-27T12:44:06.356Z",
   "maxGuesses": 6,
   "randomRuns": 3,
   "lengths": [
@@ -252,7 +252,7 @@
     },
     {
       "length": 5,
-      "answers": 2296,
+      "answers": 2295,
       "validGuesses": 11367,
       "opener": "RAISE",
       "avgLeftAfterOpener": 60.5,
@@ -266,23 +266,23 @@
         "4": 891,
         "5": 209,
         "6": 44,
-        "7": 13,
+        "7": 12,
         "8": 2,
         "9": 1
       },
       "randomAvgGuesses": 3.94,
-      "randomWithinSixPct": 98,
+      "randomWithinSixPct": 98.1,
       "randomMaxGuesses": 9,
       "randomGuessDistribution": {
         "1": 3,
-        "2": 386,
-        "3": 2162,
-        "4": 2502,
-        "5": 1303,
-        "6": 392,
+        "2": 381,
+        "3": 2170,
+        "4": 2540,
+        "5": 1252,
+        "6": 407,
         "7": 104,
-        "8": 29,
-        "9": 7
+        "8": 22,
+        "9": 6
       },
       "repeatLetterPct": 32.3,
       "endsSPct": 0.7,
@@ -1160,6 +1160,328 @@
       }
     ]
   },
+  "custom": {
+    "opener": "RAISE",
+    "answers": 2295,
+    "all": {
+      "label": "All answers",
+      "answers": 2295,
+      "avgGuesses": 3.6,
+      "overSixPct": 0.7
+    },
+    "byLookalikes": [
+      {
+        "label": "No lookalikes",
+        "answers": 573,
+        "avgGuesses": 3.52,
+        "overSixPct": 0.2
+      },
+      {
+        "label": "1–2 lookalikes",
+        "answers": 1311,
+        "avgGuesses": 3.52,
+        "overSixPct": 0.2
+      },
+      {
+        "label": "3–4 lookalikes",
+        "answers": 331,
+        "avgGuesses": 3.81,
+        "overSixPct": 0.9
+      },
+      {
+        "label": "5 or more",
+        "answers": 80,
+        "avgGuesses": 4.49,
+        "overSixPct": 11.3
+      }
+    ],
+    "repeated": {
+      "label": "Repeated letter",
+      "answers": 741,
+      "avgGuesses": 3.67,
+      "overSixPct": 0.4
+    },
+    "noRepeat": {
+      "label": "No repeated letter",
+      "answers": 1554,
+      "avgGuesses": 3.56,
+      "overSixPct": 0.8
+    },
+    "rare": {
+      "label": "J, Q, X, Z, V or K",
+      "answers": 462,
+      "avgGuesses": 3.84,
+      "overSixPct": 1.3
+    },
+    "noRare": {
+      "label": "None of those",
+      "answers": 1833,
+      "avgGuesses": 3.54,
+      "overSixPct": 0.5
+    },
+    "hardest": [
+      {
+        "word": "LOVER",
+        "guesses": 9,
+        "lookalikes": 4
+      },
+      {
+        "word": "GONER",
+        "guesses": 8,
+        "lookalikes": 0
+      },
+      {
+        "word": "VAUNT",
+        "guesses": 8,
+        "lookalikes": 5
+      },
+      {
+        "word": "CRAZE",
+        "guesses": 7,
+        "lookalikes": 3
+      },
+      {
+        "word": "CRAZY",
+        "guesses": 7,
+        "lookalikes": 1
+      },
+      {
+        "word": "FOYER",
+        "guesses": 7,
+        "lookalikes": 1
+      },
+      {
+        "word": "GRAZE",
+        "guesses": 7,
+        "lookalikes": 5
+      },
+      {
+        "word": "PAPER",
+        "guesses": 7,
+        "lookalikes": 3
+      },
+      {
+        "word": "SHAVE",
+        "guesses": 7,
+        "lookalikes": 6
+      },
+      {
+        "word": "SWORE",
+        "guesses": 7,
+        "lookalikes": 5
+      },
+      {
+        "word": "TAUNT",
+        "guesses": 7,
+        "lookalikes": 5
+      },
+      {
+        "word": "WASTE",
+        "guesses": 7,
+        "lookalikes": 5
+      },
+      {
+        "word": "WATCH",
+        "guesses": 7,
+        "lookalikes": 6
+      },
+      {
+        "word": "WIGHT",
+        "guesses": 7,
+        "lookalikes": 8
+      },
+      {
+        "word": "WILLY",
+        "guesses": 7,
+        "lookalikes": 5
+      }
+    ],
+    "trapExample": {
+      "word": "WATCH",
+      "guesses": 7,
+      "level": "hard",
+      "pattern": "_ATCH",
+      "lookalikes": 6,
+      "members": [
+        "BATCH",
+        "CATCH",
+        "HATCH",
+        "LATCH",
+        "MATCH",
+        "PATCH",
+        "WATCH"
+      ]
+    },
+    "ideas": {
+      "birthdays": [
+        {
+          "word": "PARTY",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "PA_TY",
+          "lookalikes": 2
+        },
+        {
+          "word": "CANDY",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "_ANDY",
+          "lookalikes": 4
+        },
+        {
+          "word": "HAPPY",
+          "guesses": 5,
+          "level": "tricky",
+          "pattern": "_APPY",
+          "lookalikes": 1
+        }
+      ],
+      "classrooms": [
+        {
+          "word": "PLANT",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "PLAN_",
+          "lookalikes": 2
+        },
+        {
+          "word": "OCEAN",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "OCEAN",
+          "lookalikes": 0
+        },
+        {
+          "word": "EARTH",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "EARTH",
+          "lookalikes": 0
+        }
+      ],
+      "valentines": [
+        {
+          "word": "LOVER",
+          "guesses": 9,
+          "level": "hard",
+          "pattern": "_OVER",
+          "lookalikes": 4
+        },
+        {
+          "word": "HEART",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "HEAR_",
+          "lookalikes": 1
+        },
+        {
+          "word": "SWEET",
+          "guesses": 4,
+          "level": "fair",
+          "pattern": "S_EET",
+          "lookalikes": 2
+        }
+      ],
+      "halloween": [
+        {
+          "word": "GHOST",
+          "guesses": 4,
+          "level": "fair",
+          "pattern": "GHOST",
+          "lookalikes": 0
+        },
+        {
+          "word": "WITCH",
+          "guesses": 4,
+          "level": "fair",
+          "pattern": "_ITCH",
+          "lookalikes": 3
+        },
+        {
+          "word": "SCARY",
+          "guesses": 4,
+          "level": "fair",
+          "pattern": "SCAR_",
+          "lookalikes": 2
+        }
+      ],
+      "christmas": [
+        {
+          "word": "MERRY",
+          "guesses": 4,
+          "level": "fair",
+          "pattern": "_ERRY",
+          "lookalikes": 2
+        },
+        {
+          "word": "CAROL",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "CAROL",
+          "lookalikes": 0
+        },
+        {
+          "word": "ANGEL",
+          "guesses": 4,
+          "level": "fair",
+          "pattern": "ANGE_",
+          "lookalikes": 1
+        }
+      ],
+      "teams": [
+        {
+          "word": "COACH",
+          "guesses": 4,
+          "level": "fair",
+          "pattern": "CO_CH",
+          "lookalikes": 2
+        },
+        {
+          "word": "SCORE",
+          "guesses": 3,
+          "level": "tricky",
+          "pattern": "S_ORE",
+          "lookalikes": 5
+        },
+        {
+          "word": "CHEER",
+          "guesses": 3,
+          "level": "easy",
+          "pattern": "_HEER",
+          "lookalikes": 1
+        }
+      ]
+    },
+    "steps": {
+      "word": "MAPLE",
+      "guesses": 5,
+      "level": "tricky",
+      "pattern": "MAPLE",
+      "lookalikes": 0,
+      "path": [
+        {
+          "guess": "RAISE",
+          "feedback": "02002"
+        },
+        {
+          "guess": "BATHE",
+          "feedback": "02002"
+        },
+        {
+          "guess": "GAUGE",
+          "feedback": "02002"
+        },
+        {
+          "guess": "LADLE",
+          "feedback": "02022"
+        },
+        {
+          "guess": "MAPLE",
+          "feedback": "22222"
+        }
+      ]
+    }
+  },
   "words3": {
     "families": {
       "top": [
@@ -1761,6 +2083,21 @@
       "src": "/charts/trap-families-3-letter-mobile.svg",
       "width": 360,
       "height": 280
+    },
+    "lookalikes": {
+      "src": "/charts/lookalikes-difficulty.svg",
+      "width": 640,
+      "height": 260
+    },
+    "lookalikesMobile": {
+      "src": "/charts/lookalikes-difficulty-mobile.svg",
+      "width": 360,
+      "height": 292
+    },
+    "customSteps": {
+      "src": "/custom-wordle-steps.svg",
+      "width": 640,
+      "height": 210
     },
     "hidden11": {
       "src": "/charts/hidden-words-11-letter.svg",

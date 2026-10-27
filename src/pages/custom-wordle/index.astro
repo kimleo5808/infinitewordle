@@ -1,0 +1,764 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import CustomWordle from '../../components/game/CustomWordle.tsx';
+import lengthStats from '../../data/length-stats.json';
+import { DISPLAY_BLOCKED } from '../../../scripts/_blocklist.mjs';
+import { hashWord, MIN_GUESSES, MAX_GUESSES, HINT_MAX, MIN_LETTERS, MAX_LETTERS } from '../../lib/custom';
+import s3 from '../../data/starter-words-3.json';
+import s4 from '../../data/starter-words-4.json';
+import s5 from '../../data/starter-words.json';
+import s6 from '../../data/starter-words-6.json';
+import s7 from '../../data/starter-words-7.json';
+import s8 from '../../data/starter-words-8.json';
+import s9 from '../../data/starter-words-9.json';
+import s10 from '../../data/starter-words-10.json';
+import s11 from '../../data/starter-words-11.json';
+
+const title = 'Custom Wordle — Make Your Own Wordle Free, No Signup';
+const description =
+  'Make your own Wordle in seconds. Pick any 3- to 11-letter word, add a hint, and share a free link. A built-in check shows how hard your word is.';
+const keywords =
+  'custom wordle, make your own wordle, create your own wordle, wordle maker, custom wordle generator';
+
+const siteUrl = 'https://infinitewordle.net';
+const ogImage = `${siteUrl}/og/custom-wordle.png`;
+
+// The checker opens with each length's top no-repeat starter, like the
+// length pages, so its readings match their numbers.
+const openers = Object.fromEntries(
+  [s3, s4, s5, s6, s7, s8, s9, s10, s11].map((d) => {
+    const word = d.top10NoDuplicateLetters[0]!.word.toUpperCase();
+    return [word.length, word];
+  })
+);
+// Vulgarities and slurs, plus a few words no puzzle should hide. Shipped as
+// hashes so the page source never prints them.
+const BLOCK_EXTRA = ['NAZI', 'NAZIS', 'RAPE', 'RAPED', 'RAPES', 'RAPIST', 'RAPISTS'];
+const blocked = [...new Set([...DISPLAY_BLOCKED, ...BLOCK_EXTRA].map((w) => hashWord(String(w).toUpperCase())))];
+
+// Every figure below comes from scripts/generate-length-stats.mjs.
+const c = lengthStats.custom;
+const [noLook, fewLook, someLook, manyLook] = c.byLookalikes;
+const trap = c.trapExample;
+const [hardest, second, third] = c.hardest;
+const sevens = c.hardest.filter((h) => h.guesses === 7).map((h) => h.word);
+const byLength = Object.fromEntries(lengthStats.lengths.map((l) => [l.length, l]));
+const three = byLength[3]!;
+const four = byLength[4]!;
+const five = byLength[5]!;
+const sureFrom = lengthStats.lengths.find((l) => l.randomWithinSixPct >= 100)!;
+const img = lengthStats.images;
+const steps = c.steps;
+const ideas = c.ideas;
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const one = (n: number) => n.toFixed(1);
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+const spell = (n: number) => NUMBER_WORDS[n] ?? fmt(n);
+const LEVEL = { easy: 'Easy', fair: 'Fair', tricky: 'Tricky', hard: 'Hard' } as const;
+
+const OCCASIONS = [
+  {
+    key: 'birthdays',
+    title: 'Birthdays and names',
+    text: 'Party words make a warm-up. For the main event, use the birthday person’s name and add a hint such as “Who turns 30 today?”.',
+  },
+  {
+    key: 'classrooms',
+    title: 'Classrooms and spelling lists',
+    text: 'Pick a word from this week’s list. Everyday science words are easy for the solver, which makes them fair for younger players.',
+  },
+  {
+    key: 'valentines',
+    title: 'Valentine’s Day',
+    text: `${hardest!.word} is the hardest classic answer we found, so it makes a cheeky Valentine’s puzzle. HEART is the gentle option.`,
+  },
+  {
+    key: 'halloween',
+    title: 'Halloween',
+    text: 'Spooky words sit in the middle of the range: hard enough to be fun, easy enough to finish.',
+  },
+  {
+    key: 'christmas',
+    title: 'Christmas and holidays',
+    text: 'Send one a day in December as a homemade advent calendar.',
+  },
+  {
+    key: 'teams',
+    title: 'Teams, clubs and offices',
+    text: 'Team words work well in a group chat. Watch the lookalikes: a word can be quick for the solver and still sit in a big family.',
+  },
+] as const;
+
+const howToSteps = [
+  {
+    name: 'Step 1: Pick a word',
+    text: `Type any word of ${MIN_LETTERS} to ${MAX_LETTERS} letters into the box. It can be a dictionary word, a name or an inside joke.`,
+  },
+  {
+    name: 'Step 2: Check how hard it is',
+    text: 'The checker shows how many guesses our solver needs, which lookalike words share most of its letters, and whether players are likely to know it.',
+  },
+  {
+    name: 'Step 3: Add a hint and choose the guesses',
+    text: `Give ${MIN_GUESSES} to ${MAX_GUESSES} guesses (six is the classic). Add an optional hint of up to ${HINT_MAX} characters, which helps most with names.`,
+  },
+  {
+    name: 'Step 4: Share the link',
+    text: 'Press Create link, then copy it or share it straight to a chat. Your friend opens it and plays: no app, no account.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Is this custom Wordle maker free?',
+    a: 'Yes. Making a puzzle and playing one are both free, with no account, no app and no limit on how many you create.',
+  },
+  {
+    q: 'Can I use a name or a word that is not in the dictionary?',
+    a: 'Yes. Any word of 3 to 11 letters works, as long as it is not offensive. Players can always guess your word; their other guesses must be dictionary words, so add a hint for names.',
+  },
+  {
+    q: 'Can players see the answer in the link?',
+    a: 'Not at a glance. The word is scrambled into the link, so it does not appear as text. It is not encryption, though, so don’t hide anything secret in a puzzle.',
+  },
+  {
+    q: 'How many letters can a custom Wordle have?',
+    a: `From ${MIN_LETTERS} to ${MAX_LETTERS}. Short words are harder to solve than they look: see <a href="/3-letter-wordle/">3 Letter Wordle</a> for why.`,
+  },
+  {
+    q: 'Can I change the number of guesses?',
+    a: `Yes, from ${MIN_GUESSES} to ${MAX_GUESSES}. Six is the classic number; give short or tricky words a couple more.`,
+  },
+  {
+    q: 'Do players need an account?',
+    a: 'No. They open the link in any browser and play. Custom puzzles don’t touch their regular game stats.',
+  },
+  {
+    q: 'Is this the New York Times puzzle creator?',
+    a: 'No. The New York Times offers its own puzzle creator to Games and All Access subscribers. This custom Wordle maker is independent, free and not affiliated with The New York Times Company.',
+  },
+  {
+    q: 'Can I make a custom Wordle on my phone?',
+    a: 'Yes. The maker and the puzzles work in any modern phone browser. Tap Share to send your custom Wordle straight to a chat app.',
+  },
+  {
+    q: 'Can I make a Wordle for my class?',
+    a: 'Yes. Make one link per word and share them on your class page or board. The checker helps you pick words that fit your students.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Custom Wordle',
+  url: `${siteUrl}/custom-wordle/`,
+  description:
+    'Make your own Wordle: pick a 3- to 11-letter word, check how hard it is, add a hint and share a free link.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Make Your Own Wordle',
+  step: howToSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: 'Custom Wordle', item: `${siteUrl}/custom-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords} ogImage={ogImage}>
+  <Fragment slot="head">
+    <!-- A puzzle link hides the creator the server renders until the island reads the link. -->
+    <script is:inline>
+      if (/[?&]p=/.test(location.search)) document.documentElement.classList.add('has-puzzle');
+    </script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main class="data-page">
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">Custom Wordle</h1>
+        <p class="hero__sub">
+          Pick a word, see how hard it is, and send a link. Free, no signup.
+        </p>
+
+        <div class="game-reservation game-reservation--custom">
+          <CustomWordle client:load openers={openers} blocked={blocked} />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview</p>
+        <h2 class="section-h2">What Is a Custom Wordle?</h2>
+        <p class="lead">
+          A custom Wordle is a Wordle puzzle where you choose the hidden word. You
+          make it here, then send a link: your friend plays it with the usual
+          green, yellow and gray clues.
+        </p>
+        <p>
+          People make a custom Wordle for all sorts of reasons: a birthday
+          surprise, a spelling test, a clue in a scavenger hunt or a running joke
+          in a group chat.
+        </p>
+        <p>
+          This custom Wordle maker is free and needs no signup. Your word can be
+          {MIN_LETTERS} to {MAX_LETTERS} letters long, and it can be a name or an
+          inside joke as well as a dictionary word.
+        </p>
+        <p>
+          The link does not show your word, so it stays a surprise. Unlike most
+          makers, this one also tells you how hard your word is before you send
+          it.
+        </p>
+        <p>
+          To create your own Wordle in under a minute, the box at the top of this
+          page is all you need.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · How it works</p>
+        <h2 class="section-h2">How to Make Your Own Wordle in 4 Steps</h2>
+        <p>
+          You can make your own Wordle in about a minute. The checker does the
+          hard part: it tells you whether your custom Wordle will be a breeze or
+          a brain-teaser.
+        </p>
+        <figure class="chart">
+          <img
+            src={img.customSteps.src}
+            width={img.customSteps.width}
+            height={img.customSteps.height}
+            alt={`Four steps of making a custom Wordle: type ${steps.word}, see it rated ${LEVEL[steps.level as keyof typeof LEVEL]} at ${steps.guesses} guesses, send the link, and a friend solves it.`}
+            loading="lazy"
+          />
+          <figcaption>
+            A real example: {steps.word} rates {LEVEL[steps.level as keyof typeof LEVEL]}, and
+            our solver needs {spell(steps.guesses)} guesses.
+          </figcaption>
+        </figure>
+        {howToSteps.map((s) => (
+          <Fragment>
+            <h3 class="section-h3">{s.name}</h3>
+            <p>{s.text}</p>
+          </Fragment>
+        ))}
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              Open the link yourself in a private window before you share it. You
+              will see exactly what your friend sees, minus the surprise.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Original research</p>
+        <h2 class="section-h2">What Makes a Custom Wordle Hard?</h2>
+        <p class="datahook">
+          Words with five or more one-letter lookalikes took our solver
+          <strong>{manyLook!.avgGuesses} guesses on average</strong>, and
+          {one(manyLook!.overSixPct)}% of them needed more than six. Across all
+          {fmt(c.answers)} classic answers, only {one(c.all.overSixPct)}% did.
+        </p>
+        <p>
+          If you want your custom Wordle to be a real challenge, the letters
+          matter less than the company your word keeps.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.lookalikesMobile.src}
+              width={img.lookalikesMobile.width}
+              height={img.lookalikesMobile.height}
+            />
+            <img
+              src={img.lookalikes.src}
+              width={img.lookalikes.width}
+              height={img.lookalikes.height}
+              alt={`Bar chart of average solver guesses by lookalikes: ${c.byLookalikes.map((r) => `${r.label} ${r.avgGuesses} guesses, ${one(r.overSixPct)}% over six`).join('; ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            A lookalike shares every letter but one, in the same squares.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">Lookalikes are the real trap</h3>
+        <p>
+          Take {trap.word}. Its family <span class="family">{trap.pattern}</span> holds
+          {spell(trap.members.length)} answers: {list(trap.members)}. Each guess
+          can rule out only one or two of them at a time.
+        </p>
+        <p>
+          Our solver needed {spell(trap.guesses)} guesses for {trap.word}. A word
+          with no lookalikes took {noLook!.avgGuesses} on average.
+        </p>
+
+        <h3 class="section-h3">Double letters barely matter</h3>
+        <p>
+          Many players expect double letters to be the hard part. In our test,
+          answers with a repeated letter took {c.repeated.avgGuesses} guesses,
+          against {c.noRepeat.avgGuesses} for the rest.
+        </p>
+        <p>
+          They even needed more than six guesses less often: {one(c.repeated.overSixPct)}%
+          against {one(c.noRepeat.overSixPct)}%.
+        </p>
+
+        <h3 class="section-h3">Rare letters add a little</h3>
+        <p>
+          Words with {c.rare.label} took {c.rare.avgGuesses} guesses on average,
+          against {c.noRare.avgGuesses}. That is a small push, not a trap.
+        </p>
+
+        <h3 class="section-h3">The words that stumped our solver</h3>
+        <p>
+          {hardest!.word} took {spell(hardest!.guesses)} guesses, the most of any
+          classic answer. {second!.word} and {third!.word} took
+          {spell(second!.guesses)}, and {list(sevens.slice(0, 4))} took seven
+          each.
+        </p>
+        <p>
+          For more answers that trip players up, see our list of the
+          <a href="/hardest-wordle-answers/">hardest Wordle answers</a>.
+        </p>
+
+        <h4 class="section-h4">How we measured it</h4>
+        <p class="method">
+          We solved every one of the {fmt(c.answers)} answers in our classic
+          five-letter pool, opening with {c.opener} and then always guessing the
+          possible answer that split the rest into the most color patterns.
+        </p>
+        <p class="method">
+          The checker above runs the same solver on your word. Source:
+          <code>scripts/generate-length-stats.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Word length</p>
+        <h2 class="section-h2">Pick the Right Length for Your Custom Wordle</h2>
+        <p class="datahook">
+          A player who guesses any word that fits wins
+          <strong>only {one(three.randomWithinSixPct)}% of three-letter games</strong>
+          within six tries, against {one(five.randomWithinSixPct)}% at five letters.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.winRateMobile.src}
+              width={img.winRateMobile.width}
+              height={img.winRateMobile.height}
+            />
+            <img
+              src={img.winRate.src}
+              width={img.winRate.width}
+              height={img.winRate.height}
+              alt={`Bar chart of games won within six guesses by word length: ${lengthStats.lengths.map((l) => `${l.length} letters ${one(l.randomWithinSixPct)}%`).join(', ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>Shorter words give fewer clues per guess.</figcaption>
+        </figure>
+        <p>
+          Short words give fewer clues, so three- and four-letter puzzles are the
+          hardest to finish. From {sureFrom.length} letters up, the same player
+          won every game in our test.
+        </p>
+        <p>
+          So for a tough custom Wordle, go short and give two extra guesses. For a
+          puzzle anyone can finish, pick six letters or more. Try the extremes in
+          <a href="/3-letter-wordle/">3 Letter Wordle</a> and
+          <a href="/11-letter-wordle/">11 Letter Wordle</a>.
+        </p>
+        <p>
+          Length also changes how a custom Wordle feels. A short word is over in a
+          few quick guesses, win or lose; a long one is a slower, more satisfying
+          hunt.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Ideas</p>
+        <h2 class="section-h2">Custom Wordle Ideas for Every Occasion</h2>
+        <p>
+          Stuck for a word? Here are starting points for your next custom Wordle,
+          each run through the checker so you know what you are sending.
+        </p>
+        {OCCASIONS.map((o) => (
+          <Fragment>
+            <h3 class="section-h3">{o.title}</h3>
+            <p>{o.text}</p>
+            <ul class="ideas">
+              {ideas[o.key].map((w) => (
+                <li>
+                  <span class="idea__word">{w.word}</span>
+                  <span class={`idea__level idea__level--${w.level}`}>{LEVEL[w.level as keyof typeof LEVEL]}</span>
+                  <span class="idea__meta">
+                    {w.guesses} guesses{w.lookalikes >= 5 && ` · ${w.lookalikes} lookalikes`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Fragment>
+        ))}
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Your own words</p>
+        <h2 class="section-h2">Names, Inside Jokes and Words Not in the Dictionary</h2>
+        <p>
+          Any {MIN_LETTERS} to {MAX_LETTERS} letters can be the answer to a custom
+          Wordle, including a pet’s name or a word only your group uses. The
+          checker tells you when a word is not in our list, so you can decide.
+        </p>
+        <p>
+          Players can always type your word as a guess. Their other guesses must
+          be dictionary words, which keeps the colors meaningful: a guess of
+          random letters would make the puzzle trivial.
+        </p>
+        <p>
+          A name is hard to solve from letters alone, because nobody expects it.
+          Add a hint such as “Our cat” and it becomes fair. Offensive words are
+          rejected.
+        </p>
+
+        <h3 class="section-h3">What your friend sees</h3>
+        <p>
+          When your friend opens the link, they see the board, the number of
+          letters and guesses, and your hint if you added one. Nothing else gives
+          the word away.
+        </p>
+        <p>
+          After the last guess, the answer is revealed and they can share their
+          result as colored squares, with your link attached so others can try
+          the same custom Wordle.
+        </p>
+        <p>
+          A Make your own button then brings them back here to create your own
+          Wordle in return.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 07 · Comparison</p>
+        <h2 class="section-h2">Custom Wordle Makers Compared</h2>
+        <p>
+          How this custom Wordle maker compares with three others, as we found
+          them in October 2026.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="us">This page</th>
+                <th scope="col">NYT Create</th>
+                <th scope="col">Strive Math</th>
+                <th scope="col">word.rodeo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Cost to make a puzzle</th>
+                <td class="us">Free</td>
+                <td>Games or All Access subscription</td>
+                <td>Free</td>
+                <td>Free</td>
+              </tr>
+              <tr>
+                <th scope="row">Word length</th>
+                <td class="us">{MIN_LETTERS}–{MAX_LETTERS} letters</td>
+                <td>4–7 letters</td>
+                <td>Any length</td>
+                <td>3–15 letters</td>
+              </tr>
+              <tr>
+                <th scope="row">Hint</th>
+                <td class="us">Yes</td>
+                <td>Yes</td>
+                <td>Not seen</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <th scope="row">Number of guesses</th>
+                <td class="us">{MIN_GUESSES}–{MAX_GUESSES}</td>
+                <td>Not stated</td>
+                <td>Not seen</td>
+                <td>Creator sets it</td>
+              </tr>
+              <tr>
+                <th scope="row">Names and inside jokes</th>
+                <td class="us">Yes</td>
+                <td>Some not accepted</td>
+                <td>Yes, “No Dictionary” mode</td>
+                <td>Not stated</td>
+              </tr>
+              <tr>
+                <th scope="row">Difficulty check</th>
+                <td class="us">Yes</td>
+                <td>No</td>
+                <td>No</td>
+                <td>No</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="method">
+          Checked on each site in October 2026; NYT details from its launch
+          coverage in late 2025. Features change, so check before you rely on one.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · Strategy</p>
+        <h2 class="section-h2">6 Tips for a Custom Wordle People Enjoy</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <h3 class="tip__title">Pick a word your players know</h3>
+              A puzzle is fun when the answer feels obvious afterwards. The
+              checker flags words most players won’t know.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <h3 class="tip__title">Check the lookalikes before you send it</h3>
+              Five or more lookalikes push the average to {manyLook!.avgGuesses}
+              guesses. Great for a challenge, harsh for a beginner.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <h3 class="tip__title">Give short words more guesses</h3>
+              Even guessing sensibly, a player wins {one(four.randomWithinSixPct)}%
+              of four-letter games in six. Eight guesses keep a short word fair.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <h3 class="tip__title">Add a hint for names and inside jokes</h3>
+              Nobody can rule a name in from the letters alone. One short clue
+              fixes that.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <h3 class="tip__title">Don’t rely on double letters</h3>
+              Repeated letters added only {(c.repeated.avgGuesses - c.noRepeat.avgGuesses).toFixed(2)}
+              guesses in our test. Lookalikes do far more.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">06</span>
+            <div>
+              <h3 class="tip__title">Test the link before you share it</h3>
+              Open it in a private window to check the word, the hint and the
+              number of guesses.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 10 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <p>
+          Made your custom Wordle? Warm up while you wait for your friend, or see
+          every game in <a href="/games/">all Wordle games</a>.
+        </p>
+        <div class="related-grid">
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The classic five-letter game, as many rounds as you like.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/3-letter-wordle/" class="related-card">
+            <strong class="related-card__title">3 Letter Wordle</strong>
+            <p class="related-card__body">
+              The shortest words, and the hardest length to win in six.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/wordle-solver/" class="related-card">
+            <strong class="related-card__title">Wordle Solver</strong>
+            <p class="related-card__body">
+              Stuck on someone else’s puzzle? See every word that still fits.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 580px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* The creator is shorter than a game board; a shared puzzle gets the
+     site's usual reservation. */
+  .game-reservation--custom { min-height: 0; }
+  :global(html.has-puzzle) .game-reservation--custom { min-height: 800px; }
+  :global(html.has-puzzle) .hero__sub { display: none; }
+  :global(html.has-puzzle [data-custom-pending]) { visibility: hidden; }
+  @media (max-width: 500px) {
+    :global(html.has-puzzle) .game-reservation--custom { min-height: 760px; }
+  }
+
+  .family {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Example words with the checker's reading. */
+  .ideas {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+  }
+  .ideas li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .idea__word {
+    min-width: 76px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+  }
+  .idea__level {
+    min-width: 58px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    color: #fff;
+  }
+  .idea__level--easy { background: #6aaa64; }
+  .idea__level--fair { background: #5b8f55; }
+  .idea__level--tricky { background: #b29a3c; }
+  .idea__level--hard { background: #787c7e; }
+  .idea__meta {
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+</style>

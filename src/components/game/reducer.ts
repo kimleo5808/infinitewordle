@@ -12,9 +12,13 @@ import {
 
 let toastIdCounter = 0;
 
-export function initialState(wordLength: number = WORD_LENGTH): GameState {
+export function initialState(
+  wordLength: number = WORD_LENGTH,
+  maxGuesses: number = MAX_GUESSES
+): GameState {
   return {
     wordLength,
+    maxGuesses,
     answer: '',
     guesses: [],
     currentGuess: '',
@@ -65,7 +69,7 @@ function updateStatsAfterGame(
   const currentStreak = won ? stats.currentStreak + 1 : 0;
   const maxStreak = Math.max(stats.maxStreak, currentStreak);
   const guessDistribution = [...stats.guessDistribution] as GameStats['guessDistribution'];
-  if (won && guessCount >= 1 && guessCount <= MAX_GUESSES) {
+  if (won && guessCount >= 1 && guessCount <= guessDistribution.length) {
     const idx = guessCount - 1;
     guessDistribution[idx] = (guessDistribution[idx] ?? 0) + 1;
   }
@@ -82,7 +86,7 @@ export function reducer(state: GameState, action: Action): GameState {
   switch (action.type) {
     case 'INIT':
       return {
-        ...initialState(action.wordLength),
+        ...initialState(action.wordLength, action.maxGuesses ?? state.maxGuesses),
         answer: action.answer.toUpperCase(),
         status: 'playing',
         startedAt: Date.now(),
@@ -129,7 +133,7 @@ export function reducer(state: GameState, action: Action): GameState {
       const keyStates = mergeKeyStates(state.keyStates, lastGuess, evaluation);
 
       const won = lastGuess === state.answer;
-      const exhausted = state.guesses.length >= MAX_GUESSES;
+      const exhausted = state.guesses.length >= state.maxGuesses;
 
       if (won || exhausted) {
         const stats = updateStatsAfterGame(state.stats, won, state.guesses.length);
@@ -163,7 +167,7 @@ export function reducer(state: GameState, action: Action): GameState {
         .filter((w) => w.length === state.wordLength)
         .slice(-20);
       return {
-        ...initialState(state.wordLength),
+        ...initialState(state.wordLength, state.maxGuesses),
         answer: action.answer.toUpperCase(),
         status: 'playing',
         startedAt: Date.now(),

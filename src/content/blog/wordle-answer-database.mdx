@@ -20,7 +20,7 @@ toolCard:
   cta: "Open the archive"
 faqs:
   - q: "How many Wordle answers are left?"
-    a: "{{poolRemaining}} words in Wordle's curated answer pool have never been used, out of 2,296 total. At one puzzle per day that is roughly {{yearsLeft}} years of unused material. The pool does not have to run dry, though — the New York Times began reusing old answers in February 2026, which extends it indefinitely."
+    a: "{{poolRemaining}} words in Wordle's curated answer pool have never been used, out of {{poolSize}} total. At one puzzle per day that is roughly {{yearsLeft}} years of unused material. The pool does not have to run dry, though — the New York Times began reusing old answers in February 2026, which extends it indefinitely."
   - q: "Does Wordle repeat answers?"
     a: "Yes, but only recently. Wordle ran 1,689 puzzles without ever reusing a word. The first repeat was CIGAR on February 2, 2026 — which had also been puzzle #0 back in June 2021. There have been {{repeatCount}} repeats so far, all of them words from earlier years."
   - q: "Will Wordle run out of words?"
@@ -28,7 +28,7 @@ faqs:
   - q: "What was the first repeated Wordle answer?"
     a: "CIGAR, on February 2, 2026 (puzzle #1689). It was also the very first Wordle answer ever, puzzle #0 on June 19, 2021 — a 1,689-puzzle gap, and a fitting choice to break the no-repeats streak."
   - q: "How big is the Wordle answer list?"
-    a: "2,296 words in our archive of the curated answer pool — the everyday five-letter words the daily puzzle can land on. That is separate from the roughly 11,300 words the game accepts as valid guesses but will never choose as the solution."
+    a: "{{poolSize}} words in our archive of the curated answer pool — the everyday five-letter words the daily puzzle can land on. That is separate from the roughly 11,300 words the game accepts as valid guesses but will never choose as the solution."
   - q: "Can I use the unused-word list to guess better?"
     a: "It helps, but it is no longer decisive. Before 2026 an already-used word could be ruled out entirely. Now that repeats make up {{repeatShareThisYear}}% of this year's puzzles, an unused word is the stronger bet rather than a certainty — useful for breaking ties between two candidates."
 ---
@@ -55,7 +55,7 @@ We keep a daily archive of every puzzle — {STATS.archiveSize.toLocaleString()}
 - What the Times can do when the pool finally empties
 
 <figure>
-  <img src="/blog/pool-burndown.svg" alt="Area chart showing Wordle's answer pool falling from 2,296 words in 2021 to a few hundred today, with a dashed projection to exhaustion" width="800" height="450" loading="lazy" />
+  <img src="/blog/pool-burndown.svg" alt={`Area chart showing Wordle's answer pool falling from ${STATS.poolSize.toLocaleString()} words in 2021 to a few hundred today, with a dashed projection to exhaustion`} width="800" height="450" loading="lazy" />
   <figcaption>The pool has been drawn down at almost exactly one word per day since June 2021.</figcaption>
 </figure>
 

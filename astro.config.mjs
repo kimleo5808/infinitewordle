@@ -45,7 +45,7 @@ export default defineConfig({
           priority = 0.9;
           changefreq = 'daily';
         } else if (
-          /^\/(unlimited|unblocked|games|wordle-solver|words|wordle-answers|wordle-repeated-answers|best-wordle-starting-words|hardest-wordle-answers|connections|nerdle|dordle|quordle|octordle|sedecordle|(?:[346789]|1[01])-letter-wordle|word-search|word-search\/christmas)\/$/.test(
+          /^\/(unlimited|unblocked|games|wordle-solver|words|wordle-answers|wordle-repeated-answers|best-wordle-starting-words|hardest-wordle-answers|connections|nerdle|dordle|quordle|octordle|sedecordle|(?:[346789]|1[01])-letter-wordle|custom-wordle|word-search|word-search\/christmas)\/$/.test(
             path
           )
         ) {

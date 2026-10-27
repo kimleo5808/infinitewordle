@@ -82,6 +82,11 @@ export async function getRandomAnswer(
   return source[idx]!;
 }
 
+/** The answer pool for a length, most common first (custom-puzzle checks). */
+export function getAnswerPool(length: number): Promise<readonly string[]> {
+  return loadAnswers(length);
+}
+
 export async function isValidGuess(
   guess: string,
   length: number

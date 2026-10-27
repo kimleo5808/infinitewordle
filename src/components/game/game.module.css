@@ -34,12 +34,15 @@
 /* Single-word boards size tiles from the width they actually get, so nine or
    more columns fit the game column (516px on desktop) and an 8-letter board
    no longer spills past it on 500–550px windows. 4–8 columns still get the
-   full 60px there. Must sit before the phone rule below, which overrides it. */
+   full 60px there. Must sit before the phone rule below, which overrides it.
+   --tile-max-h is set only by custom puzzles with more than six rows, so the
+   taller board still leaves the keyboard on screen. */
 .singleRoot {
   container-type: inline-size;
   --tile-size: min(
     60px,
-    calc((100cqw - (var(--cols) - 1) * var(--tile-gap)) / var(--cols))
+    calc((100cqw - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)),
+    var(--tile-max-h, 60px)
   );
 }
 
@@ -49,7 +52,8 @@
        (6+ letters) never overflow the viewport. Capped at 56px. */
     --tile-size: min(
       calc((100vw - 32px - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)),
-      56px
+      56px,
+      var(--tile-max-h, 56px)
     );
   }
 }
@@ -57,7 +61,7 @@
 /* === Board === */
 .board {
   display: grid;
-  grid-template-rows: repeat(6, var(--tile-size));
+  grid-template-rows: repeat(var(--rows, 6), var(--tile-size));
   gap: var(--tile-gap);
 }
 

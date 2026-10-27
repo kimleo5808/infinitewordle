@@ -9,6 +9,10 @@ export interface BuildShareTextOptions {
   won: boolean;
   /** Header label, e.g. "Infinite Wordle" or "Infinite Wordle (6 Letters)". */
   title?: string;
+  /** Out of how many guesses; custom puzzles allow 4–8. */
+  maxGuesses?: number;
+  /** Link at the end; a custom puzzle shares its own link. */
+  url?: string;
 }
 
 export function buildShareText({
@@ -16,8 +20,10 @@ export function buildShareText({
   answer,
   won,
   title = 'Infinite Wordle',
+  maxGuesses = MAX_GUESSES,
+  url = SITE_URL,
 }: BuildShareTextOptions): string {
-  const score = won ? `${guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
+  const score = won ? `${guesses.length}/${maxGuesses}` : `X/${maxGuesses}`;
   const grid = guesses
     .map((g) =>
       evaluateGuess(g, answer)
@@ -27,7 +33,7 @@ export function buildShareText({
         .join('')
     )
     .join('\n');
-  return `${title} ${score}\n\n${grid}\n\n${SITE_URL}`;
+  return `${title} ${score}\n\n${grid}\n\n${url}`;
 }
 
 export type ShareResult = 'shared' | 'copied' | 'failed';

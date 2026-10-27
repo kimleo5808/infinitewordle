@@ -13,7 +13,7 @@ import { Toast } from './Toast';
 import { StatsPanel } from './StatsPanel';
 import { GameOverModal } from './GameOverModal';
 import { initialState, reducer } from './reducer';
-import { WORD_LENGTH } from './types';
+import { EMPTY_STATS, MAX_GUESSES, WORD_LENGTH } from './types';
 import { isValidGuess, getRandomAnswer, prefetchValidGuesses } from '../../lib/words';
 import { onIdle } from '../../lib/idle';
 import {
@@ -29,13 +29,33 @@ export interface GameBoardProps {
   wordLength?: number;
   /** Header used in the shared result text. */
   shareTitle?: string;
+  /** Play this word instead of a random one (custom puzzles). */
+  fixedAnswer?: string;
+  /** Rows on the board; 6 everywhere except custom puzzles. */
+  maxGuesses?: number;
+  /** Accepted on top of the dictionary, e.g. a name used as a custom answer. */
+  extraValidWords?: readonly string[];
+  /** Read and write stats and history. Off for one-off custom puzzles. */
+  persist?: boolean;
+  /** Replaces New Game, e.g. "Make your own" on a custom puzzle. */
+  primaryAction?: { label: string; onClick: () => void };
+  /** Link in the shared result; defaults to the site. */
+  shareUrl?: string;
 }
 
 export function GameBoard({
   wordLength = WORD_LENGTH,
   shareTitle = 'Infinite Wordle',
+  fixedAnswer,
+  maxGuesses = MAX_GUESSES,
+  extraValidWords,
+  persist = true,
+  primaryAction,
+  shareUrl,
 }: GameBoardProps = {}) {
-  const [state, dispatch] = useReducer(reducer, wordLength, initialState);
+  const [state, dispatch] = useReducer(reducer, wordLength, (len: number) =>
+    initialState(len, maxGuesses)
+  );
   const [shakeRow, setShakeRow] = useState<number | null>(null);
   const [justTypedIndex, setJustTypedIndex] = useState<number>(-1);
   const initRef = useRef(false);
@@ -46,12 +66,13 @@ export function GameBoard({
   useEffect(() => {
     if (initRef.current) return;
     initRef.current = true;
-    const stats = loadStats(wordLength);
-    const history = loadHistory(wordLength);
+    const stats = persist ? loadStats(wordLength) : EMPTY_STATS;
+    const history = persist ? loadHistory(wordLength) : [];
     let cancelled = false;
-    void getRandomAnswer(wordLength, history).then((answer) => {
+    const pick = fixedAnswer ? Promise.resolve(fixedAnswer) : getRandomAnswer(wordLength, history);
+    void pick.then((answer) => {
       if (!cancelled) {
-        dispatch({ type: 'INIT', answer, stats, history, wordLength });
+        dispatch({ type: 'INIT', answer, stats, history, wordLength, maxGuesses });
       }
     });
     // Warm the (large) valid-guess list on idle so the first submit is instant.
@@ -60,7 +81,7 @@ export function GameBoard({
       cancelled = true;
       cancelPrefetch();
     };
-  }, [wordLength]);
+  }, [wordLength, fixedAnswer, maxGuesses, persist]);
 
   // === Reveal animation timer: when status becomes 'revealing', wait then dispatch REVEAL_DONE ===
   useEffect(() => {
@@ -71,10 +92,10 @@ export function GameBoard({
 
   // === Persist stats whenever they change after game end ===
   useEffect(() => {
-    if (state.status === 'won' || state.status === 'lost') {
+    if (persist && (state.status === 'won' || state.status === 'lost')) {
       saveStats(state.stats, wordLength);
     }
-  }, [state.status, state.stats, wordLength]);
+  }, [state.status, state.stats, wordLength, persist]);
 
   // === Pop animation cleanup ===
   useEffect(() => {
@@ -106,14 +127,14 @@ export function GameBoard({
       dispatch({ type: 'SHOW_TOAST', message: 'Already guessed' });
       return;
     }
-    const valid = await isValidGuess(guess, wordLength);
+    const valid = extraValidWords?.includes(guess) || (await isValidGuess(guess, wordLength));
     if (!valid) {
       setShakeRow(currentRowIdx);
       dispatch({ type: 'SHOW_TOAST', message: 'Not in word list' });
       return;
     }
     dispatch({ type: 'SUBMIT' });
-  }, [state.status, state.currentGuess, state.guesses, wordLength]);
+  }, [state.status, state.currentGuess, state.guesses, wordLength, extraValidWords]);
 
   // === Toast for win/lose announcement ===
   const prevStatusRef = useRef(state.status);
@@ -137,6 +158,10 @@ export function GameBoard({
 
   // === Persist history on new game start ===
   const startNewGame = useCallback(() => {
+    if (primaryAction) {
+      primaryAction.onClick();
+      return;
+    }
     const newHistory = [...state.history, state.answer]
       .filter((w) => w.length === wordLength)
       .slice(-20);
@@ -144,7 +169,7 @@ export function GameBoard({
     void getRandomAnswer(wordLength, newHistory).then((answer) => {
       dispatch({ type: 'NEW_GAME', answer });
     });
-  }, [state.history, state.answer, wordLength]);
+  }, [state.history, state.answer, wordLength, primaryAction]);
 
   // === Unified key handler (used by both virtual & physical keyboard) ===
   const handleKey = useCallback(
@@ -197,6 +222,8 @@ export function GameBoard({
       answer: state.answer,
       won: state.status === 'won',
       title: shareTitle,
+      maxGuesses,
+      ...(shareUrl ? { url: shareUrl } : {}),
     });
     const result = await shareOrCopy(text);
     if (result === 'copied') {
@@ -204,7 +231,7 @@ export function GameBoard({
     } else if (result === 'failed') {
       dispatch({ type: 'SHOW_TOAST', message: 'Share unavailable' });
     }
-  }, [state.guesses, state.answer, state.status, shareTitle]);
+  }, [state.guesses, state.answer, state.status, shareTitle, maxGuesses, shareUrl]);
 
   const handleToastHide = useCallback((id: number) => {
     dispatch({ type: 'HIDE_TOAST', id });
@@ -220,7 +247,15 @@ export function GameBoard({
   return (
     <div
       className={`${styles.gameRoot} ${styles.singleRoot}`}
-      style={{ '--cols': wordLength } as CSSProperties}
+      style={
+        {
+          '--cols': wordLength,
+          // Rows beyond six: cap the tiles by screen height as well as width.
+          ...(maxGuesses > MAX_GUESSES
+            ? { '--tile-max-h': `calc((100svh - 470px - ${maxGuesses - 1} * var(--tile-gap)) / ${maxGuesses})` }
+            : {}),
+        } as CSSProperties
+      }
     >
       <Board
         wordLength={wordLength}
@@ -230,6 +265,7 @@ export function GameBoard({
         status={state.status}
         shakeRow={shakeRow}
         justTypedIndex={justTypedIndex}
+        rows={maxGuesses}
       />
 
       <Keyboard
@@ -238,9 +274,12 @@ export function GameBoard({
         disabled={inputDisabled}
       />
 
-      <hr className={styles.divider} aria-hidden="true" />
-
-      <StatsPanel stats={state.stats} />
+      {persist && (
+        <>
+          <hr className={styles.divider} aria-hidden="true" />
+          <StatsPanel stats={state.stats} />
+        </>
+      )}
 
       <div className={styles.buttonRow}>
         <button
@@ -248,7 +287,7 @@ export function GameBoard({
           className={`${styles.btn} ${styles.btnPrimary}`}
           onClick={startNewGame}
         >
-          New Game
+          {primaryAction?.label ?? 'New Game'}
         </button>
         <button
           type="button"
@@ -280,6 +319,8 @@ export function GameBoard({
           }}
           onShare={handleShare}
           onClose={() => dispatch({ type: 'CLOSE_MODAL' })}
+          showStats={persist}
+          {...(primaryAction ? { playAgainLabel: primaryAction.label } : {})}
         />
       )}
     </div>

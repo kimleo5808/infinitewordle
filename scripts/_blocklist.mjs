@@ -72,6 +72,7 @@ drunk
 god gonad gonads gypsy gypsies
 harem heroin hun hussy
 jew junky junkie
+mammy mammies
 nazi nazis nip
 opium
 pee puss

@@ -1,6 +1,7 @@
 import styles from './game.module.css';
 import { Row } from './Row';
 import { evaluateGuess } from '../../lib/evaluate';
+import type { CSSProperties } from 'react';
 import type { TileState } from './types';
 import { MAX_GUESSES } from './types';
 
@@ -13,6 +14,8 @@ interface BoardProps {
   shakeRow: number | null;
   /** For pop animation on most-recent typed letter in current row. */
   justTypedIndex: number;
+  /** Rows to draw; custom puzzles allow 4–8. */
+  rows?: number;
 }
 
 export function Board({
@@ -23,6 +26,7 @@ export function Board({
   status,
   shakeRow,
   justTypedIndex,
+  rows: rowCount = MAX_GUESSES,
 }: BoardProps) {
   const lastGuessIndex = guesses.length - 1;
   const emptyStates: TileState[] = Array.from(
@@ -30,7 +34,7 @@ export function Board({
     () => 'empty'
   );
 
-  const rows = Array.from({ length: MAX_GUESSES }, (_, rowIdx) => {
+  const rows = Array.from({ length: rowCount }, (_, rowIdx) => {
     const guess = guesses[rowIdx];
 
     if (typeof guess === 'string') {
@@ -73,5 +77,12 @@ export function Board({
     );
   });
 
-  return <div className={styles.board}>{rows}</div>;
+  // Only custom puzzles set --rows, so every other board renders as before.
+  const style =
+    rowCount === MAX_GUESSES ? undefined : ({ '--rows': rowCount } as CSSProperties);
+  return (
+    <div className={styles.board} style={style}>
+      {rows}
+    </div>
+  );
 }

@@ -21,6 +21,7 @@ const PAGES = [
   { path: '/9-letter-wordle/', name: '9-letter', kw: '9 letter wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/10-letter-wordle/', name: '10-letter', kw: '10 letter wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/11-letter-wordle/', name: '11-letter', kw: '11 letter wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
+  { path: '/custom-wordle/', name: 'custom-wordle', kw: 'custom wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/word-search/', name: 'word-search', kw: 'word search', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/word-search/christmas/', name: 'christmas-word-search', kw: 'christmas word search', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/how-to-play/', name: 'how-to-play', kw: 'wordle', expectSchemas: ['Organization', 'BreadcrumbList', 'FAQPage'], hasBreadcrumb: true },

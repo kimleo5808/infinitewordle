@@ -30,7 +30,7 @@ faqs:
   - q: "Do rhyming hints help in Wordle?"
     a: "Only partly. A rhyme tells you how the ending sounds, but Wordle checks letters. THYME, CLIMB and CRIME all rhyme, yet the M is the only letter that sits in the same square in all three. Use a rhyme hint to shortlist spellings, then test them."
   - q: "How were these rhymes checked?"
-    a: "Every answer word was looked up in the CMU Pronouncing Dictionary and grouped by the sounds from its last stressed vowel to the end, the standard test for a perfect rhyme. {{rhymeKeyed}} of the 2,296 answer-pool words have an entry; the rest are left out rather than guessed."
+    a: "Every answer word was looked up in the CMU Pronouncing Dictionary and grouped by the sounds from its last stressed vowel to the end, the standard test for a perfect rhyme. {{rhymeKeyed}} of the {{poolSize}} answer-pool words have an entry; the rest are left out rather than guessed."
 ---
 
 import {
@@ -316,11 +316,11 @@ If a line sounds off when it is sung, check it against the eye-rhyme table above
 
 ## Methodology
 
-**Pronunciations.** Every word in Wordle's 2,296-word answer pool was looked up in the CMU Pronouncing Dictionary (Copyright © 1993–2015 Carnegie Mellon University, BSD-style license). It records General American pronunciation, so some regional rhymes and near-rhymes will differ.
+**Pronunciations.** Every word in Wordle's {STATS.poolSize.toLocaleString()}-word answer pool was looked up in the CMU Pronouncing Dictionary (Copyright © 1993–2015 Carnegie Mellon University, BSD-style license). It records General American pronunciation, so some regional rhymes and near-rhymes will differ.
 
 **Rhyme test.** Two words rhyme when their sounds match from the last primary-stressed vowel to the end, the standard definition of a perfect rhyme. We used each word's first listed pronunciation; {R.heteronyms} words have a second pronunciation that rhymes differently, WOUND among them.
 
-**Coverage.** {R.keyed.toLocaleString()} of the 2,296 pool words have dictionary entries. The other {R.missing}, such as BLEAT and DUNCE, are left out of every figure rather than guessed.
+**Coverage.** {R.keyed.toLocaleString()} of the {STATS.poolSize.toLocaleString()} pool words have dictionary entries. The other {R.missing}, such as BLEAT and DUNCE, are left out of every figure rather than guessed.
 
 **Spelling families.** A family is any group of two or more answer words that share their last four letters. It splits when its members fall into more than one rhyme set.
 

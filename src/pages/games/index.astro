@@ -35,6 +35,7 @@ const allGames = [
   ...byBoard,
   ...byLetter.filter((g) => g.letters !== 5),
   { name: 'Word Search', href: '/word-search/' },
+  { name: 'Custom Wordle', href: '/custom-wordle/' },
 ];
 
 const itemListSchema = {
@@ -202,6 +203,16 @@ const breadcrumbSchema = {
               or print it with an answer key.
             </span>
             <span class="badge badge-1">Word game</span>
+          </a>
+          <a href="/custom-wordle/" class="card">
+            <img src="/thumbs/custom.svg" class="card__thumb" alt="Custom Wordle maker" loading="lazy" />
+            <span class="card__chip">Create</span>
+            <strong class="card__name">Custom Wordle</strong>
+            <span class="card__desc">
+              Make your own Wordle with any 3- to 11-letter word, see how hard it
+              is, and send a free link.
+            </span>
+            <span class="badge badge-2">Make your own</span>
           </a>
           <a href="/connections/" class="card">
             <img src="/thumbs/connections.svg" class="card__thumb" alt="Connections grouping grid" loading="lazy" />

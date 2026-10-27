@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-27T10:20:17.747Z",
-  "poolSize": 2296,
+  "generatedAt": "2026-10-27T12:38:52.717Z",
+  "poolSize": 2295,
   "letterFrequency": [
     {
       "letter": "E",
@@ -9,13 +9,13 @@
     },
     {
       "letter": "A",
-      "wordsContaining": 903,
+      "wordsContaining": 902,
       "pctOfAnswers": 39.3
     },
     {
       "letter": "R",
       "wordsContaining": 830,
-      "pctOfAnswers": 36.1
+      "pctOfAnswers": 36.2
     },
     {
       "letter": "O",
@@ -35,7 +35,7 @@
     {
       "letter": "I",
       "wordsContaining": 644,
-      "pctOfAnswers": 28
+      "pctOfAnswers": 28.1
     },
     {
       "letter": "S",
@@ -45,12 +45,12 @@
     {
       "letter": "N",
       "wordsContaining": 543,
-      "pctOfAnswers": 23.6
+      "pctOfAnswers": 23.7
     },
     {
       "letter": "U",
       "wordsContaining": 451,
-      "pctOfAnswers": 19.6
+      "pctOfAnswers": 19.7
     },
     {
       "letter": "C",
@@ -59,7 +59,7 @@
     },
     {
       "letter": "Y",
-      "wordsContaining": 412,
+      "wordsContaining": 411,
       "pctOfAnswers": 17.9
     },
     {
@@ -84,8 +84,8 @@
     },
     {
       "letter": "M",
-      "wordsContaining": 293,
-      "pctOfAnswers": 12.8
+      "wordsContaining": 292,
+      "pctOfAnswers": 12.7
     },
     {
       "letter": "B",
@@ -142,11 +142,11 @@
   ],
   "topCoveragePct": 91.7,
   "avgTopLettersPerAnswer": 1.79,
-  "meanEliminationPct": 90.66,
+  "meanEliminationPct": 90.67,
   "top10All": [
     {
       "word": "RAISE",
-      "eliminationPct": 97.36,
+      "eliminationPct": 97.37,
       "avgRemaining": 60.5,
       "topLettersCovered": [
         "A",
@@ -171,8 +171,8 @@
     },
     {
       "word": "ARISE",
-      "eliminationPct": 97.24,
-      "avgRemaining": 63.3,
+      "eliminationPct": 97.25,
+      "avgRemaining": 63.2,
       "topLettersCovered": [
         "A",
         "E",
@@ -183,8 +183,8 @@
     },
     {
       "word": "AROSE",
-      "eliminationPct": 97.14,
-      "avgRemaining": 65.6,
+      "eliminationPct": 97.15,
+      "avgRemaining": 65.5,
       "topLettersCovered": [
         "A",
         "E",
@@ -235,7 +235,7 @@
     {
       "word": "ALERT",
       "eliminationPct": 96.94,
-      "avgRemaining": 70.4,
+      "avgRemaining": 70.3,
       "topLettersCovered": [
         "A",
         "E",
@@ -248,7 +248,7 @@
     {
       "word": "SLATE",
       "eliminationPct": 96.93,
-      "avgRemaining": 70.6,
+      "avgRemaining": 70.5,
       "topLettersCovered": [
         "A",
         "E",
@@ -259,8 +259,8 @@
     },
     {
       "word": "STARE",
-      "eliminationPct": 96.92,
-      "avgRemaining": 70.6,
+      "eliminationPct": 96.93,
+      "avgRemaining": 70.5,
       "topLettersCovered": [
         "A",
         "E",
@@ -274,7 +274,7 @@
   "top10NoDuplicateLetters": [
     {
       "word": "RAISE",
-      "eliminationPct": 97.36,
+      "eliminationPct": 97.37,
       "avgRemaining": 60.5,
       "topLettersCovered": [
         "A",
@@ -299,8 +299,8 @@
     },
     {
       "word": "ARISE",
-      "eliminationPct": 97.24,
-      "avgRemaining": 63.3,
+      "eliminationPct": 97.25,
+      "avgRemaining": 63.2,
       "topLettersCovered": [
         "A",
         "E",
@@ -311,8 +311,8 @@
     },
     {
       "word": "AROSE",
-      "eliminationPct": 97.14,
-      "avgRemaining": 65.6,
+      "eliminationPct": 97.15,
+      "avgRemaining": 65.5,
       "topLettersCovered": [
         "A",
         "E",
@@ -363,7 +363,7 @@
     {
       "word": "ALERT",
       "eliminationPct": 96.94,
-      "avgRemaining": 70.4,
+      "avgRemaining": 70.3,
       "topLettersCovered": [
         "A",
         "E",
@@ -376,7 +376,7 @@
     {
       "word": "SLATE",
       "eliminationPct": 96.93,
-      "avgRemaining": 70.6,
+      "avgRemaining": 70.5,
       "topLettersCovered": [
         "A",
         "E",
@@ -387,8 +387,8 @@
     },
     {
       "word": "STARE",
-      "eliminationPct": 96.92,
-      "avgRemaining": 70.6,
+      "eliminationPct": 96.93,
+      "avgRemaining": 70.5,
       "topLettersCovered": [
         "A",
         "E",
