@@ -31,6 +31,18 @@
   user-select: none;
 }
 
+/* Single-word boards size tiles from the width they actually get, so nine or
+   more columns fit the game column (516px on desktop) and an 8-letter board
+   no longer spills past it on 500–550px windows. 4–8 columns still get the
+   full 60px there. Must sit before the phone rule below, which overrides it. */
+.singleRoot {
+  container-type: inline-size;
+  --tile-size: min(
+    60px,
+    calc((100cqw - (var(--cols) - 1) * var(--tile-gap)) / var(--cols))
+  );
+}
+
 @media (max-width: 500px) {
   .gameRoot {
     /* Derive tile size from available width / column count so wider boards

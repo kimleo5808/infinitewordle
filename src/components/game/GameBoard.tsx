@@ -219,7 +219,7 @@ export function GameBoard({
   // === Render ===
   return (
     <div
-      className={styles.gameRoot}
+      className={`${styles.gameRoot} ${styles.singleRoot}`}
       style={{ '--cols': wordLength } as CSSProperties}
     >
       <Board

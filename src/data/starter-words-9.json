@@ -1,0 +1,416 @@
+{
+  "generatedAt": "2026-10-27T09:34:21.776Z",
+  "poolSize": 2952,
+  "letterFrequency": [
+    {
+      "letter": "E",
+      "wordsContaining": 2207,
+      "pctOfAnswers": 74.8
+    },
+    {
+      "letter": "I",
+      "wordsContaining": 1866,
+      "pctOfAnswers": 63.2
+    },
+    {
+      "letter": "R",
+      "wordsContaining": 1714,
+      "pctOfAnswers": 58.1
+    },
+    {
+      "letter": "N",
+      "wordsContaining": 1662,
+      "pctOfAnswers": 56.3
+    },
+    {
+      "letter": "A",
+      "wordsContaining": 1611,
+      "pctOfAnswers": 54.6
+    },
+    {
+      "letter": "T",
+      "wordsContaining": 1599,
+      "pctOfAnswers": 54.2
+    },
+    {
+      "letter": "S",
+      "wordsContaining": 1539,
+      "pctOfAnswers": 52.1
+    },
+    {
+      "letter": "O",
+      "wordsContaining": 1343,
+      "pctOfAnswers": 45.5
+    },
+    {
+      "letter": "C",
+      "wordsContaining": 1085,
+      "pctOfAnswers": 36.8
+    },
+    {
+      "letter": "L",
+      "wordsContaining": 1043,
+      "pctOfAnswers": 35.3
+    },
+    {
+      "letter": "D",
+      "wordsContaining": 959,
+      "pctOfAnswers": 32.5
+    },
+    {
+      "letter": "U",
+      "wordsContaining": 746,
+      "pctOfAnswers": 25.3
+    },
+    {
+      "letter": "G",
+      "wordsContaining": 743,
+      "pctOfAnswers": 25.2
+    },
+    {
+      "letter": "P",
+      "wordsContaining": 679,
+      "pctOfAnswers": 23
+    },
+    {
+      "letter": "M",
+      "wordsContaining": 646,
+      "pctOfAnswers": 21.9
+    },
+    {
+      "letter": "H",
+      "wordsContaining": 471,
+      "pctOfAnswers": 16
+    },
+    {
+      "letter": "B",
+      "wordsContaining": 367,
+      "pctOfAnswers": 12.4
+    },
+    {
+      "letter": "Y",
+      "wordsContaining": 342,
+      "pctOfAnswers": 11.6
+    },
+    {
+      "letter": "V",
+      "wordsContaining": 337,
+      "pctOfAnswers": 11.4
+    },
+    {
+      "letter": "F",
+      "wordsContaining": 310,
+      "pctOfAnswers": 10.5
+    },
+    {
+      "letter": "W",
+      "wordsContaining": 186,
+      "pctOfAnswers": 6.3
+    },
+    {
+      "letter": "K",
+      "wordsContaining": 128,
+      "pctOfAnswers": 4.3
+    },
+    {
+      "letter": "X",
+      "wordsContaining": 85,
+      "pctOfAnswers": 2.9
+    },
+    {
+      "letter": "Z",
+      "wordsContaining": 56,
+      "pctOfAnswers": 1.9
+    },
+    {
+      "letter": "Q",
+      "wordsContaining": 42,
+      "pctOfAnswers": 1.4
+    },
+    {
+      "letter": "J",
+      "wordsContaining": 32,
+      "pctOfAnswers": 1.1
+    }
+  ],
+  "topLetters": [
+    "E",
+    "I",
+    "R",
+    "N",
+    "A"
+  ],
+  "topCoveragePct": 99.8,
+  "avgTopLettersPerAnswer": 3.07,
+  "meanEliminationPct": 99.47,
+  "top10All": [
+    {
+      "word": "REACTIONS",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "PENALTIES",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "CENTURIES",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "SECRETION",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "ROMANTICS",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.6,
+      "topLettersCovered": [
+        "A",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "COUNTRIES",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.8,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SELECTION",
+      "eliminationPct": 99.87,
+      "avgRemaining": 4,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "RELATIONS",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CREATIONS",
+      "eliminationPct": 99.87,
+      "avgRemaining": 4,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "REALITIES",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.8,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    }
+  ],
+  "top10NoDuplicateLetters": [
+    {
+      "word": "REACTIONS",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "ROMANTICS",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.6,
+      "topLettersCovered": [
+        "A",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "COUNTRIES",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.8,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "RELATIONS",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CREATIONS",
+      "eliminationPct": 99.87,
+      "avgRemaining": 4,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "DOCTRINES",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.9,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "DURATIONS",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.8,
+      "topLettersCovered": [
+        "A",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "PARTICLES",
+      "eliminationPct": 99.86,
+      "avgRemaining": 4.2,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "TERMINALS",
+      "eliminationPct": 99.86,
+      "avgRemaining": 4.2,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "FACTORIES",
+      "eliminationPct": 99.86,
+      "avgRemaining": 4.1,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    }
+  ]
+}

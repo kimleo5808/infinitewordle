@@ -17,7 +17,9 @@ const ogImage = `${siteUrl}/og/8-letter-wordle.png`;
 
 // Every figure below comes from scripts/generate-length-stats.mjs and
 // scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
-const byLength = Object.fromEntries(lengthStats.lengths.map((l) => [l.length, l]));
+// This page's research covers 4–8 letters; longer lengths have their own pages.
+const pageLengths = lengthStats.lengths.filter((l) => l.length <= 8);
+const byLength = Object.fromEntries(pageLengths.map((l) => [l.length, l]));
 const eight = byLength[8]!;
 const five = byLength[5]!;
 const four = byLength[4]!;
@@ -32,10 +34,10 @@ const one = (n: number) => n.toFixed(1);
 const list = (words: string[]) =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 
-const games = fmt(lengthStats.gamesSimulated);
+const games = fmt(pageLengths.reduce((s, l) => s + l.answers, 0));
 const maxEight = Math.max(...Object.keys(eight.guessDistribution).map(Number));
 const fourMissPct = one(100 - four.solvedWithinSixPct);
-const openers = lengthStats.lengths.map((l) => l.opener);
+const openers = pageLengths.map((l) => l.opener);
 
 const top10 = starterData.top10NoDuplicateLetters;
 const topLetters = starterData.topLetters;
@@ -510,7 +512,7 @@ const breadcrumbSchema = {
               src={img.repeatLetters.src}
               width={img.repeatLetters.width}
               height={img.repeatLetters.height}
-              alt={`Bar chart of answers with a repeated letter: ${lengthStats.lengths.map((l) => `${l.length} letters ${one(l.repeatLetterPct)}%`).join(', ')}.`}
+              alt={`Bar chart of answers with a repeated letter: ${pageLengths.map((l) => `${l.length} letters ${one(l.repeatLetterPct)}%`).join(', ')}.`}
               loading="lazy"
             />
           </picture>
@@ -716,11 +718,11 @@ const breadcrumbSchema = {
             </p>
             <span class="related-card__cta">Open →</span>
           </a>
-          <a href="/octordle/" class="related-card">
-            <strong class="related-card__title">Octordle</strong>
+          <a href="/9-letter-wordle/" class="related-card">
+            <strong class="related-card__title">9 Letter Wordle</strong>
             <p class="related-card__body">
-              Eight five-letter words at once, solved in thirteen shared
-              guesses.
+              One letter longer, with a test of whether six guesses are still
+              enough.
             </p>
             <span class="related-card__cta">Open →</span>
           </a>
@@ -776,32 +778,7 @@ const breadcrumbSchema = {
 
   .sfx { white-space: nowrap; }
 
-  .steps {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .step {
-    display: grid;
-    grid-template-columns: 40px 1fr;
-    gap: 12px;
-    align-items: baseline;
-  }
-  .step__num {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .step__name { color: var(--ink); font-weight: 600; }
-  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
-
-  .compare-table,
-  .starter-table {
+  .compare-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 15px;
@@ -832,102 +809,4 @@ const breadcrumbSchema = {
   }
   .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
 
-  .starter-table th,
-  .starter-table td {
-    padding: 12px 14px;
-    text-align: left;
-    border-bottom: 1px solid var(--rule);
-    vertical-align: middle;
-  }
-  .starter-table thead th {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    border-bottom: 1px solid var(--rule);
-    border-top: 1px solid var(--rule);
-  }
-  .starter-table__rank {
-    font-family: var(--font-mono);
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--accent);
-    width: 60px;
-    font-variant-numeric: tabular-nums;
-  }
-  .starter-table__word {
-    font-family: var(--font-mono);
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--ink);
-    text-transform: uppercase;
-    width: 130px;
-  }
-  .letter-tiles { display: inline-flex; gap: 4px; }
-  .letter-tile {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border: 1px solid var(--rule);
-    border-radius: 2px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--ink);
-    background: var(--surface-raised);
-  }
-  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
-  .elim__pct {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-    min-width: 58px;
-  }
-  .elim__bar {
-    flex: 1;
-    height: 4px;
-    background: var(--rule);
-    border-radius: 2px;
-    overflow: hidden;
-    min-width: 60px;
-  }
-  .elim__fill { display: block; height: 100%; background: var(--accent); }
-
-
-  .example {
-    margin: 24px 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-  .example img { width: 100%; max-width: 403px; height: auto; }
-  .example figcaption {
-    font-size: 14px;
-    color: var(--ink-subtle);
-    line-height: 1.5;
-    text-align: center;
-    max-width: 420px;
-  }
-
-  @media (max-width: 700px) {
-    .starter-table__rank { font-size: 18px; width: 40px; }
-    .starter-table__word { font-size: 15px; width: 96px; letter-spacing: 0.06em; }
-  }
-  /* Eight-letter words plus five letter tiles don't fit a phone row with the
-     bar too; drop the bar and tighten cells so the table needs no sideways
-     scroll at 390px. */
-  @media (max-width: 500px) {
-    .starter-table th,
-    .starter-table td { padding: 10px 6px; }
-    .letter-tiles { gap: 3px; }
-    .letter-tile { width: 18px; height: 18px; font-size: 10px; }
-    .elim { min-width: 0; }
-    .elim__bar { display: none; }
-  }
 </style>

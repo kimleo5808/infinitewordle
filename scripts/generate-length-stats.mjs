@@ -1,43 +1,53 @@
 // Cross-length statistics for the N-letter Wordle pages, plus the charts and
-// the walkthrough board drawn from them.
+// the walkthrough boards drawn from them.
 //
-// Why a script: the 8-letter page argues a point — the longer the word, the
-// fewer answers survive one good guess — and backs it with numbers. Computing
-// them here, writing them to JSON and drawing every picture from that same JSON
-// means the prose, the tables and the charts cannot disagree.
+// Why a script: the 8- and 9-letter pages argue points — the longer the word,
+// the fewer answers survive one good guess; six guesses are plenty at nine
+// letters — and back them with numbers. Computing them here, writing them to
+// JSON and drawing every picture from that same JSON means the prose, the
+// tables and the charts cannot disagree.
 //
-// The solver: for every answer in each pool it opens with that pool's top
-// no-repeat starter (src/data/starter-words-N.json), then keeps guessing the
-// remaining candidate that splits the rest into the most feedback patterns.
-// It only ever guesses words that could still be the answer, and it knows the
-// full answer pool — an advantage no human player has, so the page quotes its
-// results as a measure of information per guess, not of human difficulty.
+// Two players, both opening with the pool's top no-repeat starter
+// (src/data/starter-words-N.json):
+//   - the solver keeps guessing the remaining candidate that splits the rest
+//     into the most feedback patterns;
+//   - the "any word that fits" player guesses a random remaining candidate
+//     (three seeded runs), closer to someone who doesn't optimise.
+// Both only guess words that could still be the answer, and both know the
+// full answer pool — an advantage no human player has, so the pages quote the
+// results as information per guess, not as human difficulty.
 //
 // Not part of prebuild: the pools only change when generate-wordlists.mjs or
 // apply-blocklist.mjs is re-run, and the full pass takes a while.
 //
 // Run:  node scripts/generate-length-stats.mjs
 // Out:  src/data/length-stats.json
-//       public/charts/words-left-by-length.svg
-//       public/charts/repeat-letters-by-length.svg
-//       public/8-letter-wordle-example.svg
+//       public/charts/*.svg (desktop + -mobile)
+//       public/8-letter-wordle-example.svg, public/9-letter-wordle-example.svg
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { C, DESKTOP_W, MOBILE_W, sizeOf, svg, text, rect } from './_svg.mjs';
+import { C, DESKTOP_W, MOBILE_W, sizeOf, svg, text, rect, line } from './_svg.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DATA = join(ROOT, 'src/data');
 
-const LENGTHS = [4, 5, 6, 7, 8];
+const LENGTHS = [4, 5, 6, 7, 8, 9];
 const MAX_GUESSES = 6;
+const RANDOM_RUNS = 3;
+// The 8-letter page's two charts and its "games simulated" figure cover 4–8;
+// they stay that way as longer lengths are added.
+const RANGE_8 = (L) => L.length <= 8;
 
-// The walkthrough on /8-letter-wordle/. Played the way a person would: the
-// second guess is the first word that comes to mind, not the solver's pick, so
-// the page can show the trap and what the solver would have done instead.
-const WALKTHROUGH = { length: 8, answer: 'MOUNTAIN', guesses: ['FOUNTAIN', 'MOUNTAIN'] };
+// Walkthroughs on the N-letter pages, played the way a person would: the
+// second guess is a word that comes to mind, not the solver's pick, so each
+// page can show what happened and what the solver would have done instead.
+const WALKTHROUGHS = [
+  { length: 8, answer: 'MOUNTAIN', guesses: ['FOUNTAIN', 'MOUNTAIN'] },
+  { length: 9, answer: 'ADVENTURE', guesses: ['ALTERNATE', 'ADVENTURE'] },
+];
 
 const load = (file) =>
   JSON.parse(readFileSync(join(DATA, file), 'utf8')).map((w) => String(w).toUpperCase());
@@ -80,10 +90,22 @@ function bestGuess(cands) {
   return best;
 }
 
-function simulate(pool, opener) {
+/** mulberry32 — small seeded generator for the random player. */
+function seededRandom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Play every answer, with `pick` choosing each guess after the opener. */
+function play(pool, opener, pick) {
   const dist = {};
   let total = 0;
-  let within = 0;
   let leftAfterOpener = 0;
   for (const answer of pool) {
     let cands = pool;
@@ -95,18 +117,57 @@ function simulate(pool, opener) {
       const fb = feedback(guess, answer);
       cands = cands.filter((w) => feedback(guess, w) === fb);
       if (n === 1) leftAfterOpener += cands.length;
-      guess = bestGuess(cands);
+      guess = pick(cands);
     }
     dist[n] = (dist[n] ?? 0) + 1;
     total += n;
-    if (n <= MAX_GUESSES) within++;
   }
+  return { dist, total, leftAfterOpener };
+}
+
+const withinSix = (dist, games) =>
+  +(
+    (Object.entries(dist)
+      .filter(([g]) => +g <= MAX_GUESSES)
+      .reduce((s, [, v]) => s + v, 0) /
+      games) *
+    100
+  ).toFixed(1);
+const maxOf = (dist) => Math.max(...Object.keys(dist).map(Number));
+
+function simulate(pool, opener) {
+  const solver = play(pool, opener, bestGuess);
+  // Seeded, so the published figures are reproducible.
+  const random = { dist: {}, total: 0 };
+  for (let run = 1; run <= RANDOM_RUNS; run++) {
+    const rand = seededRandom(run * 7919 + opener.length);
+    const r = play(pool, opener, (cands) => cands[Math.floor(rand() * cands.length)]);
+    for (const [g, v] of Object.entries(r.dist)) random.dist[g] = (random.dist[g] ?? 0) + v;
+    random.total += r.total;
+  }
+  const randomGames = pool.length * RANDOM_RUNS;
   return {
-    avgLeftAfterOpener: +(leftAfterOpener / pool.length).toFixed(1),
-    solverAvgGuesses: +(total / pool.length).toFixed(2),
-    solvedWithinSixPct: +((within / pool.length) * 100).toFixed(1),
-    guessDistribution: dist,
+    avgLeftAfterOpener: +(solver.leftAfterOpener / pool.length).toFixed(1),
+    solverAvgGuesses: +(solver.total / pool.length).toFixed(2),
+    solvedWithinSixPct: withinSix(solver.dist, pool.length),
+    solverMaxGuesses: maxOf(solver.dist),
+    guessDistribution: solver.dist,
+    randomAvgGuesses: +(random.total / randomGames).toFixed(2),
+    randomWithinSixPct: withinSix(random.dist, randomGames),
+    randomMaxGuesses: maxOf(random.dist),
+    // Summed over the runs; divide by answers × randomRuns for shares.
+    randomGuessDistribution: random.dist,
   };
+}
+
+/** Most common slices (e.g. last 3 letters), with their share of the pool. */
+function topSlices(pool, slice, n) {
+  const counts = {};
+  for (const w of pool) counts[slice(w)] = (counts[slice(w)] ?? 0) + 1;
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, n)
+    .map(([part, k]) => ({ part, pct: +((k / pool.length) * 100).toFixed(1) }));
 }
 
 const pct = (pool, test) => +((pool.filter(test).length / pool.length) * 100).toFixed(1);
@@ -137,52 +198,52 @@ for (const n of LENGTHS) {
     inflectedPct: pct(pool, (w) => endsS(w) || endsEd(w) || endsIng(w)),
     threePlusVowelsPct: pct(pool, (w) => vowels(w) >= 3),
     avgVowels: +(pool.reduce((s, w) => s + vowels(w), 0) / pool.length).toFixed(2),
+    topEndings: topSlices(pool, (w) => w.slice(-3), 8),
+    topStarts: topSlices(pool, (w) => w.slice(0, 2), 6),
   });
   console.log(
     `${n} letters: ${pool.length} answers, opener ${opener}, ` +
-      `${sim.avgLeftAfterOpener} left, solver ${sim.solverAvgGuesses} avg ` +
+      `${sim.avgLeftAfterOpener} left, solver ${sim.solverAvgGuesses} avg, ` +
+      `any-fit ${sim.randomAvgGuesses} avg / ${sim.randomWithinSixPct}% in six ` +
       `(${((Date.now() - t0) / 1000).toFixed(1)}s)`
   );
 }
 
-// --- Walkthrough ---
-const walkPool = load(answersFile(WALKTHROUGH.length));
-const walkValid = new Set(load(guessesFile(WALKTHROUGH.length)));
-const walkOpener = lengths.find((l) => l.length === WALKTHROUGH.length).opener;
-if (!walkPool.includes(WALKTHROUGH.answer)) {
-  throw new Error(`walkthrough answer ${WALKTHROUGH.answer} is not in the answer pool`);
-}
-const walkSteps = [];
-let cands = walkPool;
-let solverPick = null;
-let solverSplits = 0;
-for (const guess of [walkOpener, ...WALKTHROUGH.guesses]) {
-  if (!walkValid.has(guess)) throw new Error(`walkthrough guess ${guess} is not a valid guess`);
-  const fb = feedback(guess, WALKTHROUGH.answer);
-  cands = cands.filter((w) => feedback(guess, w) === fb);
-  if (walkSteps.length === 0) {
-    solverPick = bestGuess(cands);
-    solverSplits = new Set(cands.map((w) => feedback(solverPick, w))).size;
+// --- Walkthroughs ---
+function walkthrough({ length, answer, guesses }) {
+  const pool = load(answersFile(length));
+  const valid = new Set(load(guessesFile(length)));
+  const opener = lengths.find((l) => l.length === length).opener;
+  if (!pool.includes(answer)) throw new Error(`walkthrough answer ${answer} is not in the answer pool`);
+  const steps = [];
+  let cands = pool;
+  let solverPick = null;
+  let solverSplits = 0;
+  for (const guess of [opener, ...guesses]) {
+    if (!valid.has(guess)) throw new Error(`walkthrough guess ${guess} is not a valid guess`);
+    const fb = feedback(guess, answer);
+    cands = cands.filter((w) => feedback(guess, w) === fb);
+    if (steps.length === 0) {
+      solverPick = bestGuess(cands);
+      solverSplits = new Set(cands.map((w) => feedback(solverPick, w))).size;
+    }
+    steps.push({ guess, feedback: fb, remaining: cands.length, candidates: cands.length <= 12 ? cands : [] });
   }
-  walkSteps.push({ guess, feedback: fb, remaining: cands.length, candidates: cands.length <= 8 ? cands : [] });
+  return { answer, solverSecondGuess: solverPick, solverSecondGuessPatterns: solverSplits, steps };
 }
 
 const out = {
   generatedAt: new Date().toISOString(),
   maxGuesses: MAX_GUESSES,
-  gamesSimulated: lengths.reduce((s, l) => s + l.answers, 0),
+  randomRuns: RANDOM_RUNS,
   lengths,
-  walkthrough8: {
-    answer: WALKTHROUGH.answer,
-    solverSecondGuess: solverPick,
-    solverSecondGuessPatterns: solverSplits,
-    steps: walkSteps,
-  },
 };
+for (const w of WALKTHROUGHS) out[`walkthrough${w.length}`] = walkthrough(w);
 // ===========================================================================
 // Charts
 // ===========================================================================
 const HIGHLIGHT = 8;
+const range8 = lengths.filter(RANGE_8);
 
 // --- B. Words left after one strong guess, one square per word ---
 function chartWordsLeft({ w, narrow }) {
@@ -198,7 +259,7 @@ function chartWordsLeft({ w, narrow }) {
 
   let y = top;
   let rows = '';
-  for (const L of lengths) {
+  for (const L of range8) {
     // Whole squares, then a sliver for the fraction, so 5.5 reads as 5.5.
     const whole = Math.floor(L.avgLeftAfterOpener);
     const frac = L.avgLeftAfterOpener - whole;
@@ -232,7 +293,7 @@ function chartWordsLeft({ w, narrow }) {
     y += narrow ? 10 + squaresH + rowGap + 4 : Math.max(squaresH, 30) + rowGap;
   }
   const h = y + 14;
-  const games = out.gamesSimulated.toLocaleString('en-US');
+  const games = range8.reduce((s, L) => s + L.answers, 0).toLocaleString('en-US');
   const subtitle = narrow
     ? 'One square per answer left, averaged per pool'
     : 'One square per answer left, averaged over every word in each pool';
@@ -247,7 +308,7 @@ function chartWordsLeft({ w, narrow }) {
     w,
     h,
     title: 'Answers left after one strong guess, by word length',
-    desc: `Rows of small squares showing how many answers remain on average after the best opening guess: ${lengths
+    desc: `Rows of small squares showing how many answers remain on average after the best opening guess: ${range8
       .map((L) => `${L.avgLeftAfterOpener.toFixed(1)} for ${L.length}-letter words`)
       .join(', ')}.`,
     body,
@@ -261,11 +322,11 @@ function chartRepeatLetters({ w, narrow }) {
   const barH = narrow ? 26 : 30;
   const gapY = narrow ? 12 : 16;
   const iw = w - m.l - m.r;
-  const h = m.t + lengths.length * (barH + gapY) - gapY + 44;
+  const h = m.t + range8.length * (barH + gapY) - gapY + 44;
   const size = narrow ? 13 : 14;
 
   let bars = '';
-  lengths.forEach((L, i) => {
+  range8.forEach((L, i) => {
     const y = m.t + i * (barH + gapY);
     const isHi = L.length === HIGHLIGHT;
     const weight = isHi ? 700 : 600;
@@ -281,7 +342,7 @@ function chartRepeatLetters({ w, narrow }) {
 
   const footer = narrow
     ? 'infinitewordle.net'
-    : `${lengths.map((L) => `${L.length}: ${L.answers.toLocaleString('en-US')}`).join(' · ')} answers · infinitewordle.net`;
+    : `${range8.map((L) => `${L.length}: ${L.answers.toLocaleString('en-US')}`).join(' · ')} answers · infinitewordle.net`;
   const subtitle = narrow
     ? 'Any letter appearing twice or more'
     : 'Any letter appearing twice or more, across each answer pool';
@@ -296,17 +357,108 @@ function chartRepeatLetters({ w, narrow }) {
     w,
     h,
     title: 'Share of answers with a repeated letter, by word length',
-    desc: `Horizontal bars: ${lengths.map((L) => `${L.length}-letter answers ${L.repeatLetterPct.toFixed(1)}%`).join(', ')}.`,
+    desc: `Horizontal bars: ${range8.map((L) => `${L.length}-letter answers ${L.repeatLetterPct.toFixed(1)}%`).join(', ')}.`,
     body,
   });
 }
 
-// --- A. The walkthrough board, in the style of the other N-letter examples ---
-function exampleBoard() {
+// --- D. Share of answers solved on each guess, solver vs any-word-that-fits ---
+function chartGuesses({ w, narrow }, length) {
+  const L = lengths.find((x) => x.length === length);
+  const randomGames = L.answers * RANDOM_RUNS;
+  const K = Math.max(MAX_GUESSES, L.solverMaxGuesses, L.randomMaxGuesses);
+  const share = (dist, games) =>
+    Array.from({ length: K }, (_, i) => ((dist[i + 1] ?? 0) / games) * 100);
+  const solver = share(L.guessDistribution, L.answers);
+  const random = share(L.randomGuessDistribution, randomGames);
+  const pad = narrow ? 12 : 24;
+  const m = { t: narrow ? 86 : 96, b: 46, l: pad, r: pad };
+  const plotH = narrow ? 170 : 200;
+  const iw = w - m.l - m.r;
+  const groupW = iw / K;
+  const barW = groupW * (narrow ? 0.34 : 0.3);
+  const max = Math.max(...solver, ...random);
+  const base = m.t + plotH;
+  const y = (v) => base - (v / max) * plotH;
+  const label = (v) => (v === 0 ? '' : v < 1 ? '<1%' : `${Math.round(v)}%`);
+
+  let bars = line(m.l, base, m.l + iw, base, { opacity: 0.25 });
+  for (let i = 0; i < K; i++) {
+    const cx = m.l + groupW * i + groupW / 2;
+    const pairs = [
+      [solver[i], C.green, 1, cx - barW - 2],
+      [random[i], C.grey, 0.8, cx + 2],
+    ];
+    for (const [v, fill, opacity, x] of pairs) {
+      bars += rect(x, y(v), barW, base - y(v), { fill, opacity, rx: 2 });
+      bars += text(x + barW / 2, y(v) - 6, label(v), { size: narrow ? 10 : 11, weight: 600, anchor: 'middle', opacity: 0.85 });
+    }
+    bars += text(cx, base + 18, String(i + 1), { size: narrow ? 12 : 13, weight: 600, anchor: 'middle' });
+  }
+  bars += text(m.l + iw / 2, base + 36, 'Guesses needed', { size: narrow ? 11 : 12, anchor: 'middle', opacity: 0.55 });
+  const h = base + 46 + 18;
+  const legendY = narrow ? 62 : 68;
+  const second = narrow ? 112 : 132;
+
+  return svg({
+    w,
+    h,
+    title: `Guesses needed to solve every ${length}-letter answer`,
+    desc: `Paired bars for 1 to ${K} guesses. Solver: ${solver.map((v, i) => `${i + 1}: ${v.toFixed(1)}%`).join(', ')}. Any word that fits: ${random.map((v, i) => `${i + 1}: ${v.toFixed(1)}%`).join(', ')}.`,
+    body: `
+  ${text(pad, 26, narrow ? `Guesses to solve a ${length}-letter word` : `Guesses needed to solve every ${length}-letter answer`, { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Share of answers solved on each guess' : `Share of all ${L.answers.toLocaleString('en-US')} answers solved on each guess, out of six`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${rect(pad, legendY - 9, 10, 10, { fill: C.green, rx: 2 })}
+  ${text(pad + 16, legendY, 'Smart solver', { size: 11, opacity: 0.7 })}
+  ${rect(pad + second, legendY - 9, 10, 10, { fill: C.grey, opacity: 0.8, rx: 2 })}
+  ${text(pad + second + 16, legendY, 'Any word that fits', { size: 11, opacity: 0.7 })}
+  ${bars}
+  ${text(pad, h - 8, 'infinitewordle.net', { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
+// --- E. Most common endings of the answers ---
+function chartEndings({ w, narrow }, length) {
+  const L = lengths.find((x) => x.length === length);
+  const pad = narrow ? 12 : 24;
+  const m = narrow ? { t: 62, l: 58, r: 52 } : { t: 70, l: 84, r: 70 };
+  const barH = narrow ? 18 : 22;
+  const gapY = narrow ? 8 : 10;
+  const iw = w - m.l - m.r;
+  const max = L.topEndings[0].pct;
+  const h = m.t + L.topEndings.length * (barH + gapY) - gapY + 40;
+  let bars = '';
+  L.topEndings.forEach((e, i) => {
+    const y = m.t + i * (barH + gapY);
+    const isTop = i === 0;
+    const bw = iw * (e.pct / max);
+    bars += rect(m.l, y, bw, barH, { fill: isTop ? C.green : C.grey, opacity: isTop ? 1 : 0.75, rx: 3 });
+    bars += text(pad, y + barH / 2 + 5, `-${e.part}`, { size: narrow ? 12 : 13, weight: 700, mono: true });
+    bars += text(m.l + bw + 8, y + barH / 2 + 5, `${e.pct.toFixed(1)}%`, { size: narrow ? 12 : 13, weight: isTop ? 700 : 600, opacity: isTop ? 1 : 0.8 });
+  });
+  return svg({
+    w,
+    h,
+    title: `Most common endings of ${length}-letter answers`,
+    desc: `Horizontal bars for the eight most common three-letter endings: ${L.topEndings.map((e) => `-${e.part} ${e.pct}%`).join(', ')}.`,
+    body: `
+  ${text(pad, 26, `How ${length}-letter answers end`, { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Most common last three letters' : `Most common last three letters across ${L.answers.toLocaleString('en-US')} answers`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${bars}
+  ${text(pad, h - 10, 'infinitewordle.net', { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
+const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+
+// --- A. A walkthrough board, in the style of the other N-letter examples ---
+function exampleBoard(length) {
+  const walk = out[`walkthrough${length}`];
+  const walkSteps = walk.steps;
   const cell = 44;
   const gap = 5;
   const pad = 8;
-  const cols = WALKTHROUGH.length;
+  const cols = length;
   const w = pad * 2 + cols * cell + (cols - 1) * gap;
   const h = pad * 2 + MAX_GUESSES * cell + (MAX_GUESSES - 1) * gap;
   const fill = { 2: '#6AAA64', 1: '#C9B458', 0: '#787C7E' };
@@ -328,8 +480,8 @@ function exampleBoard() {
   }
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-labelledby="t d">
-  <title id="t">A solved 8 Letter Wordle board</title>
-  <desc id="d">Three guesses - ${words.join(', ')} - solving the hidden word ${WALKTHROUGH.answer} in ${words.length} of ${MAX_GUESSES} tries.</desc>
+  <title id="t">A solved ${length} Letter Wordle board</title>
+  <desc id="d">${NUMBER_WORDS[words.length]} guesses - ${words.join(', ')} - solving the hidden word ${walk.answer} in ${words.length} of ${MAX_GUESSES} tries.</desc>
   <style>
     .lt{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:700;font-size:23px;text-anchor:middle;dominant-baseline:central}
     .on{fill:#fff}
@@ -349,7 +501,12 @@ const files = {
     'public/charts/repeat-letters-by-length-mobile.svg',
     chartRepeatLetters({ w: MOBILE_W, narrow: true }),
   ],
-  example8: ['public/8-letter-wordle-example.svg', exampleBoard()],
+  example8: ['public/8-letter-wordle-example.svg', exampleBoard(8)],
+  example9: ['public/9-letter-wordle-example.svg', exampleBoard(9)],
+  guesses9: ['public/charts/guesses-9-letter.svg', chartGuesses({ w: DESKTOP_W }, 9)],
+  guesses9Mobile: ['public/charts/guesses-9-letter-mobile.svg', chartGuesses({ w: MOBILE_W, narrow: true }, 9)],
+  endings9: ['public/charts/endings-9-letter.svg', chartEndings({ w: DESKTOP_W }, 9)],
+  endings9Mobile: ['public/charts/endings-9-letter-mobile.svg', chartEndings({ w: MOBILE_W, narrow: true }, 9)],
 };
 // The page reads src and size from here, so an <img> never carries stale
 // width/height after a chart grows a row.
@@ -361,4 +518,4 @@ for (const [key, [path, content]] of Object.entries(files)) {
 }
 
 writeFileSync(join(DATA, 'length-stats.json'), JSON.stringify(out, null, 2) + '\n');
-console.log(`\nWrote src/data/length-stats.json (${out.gamesSimulated} games simulated)`);
+console.log(`\nWrote src/data/length-stats.json (${lengths.map((L) => L.length).join(', ')} letters)`);

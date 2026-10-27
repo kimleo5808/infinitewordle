@@ -21,8 +21,8 @@
 //     because a list missing CRACK or TRAMP is visibly incomplete and undermines
 //     the tool's credibility.
 //
-// Covers 4- to 8-letter pools, including plurals and inflections, since the
-// site runs all five lengths.
+// Covers 4- to 9-letter pools, including plurals and inflections, since the
+// site runs all six lengths.
 
 // Kept deliberately tight. An over-broad list is its own failure: a word list
 // missing KNOB or CRACKER is visibly wrong and costs the tool more credibility
@@ -54,7 +54,7 @@ wank wanks wanker whore whores
 chink chinks coolie coon coons dago dagos darkie dyke dykes
 gook gooks gyp gypped honky injun jap japs kike kikes
 mong mongs negro negroes nigga nigger paki pakis
-raghead redskin redskins retard retarded retards spic spick spics squaw
+raghead redskin redskins retard retarded retards testicles spic spick spics squaw
 tranny wetback wog wogs wop wops yid yids
 `;
 
@@ -81,11 +81,11 @@ teat teats tramp tramps
 welsh wench wenches
 `;
 
-// The 8-letter pool reaches far deeper into a web-frequency list than the
-// shorter pools do, and surfaces a band they never hit: sexual terms, violent
-// death, cancers, hard drugs. Same rule as above — accepted as a guess, never
-// handed out as the answer.
-const ANSWER_ONLY_LIST_8 = `
+// The 8- and 9-letter pools reach far deeper into a web-frequency list than
+// the shorter pools do, and surface a band they never hit: sexual terms,
+// violent death, cancers, hard drugs. Same rule as above — accepted as a
+// guess, never handed out as the answer.
+const ANSWER_ONLY_LIST_LONG = `
 abortion
 bisexual bombings breasted
 cannabis cleavage crippled
@@ -102,6 +102,22 @@ plumpers pussycat
 sexually spanking stripper suicidal suicides swingers syphilis
 tortured
 vibrator vomiting
+abductions abduction abortions assassins assaulted
+bisexuals brunettes
+cancerous carcinoma crucified
+diarrhoea
+erections extremist
+hijackers hijacking hillbilly holocaust
+impotence
+kidnapped lactating lactation
+marijuana menopause menstrual methadone militants murderers murdering murderous
+narcotics
+ovulation
+pantyhose perverted psychotic
+seduction seductive sexuality slaughter spankings squirters squirting strippers
+terrorism terrorist threesome
+urination
+vibrators virginity
 `;
 
 const toSet = (s) =>
@@ -116,7 +132,7 @@ const toSet = (s) =>
 export const DISPLAY_BLOCKED = toSet(DISPLAY_LIST);
 
 /** Never an answer, but still listed and still an accepted guess. */
-export const ANSWER_ONLY_BLOCKED = toSet(ANSWER_ONLY_LIST + ANSWER_ONLY_LIST_8);
+export const ANSWER_ONLY_BLOCKED = toSet(ANSWER_ONLY_LIST + ANSWER_ONLY_LIST_LONG);
 
 /** Everything barred from answer pools. */
 export const ANSWER_BLOCKED = new Set([...DISPLAY_BLOCKED, ...ANSWER_ONLY_BLOCKED]);

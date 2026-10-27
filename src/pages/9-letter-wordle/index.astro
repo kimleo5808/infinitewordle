@@ -1,0 +1,814 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+import starterData from '../../data/starter-words-9.json';
+import lengthStats from '../../data/length-stats.json';
+
+const title = '9 Letter Wordle — Play Unlimited Free Online';
+const description =
+  'Play 9 Letter Wordle free and unlimited. Guess the hidden nine-letter word in six tries, with tested starter words and the endings to try first.';
+const keywords =
+  '9 letter wordle, nine letter wordle, 9 letter wordle unlimited, wordle 9 letters, 9 letter word game';
+
+const siteUrl = 'https://infinitewordle.net';
+const ogImage = `${siteUrl}/og/9-letter-wordle.png`;
+
+// Every figure below comes from scripts/generate-length-stats.mjs and
+// scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
+const pageLengths = lengthStats.lengths.filter((l) => l.length <= 9);
+const byLength = Object.fromEntries(pageLengths.map((l) => [l.length, l]));
+const nine = byLength[9]!;
+const eight = byLength[8]!;
+const five = byLength[5]!;
+const four = byLength[4]!;
+const walk = lengthStats.walkthrough9;
+const [openStep, splitStep, winStep] = walk.steps;
+const img = lengthStats.images;
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const one = (n: number) => n.toFixed(1);
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const spell = (n: number) => NUMBER_WORDS[n] ?? fmt(n);
+// 100.0% after rounding can still hide a game that ran past six guesses.
+const inSix = (l: { randomWithinSixPct: number; randomMaxGuesses: number }) =>
+  l.randomMaxGuesses > lengthStats.maxGuesses && l.randomWithinSixPct >= 99.95 ? '>99.9%' : `${one(l.randomWithinSixPct)}%`;
+
+const games = fmt(nine.answers);
+const fourMissPct = one(100 - four.randomWithinSixPct);
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const best = top10[0]!;
+const runnersUp = top10.slice(1, 3).map((w) => w.word);
+const fullCover = top10
+  .filter((w) => w.topLettersCovered.length === topLetters.length)
+  .map((w) => w.word)
+  .filter((w) => w !== best.word);
+const bestExtras = [...new Set(best.word)].filter((c) => !topLetters.includes(c));
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+
+const [end1, end2, end3, end4] = nine.topEndings;
+const [start1, start2, start3] = nine.topStarts;
+
+// Walkthrough clues, read from the stored feedback strings.
+const lettersWhere = (step: { guess: string; feedback: string }, code: string) =>
+  [...step.guess].filter((_, i) => step.feedback[i] === code);
+const openYellow = lettersWhere(openStep, '1');
+const openGray = lettersWhere(openStep, '0');
+const splitGreens = lettersWhere(splitStep, '2').length;
+const splitYellows = lettersWhere(splitStep, '1').length;
+const openExamples = openStep.candidates.filter((w) => w !== walk.answer && w !== splitStep.guess).slice(0, 3);
+
+const updated = new Date(lengthStats.generatedAt).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const howToSteps = [
+  {
+    name: `Step 1: Open with a word that covers ${list(topLetters)}`,
+    text: 'Type any valid nine-letter word and press Enter. These five letters appear in almost every answer, so a starter that tests most of them tells you the most.',
+  },
+  {
+    name: 'Step 2: Read all nine tiles',
+    text: 'Each tile turns green, yellow or gray. Nine tiles carry a lot of information, so read the whole row before you plan the next guess.',
+  },
+  {
+    name: 'Step 3: Lock greens, move yellows, drop grays',
+    text: 'Keep green letters where they are and try yellow letters in new spots. A gray tile can also mean the word holds fewer copies of a letter than you typed.',
+  },
+  {
+    name: 'Step 4: Solve within six guesses',
+    text: 'You get six tries, the same as every other length on this site. The test below shows why that is plenty.',
+  },
+  {
+    name: 'Step 5: Start a new round instantly',
+    text: 'Win or lose, press New Game for a fresh nine-letter word. There is no countdown and no waiting until tomorrow.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'How many guesses do you get in 9 Letter Wordle?',
+    a: `Six, the same as every other length on this site. In our test, even a player guessing any word that fits never needed more than ${spell(nine.randomMaxGuesses)}.`,
+  },
+  {
+    q: 'Why not give more guesses for a longer word?',
+    a: `Because a longer word gives more clues per guess. After a good opener only about ${one(nine.avgLeftAfterOpener)} answers remain, so extra guesses would make 9 Letter Wordle too easy.`,
+  },
+  {
+    q: 'Is 9 Letter Wordle harder than 8 Letter Wordle?',
+    a: `On information, no: each guess narrows the field further, with ${one(nine.avgLeftAfterOpener)} answers left after a strong opener against ${one(eight.avgLeftAfterOpener)}. On vocabulary, yes, because long words are harder to think of. Try <a href="/8-letter-wordle/">8 Letter Wordle</a> and compare.`,
+  },
+  {
+    q: 'What is the best starting word for 9 Letter Wordle?',
+    a: `${best.word} ranks first in our test, leaving about ${one(best.avgRemaining)} answers after one guess. ${list(runnersUp)} are close behind.`,
+  },
+  {
+    q: 'Can I play 9 Letter Wordle unlimited?',
+    a: 'Yes. There is no daily limit: press New Game after any round and a new word loads at once. Answers you saw recently are skipped.',
+  },
+  {
+    q: 'Do nine-letter answers include plurals?',
+    a: `Yes. ${one(nine.endsSPct)}% of our nine-letter answers end in S, and many more end in -ED or -ING.`,
+  },
+  {
+    q: 'Are my stats saved?',
+    a: 'Yes, in your browser’s local storage, kept apart from the other word lengths. Nothing is sent to a server, so stats stay on the device you play on.',
+  },
+  {
+    q: 'Is this the official Wordle?',
+    a: 'No. 9 Letter Wordle is an independent game inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '9 Letter Wordle',
+  url: `${siteUrl}/9-letter-wordle/`,
+  description:
+    'Play 9 Letter Wordle free and unlimited: guess the hidden nine-letter word in six tries, no daily limit, no signup.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play 9 Letter Wordle',
+  step: howToSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: '9 Letter Wordle', item: `${siteUrl}/9-letter-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords} ogImage={ogImage}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main class="data-page">
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">9 Letter Wordle</h1>
+        <p class="hero__sub">
+          Guess the hidden nine-letter word in six tries. Unlimited rounds, no
+          signup.
+        </p>
+
+        <div class="game-reservation game-reservation--9">
+          <GameBoard client:load wordLength={9} shareTitle="Infinite Wordle (9 Letters)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview · Updated {updated}</p>
+        <h2 class="section-h2">What Is 9 Letter Wordle?</h2>
+        <p class="lead">
+          9 Letter Wordle is a free, unlimited word puzzle where you guess a
+          hidden nine-letter word in six tries, using the same green, yellow and
+          gray clues as the classic game.
+        </p>
+        <p>
+          In 9 Letter Wordle, green means the right letter in the right spot.
+          Yellow means the letter is in the word but somewhere else, and gray
+          means it is not in the word at all.
+        </p>
+        <p>
+          The answer pool holds {fmt(nine.answers)} common nine-letter words, and
+          the game accepts {fmt(nine.validGuesses)} guesses. There is no daily
+          limit, so 9 Letter Wordle unlimited play is simply how it works: finish
+          one word and the next is ready.
+        </p>
+        <p>
+          If you searched for “Wordle 9 letters”, this is that game. It runs in
+          any modern browser on a phone or a computer, with no signup and no app.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play 9 Letter Wordle in 5 Steps</h2>
+        <p>
+          The rules of 9 Letter Wordle are the classic ones. Only the word length
+          changes, and that shifts which habits pay off.
+        </p>
+        {howToSteps.map((s) => (
+          <Fragment>
+            <h3 class="section-h3">{s.name}</h3>
+            <p>{s.text}</p>
+          </Fragment>
+        ))}
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              9 Letter Wordle keeps its own streak and guess stats in your
+              browser, apart from the other word lengths.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Original research</p>
+        <h2 class="section-h2">Is Six Guesses Enough? We Played Every 9-Letter Answer Twice</h2>
+        <p class="datahook">
+          After a strong opening guess, about
+          <strong>{one(nine.avgLeftAfterOpener)} nine-letter answers</strong> are
+          still possible. Even guessing any word that fits, every one of them was
+          solved within <strong>{spell(nine.randomMaxGuesses)} tries</strong>.
+        </p>
+        <p>
+          We played all {games} answers in 9 Letter Wordle with two very different
+          players and counted the guesses each one needed.
+        </p>
+
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.guesses9Mobile.src}
+              width={img.guesses9Mobile.width}
+              height={img.guesses9Mobile.height}
+            />
+            <img
+              src={img.guesses9.src}
+              width={img.guesses9.width}
+              height={img.guesses9.height}
+              alt={`Paired bar chart of guesses needed for every nine-letter answer. Both players solve almost all answers in two or three guesses; the smart solver never needs more than ${nine.solverMaxGuesses}, the random player never more than ${nine.randomMaxGuesses}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            Green: the smart solver. Gray: a player who guesses any word that
+            still fits. Both finish well inside six.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">The smart solver: never more than {spell(nine.solverMaxGuesses)}</h3>
+        <p>
+          In 9 Letter Wordle, the first player always guesses the remaining word that splits the
+          others into the most color patterns. It averaged
+          {nine.solverAvgGuesses.toFixed(2)} guesses and never needed more than
+          {spell(nine.solverMaxGuesses)}.
+        </p>
+
+        <h3 class="section-h3">Guessing any word that fits: {inSix(nine)} in six</h3>
+        <p>
+          The second player makes no effort to be clever: it picks any remaining
+          word at random. It averaged {nine.randomAvgGuesses.toFixed(2)} guesses,
+          and its longest game took {spell(nine.randomMaxGuesses)}.
+        </p>
+        <p>
+          Both players only guess words that could still be the answer. Neither
+          wastes a line on a word the clues have already ruled out.
+        </p>
+
+        <h3 class="section-h3">Where six guesses really run out: short words</h3>
+        <p>
+          The same test on shorter words tells a different story. With four
+          letters, so many answers share a pattern that the random player missed
+          {fourMissPct}% of the time.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Word length</th>
+                <th scope="col">Left after opener</th>
+                <th scope="col">Any word that fits: solved in six</th>
+                <th scope="col">Longest game</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageLengths.map((l) => (
+                <tr class={l.length === 9 ? 'is-current' : undefined}>
+                  <th scope="row">{l.length} letters</th>
+                  <td class="num">{one(l.avgLeftAfterOpener)}</td>
+                  <td class="num">{l.length === 4 ? <strong>{inSix(l)}</strong> : inSix(l)}</td>
+                  <td class="num">{l.randomMaxGuesses} guesses</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>
+          So 9 Letter Wordle does not need more guesses than the classic game.
+          Each extra letter is another clue, and nine clues per guess narrow the
+          field fast.
+        </p>
+
+        <h4 class="section-h4">How we ran the test</h4>
+        <p class="method">
+          Both players open with the top-ranked starter for each length, from
+          {pageLengths[0]!.opener} to {nine.opener}. The random player ran
+          {spell(lengthStats.randomRuns)} times with fixed seeds, and its figures
+          combine all runs.
+        </p>
+        <p class="method">
+          Both know the full answer list, which you do not. The real work in a
+          long word is thinking of one that fits. Source:
+          <code>scripts/generate-length-stats.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Comparison</p>
+        <h2 class="section-h2">9 Letter Wordle vs 8 Letter and Classic Wordle</h2>
+        <p>
+          How does 9 Letter Wordle compare with its neighbors? These figures come
+          from this site's own word lists.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="us">9 Letter</th>
+                <th scope="col">8 Letter</th>
+                <th scope="col">Classic 5-Letter</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Guesses allowed</th>
+                <td class="num us">{lengthStats.maxGuesses}</td>
+                <td class="num">{lengthStats.maxGuesses}</td>
+                <td class="num">{lengthStats.maxGuesses}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answer pool</th>
+                <td class="num us">{fmt(nine.answers)}</td>
+                <td class="num">{fmt(eight.answers)}</td>
+                <td class="num">{fmt(five.answers)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Accepted guesses</th>
+                <td class="num us">{fmt(nine.validGuesses)}</td>
+                <td class="num">{fmt(eight.validGuesses)}</td>
+                <td class="num">{fmt(five.validGuesses)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers left after a strong opener</th>
+                <td class="num us">{one(nine.avgLeftAfterOpener)}</td>
+                <td class="num">{one(eight.avgLeftAfterOpener)}</td>
+                <td class="num">{one(five.avgLeftAfterOpener)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Solver's average guesses</th>
+                <td class="num us">{nine.solverAvgGuesses.toFixed(2)}</td>
+                <td class="num">{eight.solverAvgGuesses.toFixed(2)}</td>
+                <td class="num">{five.solverAvgGuesses.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers with a repeated letter</th>
+                <td class="num us">{one(nine.repeatLetterPct)}%</td>
+                <td class="num">{one(eight.repeatLetterPct)}%</td>
+                <td class="num">{one(five.repeatLetterPct)}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Each step up in length gives you more information per guess and asks
+          for more vocabulary. None of the three has a daily limit here.
+        </p>
+        <p>
+          If 9 Letter Wordle feels like a stretch, warm up with
+          <a href="/8-letter-wordle/">8 Letter Wordle</a> or
+          <a href="/7-letter-wordle/">7 Letter Wordle</a> first.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule" id="starter-words">
+      <div class="container-table">
+        <p class="section-meta">Section 05 · Original research</p>
+        <h2 class="section-h2">The Best 9-Letter Starter Words (Data-Backed)</h2>
+        <p class="datahook">
+          Five letters, <strong>{list(topLetters)}</strong>, appear in
+          {starterData.topCoveragePct}% of our {fmt(starterData.poolSize)}
+          nine-letter answers. The best openers cover four or five of them
+          without repeating a letter.
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Starter word</th>
+                <th scope="col">Top letters covered</th>
+                <th scope="col">Avg answers eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) / Math.max(eliminationMax - eliminationMin, 0.001)) * 80 + 20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-h3">Why {best.word} comes out on top</h3>
+        <p>
+          {best.word} leaves an average of {one(best.avgRemaining)} answers after
+          one guess, the lowest of any nine-letter word with no repeats. It tests
+          {best.topLettersCovered.length === topLetters.length ? 'all five' : spell(best.topLettersCovered.length)}
+          top letters, plus {list(bestExtras)}.
+        </p>
+        {best.word.endsWith('S') && (
+          <p>
+            It also ends in -{best.word.slice(-4)}, so a single guess tests a
+            common word part and the final S together.
+          </p>
+        )}
+
+        <h3 class="section-h3">Easier-to-remember alternatives</h3>
+        <p>
+          {list(fullCover.slice(0, 3))} also cover all five top letters and trail
+          the leader by a fraction of a percent. Any word in the top ten is a
+          strong 9 Letter Wordle opener, so pick one you will remember.
+        </p>
+
+        <h4 class="section-h4">Method</h4>
+        <p class="method">
+          For each candidate opener, we grouped all {fmt(starterData.poolSize)}
+          answers by the color pattern it would produce and averaged the size of
+          the group each answer falls into. Fewer words left means a higher
+          elimination rate; the pool-wide mean is {starterData.meanEliminationPct}%.
+        </p>
+        <p>
+          Playing the five-letter game instead? See our
+          <a href="/best-wordle-starting-words/">best starting words for classic
+          Wordle</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Original research</p>
+        <h2 class="section-h2">How 9-Letter Wordle Answers Are Built</h2>
+        <p>
+          9 Letter Wordle answers follow patterns. Knowing them turns a row of
+          grays and yellows into a shortlist.
+        </p>
+
+        <h3 class="section-h3">Nearly nine in ten repeat a letter</h3>
+        <p class="datahook">
+          <strong>{one(nine.repeatLetterPct)}%</strong> of nine-letter answers
+          contain at least one repeated letter, against {one(eight.repeatLetterPct)}%
+          at eight letters and {one(five.repeatLetterPct)}% in classic Wordle.
+        </p>
+        <p>
+          So never assume nine different letters. Once most of the word is placed,
+          try doubling a letter you have already found.
+        </p>
+
+        <h3 class="section-h3">The endings to test first</h3>
+        <p>
+          <span class="sfx">-{end1.part}</span> is by far the most common ending,
+          at {one(end1.pct)}% of answers. Next come <span class="sfx">-{end2.part}</span>,
+          <span class="sfx">-{end3.part}</span> and <span class="sfx">-{end4.part}</span>.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.endings9Mobile.src}
+              width={img.endings9Mobile.width}
+              height={img.endings9Mobile.height}
+            />
+            <img
+              src={img.endings9.src}
+              width={img.endings9.width}
+              height={img.endings9.height}
+              alt={`Bar chart of the most common endings of nine-letter answers: ${nine.topEndings.map((e) => `-${e.part} ${one(e.pct)}%`).join(', ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            The last three letters of every answer, counted. -{end1.part} is well
+            ahead of the rest.
+          </figcaption>
+        </figure>
+        <p>
+          In all, {one(nine.inflectedPct)}% of answers end in -S, -ED or -ING. In
+          9 Letter Wordle, testing the ending early can lock the last three tiles
+          at once.
+        </p>
+
+        <h3 class="section-h3">The beginnings that show up most</h3>
+        <p>
+          At the front, {start1.part} starts {one(start1.pct)}% of answers,
+          {start2.part} {one(start2.pct)}% and {start3.part} {one(start3.pct)}%.
+          A likely prefix is worth a guess when the start of the word is still
+          gray.
+        </p>
+
+        <h3 class="section-h3">Expect three vowels or more</h3>
+        <p>
+          {one(nine.threePlusVowelsPct)}% of answers hold at least three vowels,
+          and the average is {nine.avgVowels.toFixed(1)}. If your opener found only
+          one, keep looking.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Walkthrough</p>
+        <h2 class="section-h2">Watch a 9 Letter Wordle Get Solved</h2>
+        <p>
+          Here is a real round of 9 Letter Wordle. The hidden word is
+          <strong>{walk.answer}</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src={img.example9.src}
+            width={img.example9.width}
+            height={img.example9.height}
+            alt={`A 9 Letter Wordle board solving ${walk.answer} in ${walk.steps.length} guesses: ${walk.steps.map((s) => s.guess).join(', then ')}.`}
+            loading="lazy"
+          />
+          <figcaption>
+            {walk.steps.map((s) => s.guess).join(' → ')}: solved in
+            {walk.steps.length} of {lengthStats.maxGuesses} tries.
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">{openStep.guess}.</strong>
+              <span class="step__text">
+                {list(openYellow)} come back yellow; {list(openGray)} are gray.
+                That leaves {spell(openStep.remaining)} possible answers, including
+                {list(openExamples)}.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">{splitStep.guess}.</strong>
+              <span class="step__text">
+                A common word that fits every clue so far. {spell(splitGreens)}
+                tiles turn green and {spell(splitYellows)} turn yellow, leaving
+                {spell(splitStep.remaining)} answer.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">{winStep.guess}.</strong>
+              <span class="step__text">
+                Solved in {spell(walk.steps.length)} guesses, with
+                {spell(lengthStats.maxGuesses - walk.steps.length)} to spare.
+              </span>
+            </div>
+          </li>
+        </ol>
+
+        <p>
+          A solver would have played {walk.solverSecondGuess} on guess two.
+          {walk.solverSecondGuessPatterns === openStep.remaining
+            ? ` It tells all ${spell(openStep.remaining)} candidates apart, so the third guess is certain whatever the answer.`
+            : ''}
+        </p>
+        <p>
+          {splitStep.guess} worked here too, but the habit to build in 9 Letter
+          Wordle is the solver's: on line two, split the remaining words rather
+          than chase the answer.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · Strategy</p>
+        <h2 class="section-h2">6 Tips to Win More 9 Letter Wordle Games</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <h3 class="tip__title">Cover {list(topLetters)} first</h3>
+              These letters appear in {starterData.topCoveragePct}% of answers. A
+              starter that tests four or five of them rules out the most words.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <h3 class="tip__title">Assume a repeated letter</h3>
+              {one(nine.repeatLetterPct)}% of answers have one. When the clues
+              stall, try a double.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <h3 class="tip__title">Test -{end1.part}, -ED and -S early</h3>
+              Nearly half of all answers end in one of them. Confirming the ending
+              pins down the last tiles at once.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <h3 class="tip__title">Split, don't guess, on line two</h3>
+              In 9 Letter Wordle, a few words are often all that is left after the
+              opener. Play one that tells them apart, even if it cannot win.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <h3 class="tip__title">Think in word parts</h3>
+              Long words are built from parts like CON-, RE-, -TION and -MENT.
+              Guess a likely part, not single letters.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">06</span>
+            <div>
+              <h3 class="tip__title">Use spare guesses to think, not to gamble</h3>
+              Six tries is generous at nine letters. If you are unsure, spend a
+              guess to learn more rather than betting on a hunch.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 10 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <p>
+          Finished a round of 9 Letter Wordle? Every other length keeps the
+          six-guess rule too, and all of them are listed in
+          <a href="/games/">all Wordle games</a>.
+        </p>
+        <div class="related-grid">
+          <a href="/8-letter-wordle/" class="related-card">
+            <strong class="related-card__title">8 Letter Wordle</strong>
+            <p class="related-card__body">
+              One letter shorter, with a test of whether longer means harder.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/7-letter-wordle/" class="related-card">
+            <strong class="related-card__title">7 Letter Wordle</strong>
+            <p class="related-card__body">
+              Seven letters in six guesses, a good warm-up for long words.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The classic five-letter game, as many rounds as you like.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 580px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* Nine 35px tiles on a phone make the board ~125px shorter than the
+     five-letter board the shared reservation is sized for. */
+  @media (max-width: 500px) {
+    .game-reservation--9 { min-height: 630px; }
+  }
+
+  .sfx { white-space: nowrap; }
+
+  .spec-table .us,
+  .spec-table .is-current th,
+  .spec-table .is-current td {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+  .spec-table tbody .us,
+  .spec-table .is-current th,
+  .spec-table .is-current td { color: var(--ink); font-weight: 600; }
+</style>
