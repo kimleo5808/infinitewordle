@@ -472,6 +472,84 @@ export const SILENT_STATS = {
   mostSounds: Math.max(...Object.keys(SOUND_COUNTS).map(Number)),
 };
 
+// ---------------------------------------------------------------------------
+// First rows: how a starting word would have scored against every answer in
+// the archive. Live — every new puzzle adds a row to each opener's record.
+// ---------------------------------------------------------------------------
+
+/** 0 = grey, 1 = yellow, 2 = green, scored the way Wordle does: greens first,
+ *  then yellows from the letters left over (so a doubled letter in the guess
+ *  can't claim more yellows than the answer has copies). */
+export function scoreGuess(guess: string, answer: string): (0 | 1 | 2)[] {
+  const res: (0 | 1 | 2)[] = [0, 0, 0, 0, 0];
+  const left: Record<string, number> = {};
+  for (let i = 0; i < 5; i++) {
+    if (guess[i] === answer[i]) res[i] = 2;
+    else left[answer[i]!] = (left[answer[i]!] ?? 0) + 1;
+  }
+  for (let i = 0; i < 5; i++) {
+    if (res[i] !== 2 && (left[guess[i]!] ?? 0) > 0) {
+      res[i] = 1;
+      left[guess[i]!]!--;
+    }
+  }
+  return res;
+}
+
+const ROW_EMOJI = ['⬜', '🟨', '🟩'] as const;
+export const rowEmoji = (row: (0 | 1 | 2)[]) => row.map((c) => ROW_EMOJI[c]).join('');
+
+/** Popular openers: consonant-heavy and vowel-heavy, for contrast. */
+export const OPENERS = ['SLATE', 'CRANE', 'STARE', 'RAISE', 'ADIEU', 'AUDIO'] as const;
+
+export interface OpenerRows {
+  word: string;
+  anyGreenPct: string;
+  allGreyPct: string;
+  avgGreens: string;
+  avgYellows: string;
+  /** Distinct first rows this opener has produced, of 238 possible. */
+  distinct: number;
+  /** Most common first rows, as emoji, with their share of puzzles. */
+  top: { row: string; pct: string }[];
+  /** How often each square turned green, as a percentage. */
+  greenBySquare: string[];
+  /** Times each square turned green (raw counts, for "only twice" claims). */
+  greenCounts: number[];
+}
+
+function openerRows(word: string): OpenerRows {
+  const rows = ANSWERS.map((r) => scoreGuess(word, r.w.toUpperCase()));
+  const n = rows.length;
+  const counts = new Map<string, number>();
+  for (const r of rows) counts.set(rowEmoji(r), (counts.get(rowEmoji(r)) ?? 0) + 1);
+  const greenCounts = [0, 1, 2, 3, 4].map((i) => rows.filter((r) => r[i] === 2).length);
+  return {
+    word,
+    anyGreenPct: pct(rows.filter((r) => r.includes(2)).length, n),
+    allGreyPct: pct(rows.filter((r) => r.every((c) => c === 0)).length, n),
+    avgGreens: (rows.reduce((s, r) => s + r.filter((c) => c === 2).length, 0) / n).toFixed(2),
+    avgYellows: (rows.reduce((s, r) => s + r.filter((c) => c === 1).length, 0) / n).toFixed(2),
+    distinct: counts.size,
+    top: [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([row, c]) => ({ row, pct: pct(c, n) })),
+    greenBySquare: greenCounts.map((c) => pct(c, n, 0)),
+    greenCounts,
+  };
+}
+
+export const OPENER_ROWS: OpenerRows[] = OPENERS.map(openerRows);
+
+export const GRID_STATS = {
+  /** 3 colours in 5 squares. */
+  rowsInTheory: 3 ** 5,
+  /** Four greens and one yellow can't happen: the yellow letter would need a
+   *  spot elsewhere in the answer, and every other spot is already green. */
+  rowsPossible: 3 ** 5 - 5,
+};
+
 const endings = letterFrequencyAt(4);
 const countOf = (table: { letter: string; count: number }[], letter: string) =>
   table.find((x) => x.letter === letter)?.count ?? 0;
@@ -502,6 +580,10 @@ const FIGURES: Record<string, string | number | null> = {
   silentFamilies: SILENT_STATS.families,
   multiPron: SILENT_STATS.multiPron,
   silentStart: SILENT_STATS.silentStart,
+  slateAnyGreenPct: OPENER_ROWS.find((o) => o.word === 'SLATE')!.anyGreenPct,
+  slateAllGreyPct: OPENER_ROWS.find((o) => o.word === 'SLATE')!.allGreyPct,
+  adieuAnyGreenPct: OPENER_ROWS.find((o) => o.word === 'ADIEU')!.anyGreenPct,
+  rowsPossible: GRID_STATS.rowsPossible,
 };
 
 /** Fill {{key}} placeholders in post frontmatter from FIGURES.

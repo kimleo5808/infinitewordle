@@ -7,6 +7,7 @@ import {
   HOMOPHONE_PAIRS,
   HOMOPHONE_CLASSIFIED,
   SILENT_FAMILIES,
+  scoreGuess,
 } from './blog-stats';
 
 describe('fillStats', () => {
@@ -66,5 +67,18 @@ describe('silent letters', () => {
     // ARGUE's U is "yoo"; SEGUE's is the "w" in "seg-way"; RATIO's T is "sh";
     // many people say OFTEN's T; ROUGH's GH is an F.
     for (const w of ['ARGUE', 'SEGUE', 'RATIO', 'OFTEN', 'ROUGH']) expect(all.has(w)).toBe(false);
+  });
+});
+
+describe('scoreGuess', () => {
+  it('scores greens, yellows and greys the way Wordle does', () => {
+    expect(scoreGuess('BRAKE', 'BREAK')).toEqual([2, 2, 1, 1, 1]);
+    expect(scoreGuess('WRITE', 'RIGHT')).toEqual([0, 1, 1, 1, 0]);
+  });
+
+  it("doesn't hand out more yellows than the answer has copies", () => {
+    // CREPE has two Es: one is green in square 3, so SPEED's second E gets the
+    // only yellow left and its D and S go grey.
+    expect(scoreGuess('SPEED', 'CREPE')).toEqual([0, 1, 2, 1, 0]);
   });
 });

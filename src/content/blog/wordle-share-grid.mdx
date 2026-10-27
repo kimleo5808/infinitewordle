@@ -1,0 +1,272 @@
+---
+title: "What Your Wordle Share Grid Says About Your Starting Word"
+metaTitle: "Wordle Share Grid: Every First Row, by Opener"
+description: "SLATE turns up at least one green on {{slateAnyGreenPct}}% of first rows; ADIEU on {{adieuAnyGreenPct}}%. What the Wordle share grid records, and what your first row really says."
+keyword: "wordle share grid"
+secondaryKeywords:
+  - "what do the wordle colors mean"
+  - "wordle emoji grid"
+  - "wordle first guess"
+  - "wordle first row"
+publishDate: 2026-10-27
+author: "Infinite Wordle"
+cover: "/blog/wordle-share-grid-cover.svg"
+coverAlt: "The five most common Wordle first rows for the opener SLATE, shown as rows of grey, yellow and green squares with their share of puzzles"
+dataNote: "Every first row on this page is scored against our full answer archive and recomputed on every build, so the percentages move with each new puzzle."
+toolCard:
+  href: "/best-wordle-starting-words/"
+  title: "See how your opener ranks"
+  body: "Starting words ranked by how much of the answer pool they clear on the first guess — the other half of the first-row story."
+  cta: "Compare openers"
+faqs:
+  - q: "What do the colors in the Wordle share grid mean?"
+    a: "Green means the right letter in the right square. Yellow means the letter is in the answer but somewhere else. Grey, shown as a black or white square depending on your theme, means the letter is not in the answer. High-contrast mode swaps green and yellow for orange and blue."
+  - q: "Why doesn't the Wordle share grid show letters?"
+    a: "So you can share a result without spoiling the puzzle. The grid records only how each guess scored, square by square. Anyone who hasn't played yet sees your progress but not the answer, or even the words you guessed."
+  - q: "How many different rows can a Wordle grid have?"
+    a: "{{rowsPossible}}. Five squares in three colors gives 243 combinations, but five of them can never happen: four greens and one yellow. The yellow letter would need another place in the answer, and every other place is already green."
+  - q: "Which starting word gets the most greens on the first row?"
+    a: "Of the six common openers we tested, SLATE did best, with at least one green on {{slateAnyGreenPct}}% of first rows across our full archive. Vowel-heavy openers find far fewer: ADIEU managed {{adieuAnyGreenPct}}%, because its letters rarely sit in the right square."
+  - q: "What does the asterisk mean in a Wordle score?"
+    a: "It means the game was played in hard mode, where every green and yellow you find has to be used in your next guesses. A score of 4/6* is a hard-mode win in four; X/6 means the puzzle wasn't solved."
+  - q: "How can I turn my Wordle grid into a video?"
+    a: "The simplest way is a screen recording of the board filling in. You can also animate a screenshot with an image-to-video tool, using an empty board as the first frame and your finished grid as the last. Either way, share the colored grid rather than the letters."
+---
+
+import {
+  STATS,
+  OPENER_ROWS,
+  GRID_STATS,
+} from '../../lib/blog-stats';
+
+export const o = (word) => OPENER_ROWS.find((x) => x.word === word);
+export const slate = o('SLATE');
+export const adieu = o('ADIEU');
+export const audio = o('AUDIO');
+
+Every Wordle result that floods a group chat starts the same way: a row of colored squares and no letters. The first row is the one people read most closely.
+
+It is also the one they misread most. A grey first row feels like a disaster; a green one feels like skill. Neither is quite right.
+
+We scored six popular starting words against every Wordle answer so far, {STATS.archiveSize.toLocaleString()} puzzles. **SLATE found at least one green on {slate.anyGreenPct}% of them; ADIEU managed {adieu.anyGreenPct}%.**
+
+**What you'll learn:**
+
+- What the share grid records, and what it leaves out
+- Why a grid row can only take {GRID_STATS.rowsPossible} forms, not {GRID_STATS.rowsInTheory}
+- How six openers score on row one, puzzle after puzzle
+- The first rows each opener produces most often
+- How to turn a grid into a short, spoiler-free clip
+
+## What the Share Grid Records
+
+> The Wordle share grid is a spoiler-free record of a game: one row of colored squares per guess, with no letters. Green is the right letter in the right square, yellow is in the word elsewhere, and grey is not in the word.
+
+The grid came from players, not the game. Josh Wardle added the share button after people started posting their results as emoji by hand.
+
+### Three colors, no letters
+
+Each square is green, yellow or grey. That is all the grid keeps: the letters, and so the words, are stripped out.
+
+That is the point. Anyone who has not played yet can see how your game went without learning the answer.
+
+### The score line above the grid
+
+The text above the squares gives the puzzle number and your score, as in "Wordle 1,955 4/6". An X in place of the number means the puzzle went unsolved.
+
+An asterisk, as in "4/6*", marks a hard-mode game. In hard mode, every green and yellow you find has to be used in later guesses.
+
+### Light, dark and high-contrast squares
+
+Grey squares come out white or black depending on your theme. A grid shared from dark mode uses ⬛; from light mode, ⬜.
+
+High-contrast mode, built for color-blind players, swaps the green and yellow for orange and blue. The meaning is the same: 🟧 is right square, 🟦 is right letter.
+
+{/* No expressions in headings: Astro reads them before MDX evaluates. */}
+## 243 Rows in Theory, 238 in Practice
+
+Five squares in three colors makes 3 × 3 × 3 × 3 × 3 = {GRID_STATS.rowsInTheory} possible rows. Five of them can never appear on a board.
+
+### The row that can't exist
+
+Four greens and one yellow is impossible. The yellow letter would need a home somewhere else in the answer, and every other square is already taken by a green.
+
+That rules out one row for each position of the yellow, which leaves {GRID_STATS.rowsPossible}. We checked by scoring thousands of guesses against every answer: the five never turn up.
+
+### How many rows one opener actually makes
+
+Over {STATS.archiveSize.toLocaleString()} puzzles, SLATE has produced {slate.distinct} different first rows. That is well over half of everything a row can be.
+
+Vowel-heavy openers are narrower. ADIEU has made only {adieu.distinct}, because its letters cluster in yellow and rarely land in place.
+
+## How Six Openers Score on Row One
+
+Here is how each opener would have scored on every puzzle in the archive. Every figure counts all {STATS.archiveSize.toLocaleString()} answers.
+
+<figure>
+  <img src="/blog/opener-outcomes.svg" alt="Bar chart comparing six Wordle openers: the share of puzzles where the first row had at least one green, and the share where it was all grey; SLATE leads on greens and ADIEU and AUDIO trail" width="800" height="416" loading="lazy" />
+  <figcaption>Consonant-heavy openers find a green on nearly half of first rows. Vowel-heavy ones find one about a quarter of the time.</figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Opener</th><th>Any green</th><th>All grey</th><th>Avg greens</th><th>Avg yellows</th><th>Rows seen</th></tr>
+    </thead>
+    <tbody>
+      {OPENER_ROWS.map((r) => (
+        <tr>
+          <td>{r.word}</td>
+          <td>{r.anyGreenPct}%</td>
+          <td>{r.allGreyPct}%</td>
+          <td>{r.avgGreens}</td>
+          <td>{r.avgYellows}</td>
+          <td>{r.distinct}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Consonant openers find greens
+
+SLATE, CRANE, STARE and RAISE all find at least one green on more than four first rows in ten. Their letters are common, and they sit in the squares where answers tend to put them.
+
+The E at the end does a lot of that work, as the next sections show.
+
+### Vowel openers find yellows
+
+ADIEU and AUDIO are built to find vowels, and they do: their rows are full of yellow. But they land in the right square far less often, at {adieu.anyGreenPct}% and {audio.anyGreenPct}%.
+
+That is the trade. A vowel opener tells you which vowels are in play; a consonant opener tells you more about where letters sit.
+
+> Across {STATS.archiveSize.toLocaleString()} Wordle puzzles, SLATE's first row held at least one green {slate.anyGreenPct}% of the time and ADIEU's {adieu.anyGreenPct}%. Consonant openers find where letters go; vowel openers mostly find which letters are there.
+
+### An all-grey row is not a disaster
+
+An all-grey first row feels like a wasted guess. For SLATE it happens on {slate.allGreyPct}% of puzzles, and it rules out five of the most common letters in the game at a stroke.
+
+Your second guess can then spend all five squares on fresh letters. That is often a better position than a single yellow you cannot place.
+
+## The Most Common First Rows
+
+Every opener has rows it produces again and again. Here are the five most frequent for SLATE and ADIEU, as a share of all puzzles.
+
+<figure>
+  <img src="/blog/top-first-rows.svg" alt="The five most common first rows for SLATE and ADIEU as rows of colored squares with their share of puzzles; SLATE's most common row is all grey and ADIEU's is a single yellow in the first square" width="800" height="338" loading="lazy" />
+  <figcaption>Most first rows are mostly grey. The difference between openers is where the color lands.</figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>#</th><th>SLATE</th><th>Share</th><th>ADIEU</th><th>Share</th></tr>
+    </thead>
+    <tbody>
+      {slate.top.map((t, i) => (
+        <tr>
+          <td>{i + 1}</td>
+          <td>{t.row}</td>
+          <td>{t.pct}%</td>
+          <td>{adieu.top[i].row}</td>
+          <td>{adieu.top[i].pct}%</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### SLATE's favorite row is all grey
+
+The single most common SLATE row, at {slate.top[0].pct}%, is five grey squares. Next come a lone yellow E and a lone yellow A.
+
+None of the top five has more than one colored square. A first row that lights up two or three squares is the exception, not the rule.
+
+### ADIEU's favorite row is a lone yellow
+
+ADIEU's most common row is a single yellow in square 1, at {adieu.top[0].pct}%. The A is in the answer, just not at the front.
+
+That is ADIEU in a nutshell. It reliably finds vowels and rarely pins one down.
+
+### Reading a single yellow
+
+A single yellow tells you two things: the letter is in the answer, and not in that square. Both matter.
+
+The second guess should move that letter somewhere new. Leaving it in the same square wastes a slot on information you already have.
+
+## Which Squares Turn Green
+
+Not every square is equally likely to turn green. The pattern says as much about Wordle's answers as about the openers.
+
+<figure>
+  <img src="/blog/green-squares.svg" alt="Heat map of how often each of the five squares turns green on the first row for six openers; square 5 turns green about a fifth of the time for openers ending in E, while ADIEU's square 5 almost never does" width="800" height="418" loading="lazy" />
+  <figcaption>The E in square 5 is the most reliable green on the board. ADIEU's U is the least.</figcaption>
+</figure>
+
+### The E in square 5
+
+Every opener here that ends in E turns square 5 green on {slate.greenBySquare[4]}% of puzzles. That is simply how often Wordle answers end in E.
+
+E closes nearly one answer in five, as our look at [why Wordle answers almost never end in S](/blog/wordle-plural-answers/) found. An opener ending in E collects that green for free.
+
+### ADIEU's U almost never lands
+
+ADIEU puts U in square 5, and only {adieu.greenCounts[4]} Wordle answers in {STATS.archiveSize.toLocaleString()} have ended in U. That square is effectively a yellow-or-nothing slot.
+
+It is the clearest case of a letter that helps you find vowels while doing almost nothing for placement.
+
+### Square 4 rarely turns green
+
+For the four consonant openers, square 4 lands on fewer than one puzzle in ten: SLATE's T on {slate.greenBySquare[3]}%, CRANE's N on {o('CRANE').greenBySquare[3]}%.
+
+The likeliest fourth letter in a Wordle answer is E, and every one of these openers spends its E on square 5 instead.
+
+## Turn Your Grid Into a Short Clip
+
+A grid is already a picture of your game. With a little effort, it can be a short clip of the game unfolding.
+
+### Keep it spoiler-free
+
+Whatever you make, share the colored squares, not the letters. A clip of a solved board with the answer showing spoils the puzzle for everyone who has not played yet.
+
+The safest source is the share grid itself, pasted into a note or a blank image. It has no letters to leak.
+
+### Screen recording is the simple option
+
+Most phones and computers can record the screen. Replay your game, record the board filling in row by row, and trim the result.
+
+It is accurate by definition, because it is the real board. The catch is that a recording shows the letters, so it is a spoiler until the day's puzzle is over.
+
+### Animating from an empty board
+
+If you would rather start from images, [Imgveo's start and end frame mode](https://imgveo.com/) can generate a short video between two pictures. Use an empty grid as the first frame and your finished, letter-free grid as the last.
+
+#### Check the clip before you post it
+
+A generated clip can redraw squares or shift colors between frames. Compare the last frame with your real grid: a clip that changes your score is no longer your game.
+
+## Reading Someone Else's Grid
+
+A shared grid is a small puzzle of its own. Here is what it can and can't tell you.
+
+### A 2/6 usually starts with a strong first row
+
+Solving in two needs a first row that narrows the answer to a handful of words. That almost always means several greens or yellows.
+
+Even then, some luck is involved. But a 2/6 grid's first row tends to be far busier than the typical rows shown above.
+
+### The first row hides the opener
+
+You cannot tell from a grid which word someone opened with. Thousands of words can produce the same row of colors on the same day.
+
+That is the grid working as designed: it shows how well you played, never what you played.
+
+## Methodology
+
+**Scoring.** Each opener was scored against every answer in our archive of {STATS.archiveSize.toLocaleString()} puzzles using Wordle's rules: greens first, then yellows from the letters left over, so a repeated letter in a guess cannot claim more yellows than the answer has copies.
+
+**Openers.** SLATE, CRANE, STARE, RAISE, ADIEU and AUDIO were chosen as widely used starting words, consonant-heavy and vowel-heavy. This page compares their first rows; for a ranking of openers, see the [best Wordle starting words](/best-wordle-starting-words/).
+
+**Possible rows.** The {GRID_STATS.rowsPossible}-row figure was confirmed by scoring thousands of valid guesses against the full answer pool: no other row ever appears.
+
+**Freshness.** Every percentage recomputes on each site build, so the figures move with every new puzzle.

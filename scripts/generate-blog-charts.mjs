@@ -1033,6 +1033,140 @@ function chartSoundCounts() {
   });
 }
 
+// ===========================================================================
+// First rows (wordle-share-grid): how each opener would have scored against
+// every archived answer. Keep OPENERS in step with src/lib/blog-stats.ts.
+// ===========================================================================
+const OPENERS = ['SLATE', 'CRANE', 'STARE', 'RAISE', 'ADIEU', 'AUDIO'];
+const ROW_FILL = { correct: C.green, present: C.yellow, absent: '#787c7e' };
+
+function openerStats(word) {
+  const rows = ANSWERS.map((r) => feedback(word, r.w.toUpperCase()));
+  const n = rows.length;
+  const counts = new Map();
+  for (const r of rows) {
+    const k = r.join(',');
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  return {
+    word,
+    n,
+    anyGreen: rows.filter((r) => r.includes('correct')).length / n,
+    allGrey: rows.filter((r) => r.every((s) => s === 'absent')).length / n,
+    distinct: counts.size,
+    top: [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, c]) => ({ row: k.split(','), share: c / n })),
+    greenBySquare: [0, 1, 2, 3, 4].map((i) => rows.filter((r) => r[i] === 'correct').length / n),
+  };
+}
+const openerData = OPENERS.map(openerStats);
+const pctLabel = (x) => `${(x * 100).toFixed(1)}%`;
+
+/** A row of coloured squares with no letters — the share-grid look. */
+function gridRow(x, y, row, cell) {
+  const gap = Math.round(cell * 0.14);
+  return row.map((s, i) => rect(x + i * (cell + gap), y, cell, cell, { fill: ROW_FILL[s], rx: Math.max(2, cell * 0.08) })).join('');
+}
+
+function coverShareGrid() {
+  const w = 1200, h = 630, cell = 44;
+  const slate = openerData[0];
+  const rowW = 5 * cell + 4 * Math.round(cell * 0.14);
+  const x0 = (w - rowW - 170) / 2;
+  let body = `
+  ${text(w / 2, 118, 'Every first row your opener can make', { size: 52, weight: 600, anchor: 'middle' })}
+  ${text(w / 2, 164, `SLATE against all ${slate.n.toLocaleString()} Wordle answers: ${slate.distinct} different first rows. These five come up most.`, { size: 21, anchor: 'middle', opacity: 0.66 })}`;
+  slate.top.forEach((t, i) => {
+    const y = 206 + i * (cell + 18);
+    body += gridRow(x0, y, t.row, cell);
+    body += text(x0 + rowW + 34, y + cell / 2 + 8, pctLabel(t.share), { size: 24, weight: 600, opacity: 0.8 });
+  });
+  body += text(w / 2, 600, `infinitewordle.net · through puzzle #${LATEST.n}`, { size: 15, anchor: 'middle', opacity: 0.42 });
+  return svg({
+    w, h,
+    title: 'The most common first rows for SLATE',
+    desc: `The five most common Wordle first rows for the opener SLATE across ${slate.n} puzzles, shown as coloured squares with their share: ${slate.top.map((t) => `${t.row.join(' ')} ${pctLabel(t.share)}`).join('; ')}.`,
+    body,
+  });
+}
+
+function chartOpenerOutcomes() {
+  const w = 800, rowH = 52, top = 84;
+  const h = top + openerData.length * rowH + 20;
+  const x0 = 104, maxW = 560;
+  let body = `
+  ${text(24, 26, 'How six openers score on their first row', { size: 16, weight: 600 })}
+  ${text(24, 44, `Against all ${openerData[0].n.toLocaleString()} Wordle answers so far`, { size: 12, opacity: 0.55 })}
+  ${rect(24, 58, 12, 12, { fill: C.green, rx: 2 })}${text(42, 68, 'at least one green', { size: 12, opacity: 0.7 })}
+  ${rect(180, 58, 12, 12, { fill: '#787c7e', rx: 2 })}${text(198, 68, 'all grey', { size: 12, opacity: 0.7 })}`;
+  openerData.forEach((o, i) => {
+    const y = top + i * rowH;
+    body += text(24, y + 22, o.word, { size: 14, weight: 700, mono: true, opacity: 0.85 });
+    body += rect(x0, y + 4, o.anyGreen * maxW, 16, { fill: C.green, rx: 2 });
+    body += text(x0 + o.anyGreen * maxW + 8, y + 17, pctLabel(o.anyGreen), { size: 12, weight: 600, opacity: 0.8 });
+    body += rect(x0, y + 24, o.allGrey * maxW, 12, { fill: '#787c7e', rx: 2 });
+    body += text(x0 + o.allGrey * maxW + 8, y + 34, pctLabel(o.allGrey), { size: 11, opacity: 0.65 });
+  });
+  return svg({
+    w, h,
+    title: 'First-row results for six Wordle openers',
+    desc: `For each opener, the share of puzzles where its first row had at least one green, and the share where it was all grey: ${openerData.map((o) => `${o.word} ${pctLabel(o.anyGreen)} green, ${pctLabel(o.allGrey)} all grey`).join('; ')}.`,
+    body,
+  });
+}
+
+function chartTopRows() {
+  const pair = [openerData.find((o) => o.word === 'SLATE'), openerData.find((o) => o.word === 'ADIEU')];
+  const w = 800, cell = 30, top = 92, rowH = 46;
+  const h = top + 5 * rowH + 16;
+  const rowW = 5 * cell + 4 * Math.round(cell * 0.14);
+  let body = `
+  ${text(24, 26, 'The five most common first rows', { size: 16, weight: 600 })}
+  ${text(24, 44, 'Share of all puzzles so far. A consonant opener’s favorite row is all grey; a vowel opener’s is a lone yellow.', { size: 12, opacity: 0.55 })}`;
+  pair.forEach((o, c) => {
+    const x = 24 + c * 400;
+    body += text(x, 76, o.word, { size: 15, weight: 700, mono: true, opacity: 0.85 });
+    o.top.forEach((t, i) => {
+      const y = top + i * rowH;
+      body += gridRow(x, y, t.row, cell);
+      body += text(x + rowW + 18, y + cell / 2 + 5, pctLabel(t.share), { size: 14, weight: 600, opacity: 0.8 });
+    });
+  });
+  return svg({
+    w, h,
+    title: 'Most common first rows for SLATE and ADIEU',
+    desc: pair.map((o) => `${o.word}: ${o.top.map((t) => `${t.row.join(' ')} ${pctLabel(t.share)}`).join('; ')}`).join('. '),
+    body,
+  });
+}
+
+function chartGreenSquares() {
+  const w = 800, cell = 86, gap = 6, top = 84, labelW = 92;
+  const h = top + openerData.length * (44 + gap) + 34;
+  const max = Math.max(...openerData.flatMap((o) => o.greenBySquare));
+  let body = `
+  ${text(24, 26, 'How often each square turns green', { size: 16, weight: 600 })}
+  ${text(24, 44, 'Share of puzzles where the opener’s letter landed in the right square', { size: 12, opacity: 0.55 })}`;
+  for (let i = 0; i < 5; i++) body += text(24 + labelW + i * (cell + gap) + cell / 2, 72, `Square ${i + 1}`, { size: 11, anchor: 'middle', opacity: 0.55 });
+  openerData.forEach((o, r) => {
+    const y = top + r * (44 + gap);
+    body += text(24, y + 27, o.word, { size: 14, weight: 700, mono: true, opacity: 0.85 });
+    o.greenBySquare.forEach((v, i) => {
+      const x = 24 + labelW + i * (cell + gap);
+      body += rect(x, y, cell, 44, { fill: C.green, opacity: 0.08 + 0.92 * (v / max), rx: 3 });
+      body += text(x + cell / 2 - 14, y + 28, o.word[i], { size: 13, weight: 700, mono: true, anchor: 'middle', opacity: 0.55 });
+      // "<1%" rather than a rounded 0%: ADIEU's U has landed, just twice.
+      const label = v > 0 && v < 0.005 ? '<1%' : `${Math.round(v * 100)}%`;
+      body += text(x + cell / 2 + 10, y + 28, label, { size: 13, weight: 600, anchor: 'middle', fill: v / max > 0.55 ? '#ffffff' : 'currentColor', opacity: 0.9 });
+    });
+  });
+  return svg({
+    w, h,
+    title: 'How often each square turns green, by opener',
+    desc: `Heat map of how often each of the five squares turns green on the first row for six openers: ${openerData.map((o) => `${o.word} ${o.greenBySquare.map((v) => `${Math.round(v * 100)}%`).join(', ')}`).join('; ')}.`,
+    body,
+  });
+}
+
 const charts = [
   ['wordle-answer-database-cover.svg', coverPoolDepletion()],
   ['pool-burndown.svg', chartPoolBurndown()],
@@ -1054,6 +1188,10 @@ const charts = [
   ['silent-letter-families.svg', chartSilentFamilies()],
   ['silent-first-letters.svg', chartSilentStart()],
   ['sound-counts.svg', chartSoundCounts()],
+  ['wordle-share-grid-cover.svg', coverShareGrid()],
+  ['opener-outcomes.svg', chartOpenerOutcomes()],
+  ['top-first-rows.svg', chartTopRows()],
+  ['green-squares.svg', chartGreenSquares()],
 ];
 
 let bytes = 0;
