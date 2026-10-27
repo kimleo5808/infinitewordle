@@ -19,15 +19,15 @@ const groups = today.groups.map((g, i) => ({
   color: LEVELS[i], label: LEVEL_LABELS[i], title: g.t, first: g.t[0],
 }));
 
-const title = `Connections Hint Today (#${today.id}) — Clues, No Spoilers`;
-const description = `Spoiler-free NYT Connections hints for today, #${today.id}. Category clues and starting letters — the word groupings stay hidden unless you choose the answer.`;
+const title = `Connections Hint Today (#${today.n}) — Clues, No Spoilers`;
+const description = `Spoiler-free NYT Connections hints for today, #${today.n}. Category clues and starting letters — the word groupings stay hidden unless you choose the answer.`;
 const keywords =
   'connections hint today, connections hints, todays connections hint, connections clue today, connections help today';
 
 const faqs = [
   {
     q: "What's a hint for today's Connections?",
-    a: `Today's Connections (${dateShort}, #${today.id}) has four categories that begin with ${groups.map((g) => g.first).join(', ')}. Work through the hint ladder above for the category themes, all without seeing which words go where.`,
+    a: `Today's Connections (${dateShort}, #${today.n}) has four categories that begin with ${groups.map((g) => g.first).join(', ')}. Work through the hint ladder above for the category themes, all without seeing which words go where.`,
   },
   {
     q: 'Can I get a Connections clue without the answer?',
@@ -57,7 +57,7 @@ const faqSchema = {
 };
 const articleSchema = {
   '@context': 'https://schema.org', '@type': 'Article',
-  headline: `Connections Hints Today — #${today.id}`,
+  headline: `Connections Hints Today — #${today.n}`,
   datePublished: today.d, dateModified: today.d,
   author: { '@type': 'Organization', name: 'Infinite Wordle Editorial' },
   publisher: { '@type': 'Organization', name: 'Infinite Wordle', logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` } },
@@ -93,9 +93,9 @@ const breadcrumbSchema = {
 
     <section class="hero">
       <div class="container-prose hero__inner">
-        <p class="eyebrow">Daily · Connections #{today.id}</p>
+        <p class="eyebrow">Daily · Connections #{today.n}</p>
         <h1 class="hero__title">Today&rsquo;s Connections Hints</h1>
-        <p class="hero__meta">#{today.id} · {datePretty} · Updated daily</p>
+        <p class="hero__meta">#{today.n} · {datePretty} · Updated daily</p>
         <p class="hero__sub">
           Just enough to unstick you — category clues only, and the word groupings stay off this page.
         </p>
@@ -103,7 +103,7 @@ const breadcrumbSchema = {
 
       <div class="container-prose">
         <p class="ladder__intro">
-          These are your Connections hints for today, {dateShort} (puzzle #{today.id}). Every clue is
+          These are your Connections hints for today, {dateShort} (puzzle #{today.n}). Every clue is
           spoiler-safe: the hints reveal the difficulty and the four category themes one step at a time,
           but you still sort the sixteen words yourself. Open only as many as you need.
         </p>

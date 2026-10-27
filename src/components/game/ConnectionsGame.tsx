@@ -135,7 +135,7 @@ export function ConnectionsGame({ puzzles, startId }: ConnectionsGameProps) {
     <div className={styles.game}>
       <div className={styles.header}>
         <span className={styles.puzzleMeta}>
-          Puzzle #{puzzle.id} · {puzzle.d}
+          Puzzle #{puzzle.n} · {puzzle.d}
         </span>
         {message && <span className={styles.toast}>{message}</span>}
       </div>
@@ -224,7 +224,7 @@ export function ConnectionsGame({ puzzles, startId }: ConnectionsGameProps) {
       {status !== 'playing' && (
         <p className={styles.endNote}>
           {status === 'won'
-            ? `Solved puzzle #${puzzle.id} with ${mistakes} mistake${mistakes === 1 ? '' : 's'}.`
+            ? `Solved puzzle #${puzzle.n} with ${mistakes} mistake${mistakes === 1 ? '' : 's'}.`
             : `The groups are revealed above. Difficulty runs ${LEVEL_LABELS.join(' → ').toLowerCase()}.`}
         </p>
       )}

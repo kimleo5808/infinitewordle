@@ -14,8 +14,12 @@ export interface Group {
   w: string[];
 }
 export interface Puzzle {
-  /** Puzzle number (NYT id). */
+  /** NYT's internal id — NOT the number players see, and not chronological.
+   *  Only a stable key (and the shuffle seed). Never display it. */
   id: number;
+  /** Public puzzle number, the one NYT shows ("Puzzle #1233"). Derived from
+   *  the date, not stored — see puzzleNumber(). */
+  n: number;
   /** Print date, YYYY-MM-DD. */
   d: string;
   /** 4 groups, index 0–3 = difficulty (yellow → purple). */
@@ -26,11 +30,20 @@ export interface Puzzle {
 export const LEVELS = ['yellow', 'green', 'blue', 'purple'] as const;
 export const LEVEL_LABELS = ['Straightforward', 'Medium', 'Tricky', 'Trickiest'] as const;
 
+// Connections #1 ran 2023-06-12, one puzzle a day since. The feed carries no
+// puzzle number, so it comes from the date — the count answer sites publish
+// under (checked: #1214 = 2026-10-07, #1217 = 10-10, #1224 = 10-17).
+const LAUNCH = Date.UTC(2023, 5, 12);
+
+export function puzzleNumber(date: string): number {
+  return Math.round((Date.parse(date + 'T00:00:00Z') - LAUNCH) / 86400000) + 1;
+}
+
 // Ordered by PRINT DATE — the NYT `id` field is an internal counter that is
 // not chronological (it has ~400 date/id inversions across the archive), so
 // date is the only reliable ordering key. `id` stays as a stable unique key.
-export const PUZZLES: Puzzle[] = (raw as Puzzle[])
-  .slice()
+export const PUZZLES: Puzzle[] = (raw as Omit<Puzzle, 'n'>[])
+  .map((p) => ({ ...p, n: puzzleNumber(p.d) }))
   .sort((a, b) => a.d.localeCompare(b.d));
 
 export function latestPuzzle(): Puzzle {

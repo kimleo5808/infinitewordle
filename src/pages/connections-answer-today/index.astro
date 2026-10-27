@@ -24,7 +24,7 @@ const groups = today.groups.map((g, i) => ({
   words: g.w,
 }));
 
-const title = `Connections Answer Today (#${today.id}) — Hints & Solution`;
+const title = `Connections Answer Today (#${today.n}) — Hints & Solution`;
 const description = `Today's NYT Connections answer with staged hints so you choose how much help you get. Group clues first, full solution below. Updated daily.`;
 const keywords =
   'connections answer today, connections answers today, todays connections answer, nyt connections answer, connections solution today';
@@ -32,7 +32,7 @@ const keywords =
 const faqs = [
   {
     q: 'What is the Connections answer today?',
-    a: `Today's Connections, ${dateShort} (puzzle #${today.id}), sorts into four groups: ${groups.map((g) => g.title).join(', ')}. Reveal the full word-by-word solution in the answer section above.`,
+    a: `Today's Connections, ${dateShort} (puzzle #${today.n}), sorts into four groups: ${groups.map((g) => g.title).join(', ')}. Reveal the full word-by-word solution in the answer section above.`,
   },
   {
     q: 'What time does the Connections answer update?',
@@ -52,7 +52,7 @@ const faqs = [
   },
   {
     q: 'Is this the official NYT Connections answer?',
-    a: `Yes, puzzle #${today.id} mirrors the official NYT solution. Infinite Wordle is independent and not affiliated with The New York Times.`,
+    a: `Yes, puzzle #${today.n} mirrors the official NYT solution. Infinite Wordle is independent and not affiliated with The New York Times.`,
   },
 ];
 
@@ -62,7 +62,7 @@ const faqSchema = {
 };
 const articleSchema = {
   '@context': 'https://schema.org', '@type': 'Article',
-  headline: `Connections Answer Today — #${today.id}`,
+  headline: `Connections Answer Today — #${today.n}`,
   datePublished: today.d, dateModified: today.d,
   author: { '@type': 'Organization', name: 'Infinite Wordle Editorial' },
   publisher: { '@type': 'Organization', name: 'Infinite Wordle', logo: { '@type': 'ImageObject', url: `${siteUrl}/logo.png` } },
@@ -98,9 +98,9 @@ const breadcrumbSchema = {
 
     <section class="hero">
       <div class="container-prose hero__inner">
-        <p class="eyebrow">Daily · Connections #{today.id}</p>
+        <p class="eyebrow">Daily · Connections #{today.n}</p>
         <h1 class="hero__title">Today&rsquo;s Connections Answer</h1>
-        <p class="hero__meta">#{today.id} · {datePretty} · Updated daily</p>
+        <p class="hero__meta">#{today.n} · {datePretty} · Updated daily</p>
         <p class="hero__sub">
           Hints first, answer below — pick how much help you want for today&rsquo;s NYT Connections.
         </p>
@@ -150,13 +150,13 @@ const breadcrumbSchema = {
     <section class="section section--rule">
       <div class="container-prose">
         <p class="section-meta">Section 02 · Answer</p>
-        <h2 class="section-h2">Today&rsquo;s Connections Answer (#{today.id})</h2>
+        <h2 class="section-h2">Today&rsquo;s Connections Answer (#{today.n})</h2>
         <p>
           Here is the full solution — every word sorted into its group, colour-coded by difficulty. It
           stays folded until you open it, so you are never spoiled by scrolling. If you only wanted a
           nudge, close this section and go back to the hint ladder above; if you want to check your own
           finished grid or you have simply run out of guesses, this is the definitive answer for puzzle
-          #{today.id}. Reading the groups in colour order — yellow through purple — is also a quick way to
+          #{today.n}. Reading the groups in colour order — yellow through purple — is also a quick way to
           see how the setter built today's puzzle and which theme was meant to be the hardest.
         </p>
         <details class="answer">
@@ -179,7 +179,7 @@ const breadcrumbSchema = {
         <h2 class="section-h2">Yesterday&rsquo;s Connections Answer</h2>
         {yesterday ? (
           <p>
-            Yesterday&rsquo;s Connections (puzzle #{yesterday.id}, {yesterday.d}) grouped into
+            Yesterday&rsquo;s Connections (puzzle #{yesterday.n}, {yesterday.d}) grouped into
             {' '}{yesterday.groups.map((g) => g.t).join(', ')}. If you missed it, you can replay yesterday's
             board — and every other puzzle in the archive — free on
             <a href="/connections/"> Connections Unlimited</a>, which is also the best way to warm up before
