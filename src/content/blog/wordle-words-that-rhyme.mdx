@@ -1,0 +1,327 @@
+---
+title: "Wordle Words That Rhyme — and the Ones That Only Look Like They Do"
+metaTitle: "5 Letter Words That Rhyme: Wordle's Sound-Checked List"
+description: "{{rhymedWords}} of Wordle's answer words have a perfect rhyme in the list. We sound-checked all {{rhymeKeyed}} — including {{eyeFamilies}} families that only look like they rhyme."
+keyword: "5 letter words that rhyme"
+secondaryKeywords:
+  - "wordle words that rhyme"
+  - "five letter rhyming words"
+  - "eye rhymes"
+  - "words that look like they rhyme but don't"
+publishDate: 2026-10-27
+author: "Infinite Wordle"
+cover: "/blog/wordle-words-that-rhyme-cover.svg"
+coverAlt: "Two rows of Wordle tiles: FIGHT, LIGHT, NIGHT, SIGHT and EIGHT look alike but EIGHT does not rhyme; QUITE, WHITE, WRITE, SPITE and TRITE look different but all rhyme with LIGHT"
+dataNote: "Rhymes are checked against the CMU Pronouncing Dictionary, not spelling. Which words have been Wordle answers updates from our archive on every build."
+toolCard:
+  href: "/words/"
+  title: "Browse five-letter words by ending"
+  body: "Every five-letter word grouped by its last letter, with Wordle answer words flagged — the quickest way to scan a spelling family."
+  cta: "Open the word lists"
+faqs:
+  - q: "What 5 letter words rhyme?"
+    a: "Of the {{rhymeKeyed}} Wordle answer words we could sound-check, {{rhymedWords}} have at least one perfect rhyme in the same list. The largest set holds {{biggestRhymeSet}} words, among them ABIDE, ASIDE, GUIDE, PRIDE, SLIDE and TRIED. Other big sets include LIGHT, NIGHT and WRITE; CHAIR, SHARE and THERE; and ALONE, PHONE and STONE."
+  - q: "What is an eye rhyme?"
+    a: "An eye rhyme is two words spelled alike but pronounced differently, so they look like a rhyme on the page and fail when read aloud. ROUGH and DOUGH are the classic pair. Of the {{spellingFamilies}} Wordle answer families that share their last four letters, {{eyeFamilies}} contain at least one eye rhyme."
+  - q: "Does EIGHT rhyme with LIGHT?"
+    a: "No. EIGHT is pronounced like ATE, so it rhymes with GREAT, PLATE and AWAIT rather than LIGHT, NIGHT or FIGHT. It shares the -IGHT spelling, which is why it sits in the same Wordle trap family, but by sound it belongs to a different set entirely."
+  - q: "What 5 letter words have no rhyme?"
+    a: "Within Wordle's answer list, {{rhymeLoners}} words have no perfect rhyme at all, including MONTH, DEPTH, WIDTH, OCEAN, MUSIC, VOICE and PIANO. Most are two-syllable words stressed on the first syllable, where a rhyme would have to match nearly the whole word."
+  - q: "Do rhyming hints help in Wordle?"
+    a: "Only partly. A rhyme tells you how the ending sounds, but Wordle checks letters. THYME, CLIMB and CRIME all rhyme, yet the M is the only letter that sits in the same square in all three. Use a rhyme hint to shortlist spellings, then test them."
+  - q: "How were these rhymes checked?"
+    a: "Every answer word was looked up in the CMU Pronouncing Dictionary and grouped by the sounds from its last stressed vowel to the end, the standard test for a perfect rhyme. {{rhymeKeyed}} of the 2,296 answer-pool words have an entry; the rest are left out rather than guessed."
+---
+
+import {
+  STATS,
+  RHYME_STATS,
+  RHYME_SETS,
+  EYE_RHYME_FAMILIES,
+  RHYME_ALT,
+} from '../../lib/blog-stats';
+
+export const R = RHYME_STATS;
+export const setOf = (word) => RHYME_SETS.find((s) => s.words.includes(word));
+export const ide = setOf('ABIDE');
+export const chair = setOf('CHAIR');
+export const rhyme = setOf('RHYME');
+export const choir = setOf('CHOIR');
+export const bigUnused = RHYME_SETS.filter((s) => s.words.length >= 12 && s.unused.length > 0);
+
+Type a rhyme into Wordle and you will learn something the game never says out loud: it does not care how a word sounds. LIGHT and EIGHT share four letters. They do not rhyme.
+
+Run the other way and it gets stranger. QUITE, WRITE and WHITE all rhyme with LIGHT, and not one of them shares a letter with it in the same square.
+
+We checked every word in Wordle's answer list against a pronouncing dictionary to see which ones genuinely rhyme. Of the {R.keyed.toLocaleString()} words with a recorded pronunciation, **{R.rhymed.toLocaleString()} have at least one perfect rhyme** in the same list — {R.rhymedPct}%.
+
+**What you'll learn:**
+
+- The biggest rhyme sets in the answer list, and how many of each have been played
+- The {R.eyeFamilies} word families that look like rhymes and are not
+- Why one rhyming sound can hide behind five spellings
+- Which Wordle words have no rhyme at all
+- How to turn a rhyme set into a verse, and the verse into a song
+
+<figure>
+  <img src="/blog/rhyme-set-sizes.svg" alt="Bar chart of how many perfect-rhyme sets of each size exist in the Wordle answer list; pairs are the most common size and the largest set holds seventeen words" width="800" height="420" loading="lazy" />
+  <figcaption>Pairs are the most common size. A handful of sets run past a dozen words.</figcaption>
+</figure>
+
+## What Counts as a Rhyme?
+
+Ask three people whether two words rhyme and you can get three answers. For a list this size, we needed a rule a script could apply the same way every time.
+
+### Perfect rhymes
+
+A perfect rhyme matches every sound from the last stressed vowel to the end of the word. LIGHT and NIGHT share "-ite". TRIED and GUIDE share "-ide", despite looking nothing alike on the page.
+
+> A perfect rhyme is two words whose sounds match from the last stressed vowel onward. Spelling does not enter into it: TRIED and GUIDE rhyme, while ROUGH and DOUGH do not.
+
+That is the definition we used throughout, checked against the CMU Pronouncing Dictionary rather than by eye.
+
+### Eye rhymes
+
+An eye rhyme is the reverse case: two words spelled alike that sound different. They rhyme on the page and fail the moment you read them aloud.
+
+English is full of them, and Wordle's answer list is no exception: EIGHT sits with LIGHT, WATCH with MATCH, and MOVER with LOVER.
+
+### Why Wordle and songwriters disagree
+
+Wordle is a spelling game. A green tile means the right letter in the right square, whatever it sounds like.
+
+A song is the opposite. A listener never sees the spelling, so only the sound counts.
+
+#### The same list, read two ways
+
+That split is the useful part. A set of perfect rhymes is a songwriter's raw material and, in Wordle, often a trap. An eye-rhyme family is a Wordle trap and useless in a lyric.
+
+## The Biggest Rhyme Sets in Wordle's Answer List
+
+Group every answer word by its rhyming sound and you get {R.sets} sets with two or more members. Here are the largest, with how many of each have been a Wordle answer so far.
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Words that rhyme</th><th>Size</th><th>Played</th></tr>
+    </thead>
+    <tbody>
+      {RHYME_SETS.slice(0, 12).map((s, i) => (
+        <tr>
+          <td>{i + 1}</td>
+          <td>{s.words.join(', ')}</td>
+          <td>{s.words.length}</td>
+          <td>{s.used.length}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### The -IDE set is the largest
+
+The single biggest rhyme set has {ide.words.length} words, and it is not the one most players would guess. It is the "-ide" sound: ABIDE, ASIDE, BRIDE, GUIDE, PRIDE, SLIDE, TRIED and the rest.
+
+It wins because it spans two spellings. Nine end in -IDE and eight in -IED, and the dictionary hears no difference.
+
+{ide.used.length} of the {ide.words.length} have been Wordle answers so far. That leaves {ide.unused.length} still unplayed: {ide.unused.join(', ')}.
+
+### Pairs are the most common size
+
+The long sets get the attention, but the typical rhyme set is small. {R.pairs} of the {R.sets} sets have exactly two members.
+
+For every word in a pair, its partner is the only rhyme it has in the whole list. Some are obvious, like ALTAR and ALTER. Others are hard to spot on the page, like BACON and TAKEN.
+
+### How often the answer has a rhyme
+
+Across {STATS.archiveSize.toLocaleString()} puzzles, {R.rhymedPuzzlesPct}% of answers had at least one perfect rhyme waiting in the answer list. Rhyming words are not rare in Wordle; they are the norm.
+
+That matters less than it sounds, as the next two sections show. A rhyme is a fact about sound, and Wordle only ever scores letters.
+
+## Words That Only Look Like They Rhyme
+
+Now flip the question. Take every group of answer words that share their last four letters, the classic Wordle trap shape, and ask whether they actually rhyme.
+
+There are {R.spellingFamilies} such families. **{R.eyeFamilies} of them, or {R.eyeFamiliesPct}%, contain at least one word that sounds different** from the rest.
+
+<figure>
+  <img src="/blog/eye-rhymes.svg" alt="Six Wordle word families that share their last four letters split by sound: -OUGH four ways, EIGHT apart from the -IGHT words, and -OWER, -ROWN, -ATCH and -OVER each split by pronunciation" width="800" height="444" loading="lazy" />
+  <figcaption>Filled words rhyme with each other. Each outlined group is a different sound hiding behind the same spelling.</figcaption>
+</figure>
+
+### -OUGH: five words, four sounds
+
+The -OUGH family is the famous one. ROUGH and TOUGH rhyme with each other. BOUGH rhymes with "cow", COUGH with "off", and DOUGH with "go".
+
+Five words, one spelling, four different endings. No other family in the answer list splits so many ways.
+
+> Wordle's -OUGH family holds five answer words — BOUGH, COUGH, DOUGH, ROUGH and TOUGH — and only ROUGH and TOUGH rhyme. The spelling is shared; the sound splits four ways.
+
+### EIGHT is not an -IGHT word
+
+-IGHT is the biggest trap family in Wordle: FIGHT, LIGHT, MIGHT, NIGHT, RIGHT, SIGHT, TIGHT, WIGHT and EIGHT. Eight of the nine rhyme.
+
+EIGHT is the odd one out. It is pronounced like ATE, which puts it in a different set entirely, alongside GREAT, PLATE and AWAIT.
+
+### The quieter splits
+
+Most eye rhymes are a single word breaking ranks. LOWER, MOWER, ROWER and SOWER rhyme; POWER, TOWER and COWER rhyme with each other instead.
+
+BROWN, CROWN, DROWN and FROWN rhyme, but GROWN goes with STONE. WATCH leaves the -ATCH family for BOTCH and NOTCH.
+
+#### The full list of split families
+
+Here are the largest families that split, and how they break apart. A slash separates the groups that rhyme with each other.
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Family</th><th>Splits into</th></tr>
+    </thead>
+    <tbody>
+      {EYE_RHYME_FAMILIES.slice(0, 14).map((f) => (
+        <tr>
+          <td>-{f.tail}</td>
+          <td>{f.sounds.map((g) => g.words.join(', ')).join(' / ')}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+## One Sound, Many Spellings
+
+Eye rhymes are the trap you can see. The opposite case is harder to spot: words that rhyme perfectly but share almost no letters.
+
+{R.crossSpelling} of the {R.sets} rhyme sets mix two or more spellings of the same sound.
+
+<figure>
+  <img src="/blog/one-sound-many-spellings.svg" alt="The Wordle answer words that rhyme with CHAIR grouped by spelling: -ARE, -AIR, -ERE, -EAR and -EIR" width="800" height="370" loading="lazy" />
+  <figcaption>Every word here rhymes, but Wordle scores letters, not sounds: CHAIR and THERE share just one square.</figcaption>
+</figure>
+
+### CHAIR, SHARE, SWEAR, THEIR, THERE
+
+The set that rhymes with CHAIR has {chair.words.length} words and five spellings: -ARE, -AIR, -ERE, -EAR and -EIR.
+
+To a listener they are interchangeable. To Wordle, CHAIR and SHARE agree on two squares, and CHAIR and THERE on just one.
+
+The word RHYME makes the same point about itself. It has {rhyme.words.length - 1} rhymes in the list: {rhyme.words.filter((w) => w !== 'RHYME').join(', ')}. CLIMB and THYME are spelled nothing like the rest.
+
+### Why "rhymes with" hints mislead
+
+Plenty of Wordle hint pages give clues in the form "rhymes with X". It sounds generous. It often is not.
+
+Tell a player the answer rhymes with "mime" and they reach for -IME words. When THYME was the answer, on September 14, 2022, that was exactly the wrong move: the right sound, the wrong spelling.
+
+### What to do with a sound clue
+
+Treat a rhyme hint as a list of spellings, not a pattern. For the "-ide" sound, test whether the word ends in -IDE or -IED before committing.
+
+When a hint names a sound, a guess that separates the spellings beats a guess that fits one of them. Our [daily Wordle hints](/wordle-hint-today/) stick to letter-level clues instead — first letter, vowels, repeated letters — because those map straight onto the board.
+
+## Rhyme Sets on the Wordle Board
+
+On the board, the rhyme sets that do share a spelling are where streaks go to die. They are the same groups we call [trap families](/hardest-wordle-answers/): five words that differ in one letter and a handful of guesses to find it.
+
+### A rhyme set is a trap family by another name
+
+When LIGHT, NIGHT, RIGHT, SIGHT and TIGHT all fit your board, you know four letters and still face a coin toss. Rhyme is not the cause, but it is a reliable signal.
+
+If the word you are circling has a long list of rhymes with the same spelling, slow down. Spend a guess eliminating starting letters instead of naming candidates one at a time.
+
+### Rhyming words that have not been played
+
+Here are the largest rhyme sets, twelve words or more, that still have unplayed members. The list updates with every new puzzle.
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Rhymes with</th><th>Never been the answer</th></tr>
+    </thead>
+    <tbody>
+      {bigUnused.map((s) => (
+        <tr>
+          <td>{s.used[0] ?? s.words[0]}</td>
+          <td>{s.unused.join(', ')}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Breaking a rhyme set in fewer guesses
+
+Use a guess that packs the candidate first letters. Against the -IGHT family, a word like FLINT or MERIT tests several starting letters at once.
+
+In hard mode that escape is closed. Every guess has to keep the letters you have already found, so against -IGHT you can only name candidates one at a time — which is why big rhyme sets end so many hard-mode streaks.
+
+The [Wordle Solver](/wordle-solver/) will list every word still in play if you would rather not do the elimination in your head.
+
+## Wordle Words With No Rhyme
+
+At the other end are the loners. {R.loners} words in the answer list have no perfect rhyme anywhere else in it.
+
+### MONTH, DEPTH and the usual suspects
+
+MONTH is one of the words usually cited as having no rhyme in English, and the answer list agrees. So do DEPTH, WIDTH and ANGST.
+
+They have rhymes in the wider language only in the loosest sense. Inside Wordle's five-letter list, nothing matches.
+
+### Why two-syllable words are lonely
+
+Most loners share a shape. {R.earlyStressLoners} of the {R.loners} are stressed before their final syllable, like OCEAN, WATER or TEMPO.
+
+For those words, a perfect rhyme has to match everything from the stressed vowel on — two syllables of sound, not one. Five letters rarely leave room for a match.
+
+### MUSIC and VOICE have nothing
+
+Some of the loneliest words are the ones songwriters reach for first. MUSIC, VOICE, PIANO and TEMPO have no rhyme in the answer list.
+
+CHOIR does better than you might expect. It has {choir.words.length - 1} rhymes, from BUYER and DRYER to FRIAR and PRIOR, spread across {choir.spellings.length} different spellings.
+
+## From Rhyme Set to Song
+
+Strip away the Wordle board and what is left is a hand-curated list of ordinary five-letter words, sorted by sound. That turns out to be a decent rhyming dictionary.
+
+### Why the answer list works for lyrics
+
+Wordle's answer list was built from common words; the obscure and the unpleasant were cut by hand. Rhymes drawn from it are words a listener knows on first hearing.
+
+The sets are also short enough to read in a glance. A rhyming dictionary that hands you 300 options is less useful than one that hands you {ide.words.length} good ones.
+
+### Build a verse from one set
+
+Pick one sound and stay inside it. Here is a four-line verse built only from the "-ide" set at the top of this page:
+
+{/* JSX, not a markdown blockquote: markdown joins the lines into one paragraph. */}
+<blockquote>
+  I tried to keep my pride aside,<br />
+  and let the streetlights be my guide;<br />
+  at every sign that said slow, I cried,<br />
+  then let the whole night slide.
+</blockquote>
+
+Every line ends on a word from the same rhyme set: ASIDE, GUIDE, CRIED, SLIDE. TRIED and PRIDE sit inside the lines.
+
+### Turn the verse into a track
+
+A verse on the page is half a song. To hear it, paste the lines into [an AI song generator like Tunora](https://tunora.io/), which turns lyrics into a finished song with vocals.
+
+Pick a genre and a mood, and you get a track in minutes rather than an afternoon at a keyboard. Try the same verse as a ballad and as pop-punk; a perfect rhyme set holds up in both, because the ear only ever hears the sound.
+
+#### Keep the rhymes perfect
+
+If a line sounds off when it is sung, check it against the eye-rhyme table above. ROUGH and DOUGH look like a couplet on paper; sung aloud, they fall apart.
+
+## Methodology
+
+**Pronunciations.** Every word in Wordle's 2,296-word answer pool was looked up in the CMU Pronouncing Dictionary (Copyright © 1993–2015 Carnegie Mellon University, BSD-style license). It records General American pronunciation, so some regional rhymes and near-rhymes will differ.
+
+**Rhyme test.** Two words rhyme when their sounds match from the last primary-stressed vowel to the end, the standard definition of a perfect rhyme. We used each word's first listed pronunciation; {R.heteronyms} words have a second pronunciation that rhymes differently, WOUND among them.
+
+**Coverage.** {R.keyed.toLocaleString()} of the 2,296 pool words have dictionary entries. The other {R.missing}, such as BLEAT and DUNCE, are left out of every figure rather than guessed.
+
+**Spelling families.** A family is any group of two or more answer words that share their last four letters. It splits when its members fall into more than one rhyme set.
+
+**Freshness.** The rhyme groups are fixed, because the answer pool is. Which words have been played comes from our daily archive of {STATS.archiveSize.toLocaleString()} puzzles and updates on every site build.

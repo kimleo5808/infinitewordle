@@ -10,6 +10,7 @@
 import answersData from '../data/wordle-answers.json';
 import poolData from '../data/answers.json';
 import validData from '../data/valid-guesses.json';
+import rhymeData from '../data/rhymes.json';
 
 export interface AnswerRow {
   n: number;
@@ -196,8 +197,135 @@ export const POOL_TRAITS = {
   unused: traits(UNUSED),
 };
 
+// ---------------------------------------------------------------------------
+// Rhymes. Keys come from the CMU Pronouncing Dictionary via
+// scripts/generate-rhymes.mjs; two pool words rhyme when their keys match.
+// The grouping is static (the pool is), the used/unused split is live.
+// ---------------------------------------------------------------------------
+
+const RHYME_KEY = rhymeData.keys as Record<string, string>;
+/** Pool words with a second pronunciation that rhymes differently (WOUND). */
+export const RHYME_ALT = rhymeData.alt as Record<string, string[]>;
+/** Pool words cmudict has no entry for — left out of every rhyme figure. */
+export const RHYME_MISSING = rhymeData.missing as string[];
+
+export interface RhymeSet {
+  /** ARPAbet phonemes of the rhyming part, e.g. "AY T". */
+  key: string;
+  words: string[];
+  used: string[];
+  unused: string[];
+  /** Distinct spellings of the last three letters — >1 means the set crosses
+   *  spellings, as -IGHT / -ITE do. */
+  spellings: string[];
+}
+
+const KEYED = POOL.filter((w) => RHYME_KEY[w]);
+
+function groupRhymes(): RhymeSet[] {
+  const by = new Map<string, string[]>();
+  for (const w of KEYED) {
+    const k = RHYME_KEY[w]!;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k)!.push(w);
+  }
+  return [...by.entries()]
+    .map(([key, words]) => {
+      const sorted = words.sort();
+      return {
+        key,
+        words: sorted,
+        used: sorted.filter((w) => usedSet.has(w)),
+        unused: sorted.filter((w) => !usedSet.has(w)),
+        spellings: [...new Set(sorted.map((w) => w.slice(-3)))].sort(),
+      };
+    })
+    .sort((a, b) => b.words.length - a.words.length || a.key.localeCompare(b.key));
+}
+
+const ALL_RHYME_GROUPS = groupRhymes();
+/** Perfect-rhyme sets in the answer pool (2+ words), largest first. */
+export const RHYME_SETS: RhymeSet[] = ALL_RHYME_GROUPS.filter((s) => s.words.length > 1);
+/** Pool words with a pronunciation but no rhyme anywhere else in the pool. */
+export const RHYME_LONERS: string[] = ALL_RHYME_GROUPS.filter((s) => s.words.length === 1)
+  .map((s) => s.words[0]!)
+  .sort();
+
+export interface SpellingFamily {
+  /** The shared last four letters, e.g. "OUGH". */
+  tail: string;
+  words: string[];
+  /** The family split by sound. One entry = a true rhyme family. */
+  sounds: { key: string; words: string[] }[];
+}
+
+/** Pool words that differ only in their first letter — the families that look
+ *  like rhymes on the page (and are Wordle's classic traps). */
+function groupSpellings(): SpellingFamily[] {
+  const by = new Map<string, string[]>();
+  for (const w of KEYED) {
+    const t = w.slice(1);
+    if (!by.has(t)) by.set(t, []);
+    by.get(t)!.push(w);
+  }
+  return [...by.entries()]
+    .filter(([, ws]) => ws.length > 1)
+    .map(([tail, ws]) => {
+      const sounds = new Map<string, string[]>();
+      for (const w of ws.sort()) {
+        const k = RHYME_KEY[w]!;
+        if (!sounds.has(k)) sounds.set(k, []);
+        sounds.get(k)!.push(w);
+      }
+      return {
+        tail,
+        words: ws,
+        sounds: [...sounds.entries()]
+          .map(([key, words]) => ({ key, words }))
+          .sort((a, b) => b.words.length - a.words.length),
+      };
+    })
+    .sort((a, b) => b.words.length - a.words.length || a.tail.localeCompare(b.tail));
+}
+
+export const SPELLING_FAMILIES: SpellingFamily[] = groupSpellings();
+/** Spelling families that don't all rhyme: eye rhymes. */
+export const EYE_RHYME_FAMILIES: SpellingFamily[] = SPELLING_FAMILIES.filter(
+  (f) => f.sounds.length > 1
+);
+
+const rhymedWords = RHYME_SETS.reduce((a, s) => a + s.words.length, 0);
+const VOWEL = /^(AA|AE|AH|AO|AW|AY|EH|ER|EY|IH|IY|OW|OY|UH|UW)$/;
+/** Loners whose rhyming part spans two or more vowels — stress lands before
+ *  the last syllable, so a rhyme would have to match most of the word. */
+const earlyStressLoners = RHYME_LONERS.filter(
+  (w) => RHYME_KEY[w]!.split(' ').filter((p) => VOWEL.test(p)).length >= 2
+).length;
+/** Puzzles whose answer had at least one perfect rhyme in the pool. */
+const rhymedSet = new Set(RHYME_SETS.flatMap((s) => s.words));
+const keyedPuzzles = ANSWERS.filter((r) => RHYME_KEY[r.w.toUpperCase()]);
+const rhymedPuzzles = keyedPuzzles.filter((r) => rhymedSet.has(r.w.toUpperCase())).length;
+
+export const RHYME_STATS = {
+  keyed: KEYED.length,
+  missing: RHYME_MISSING.length,
+  rhymed: rhymedWords,
+  rhymedPct: pct(rhymedWords, KEYED.length),
+  loners: RHYME_LONERS.length,
+  earlyStressLoners,
+  pairs: RHYME_SETS.filter((s) => s.words.length === 2).length,
+  heteronyms: Object.keys(RHYME_ALT).length,
+  sets: RHYME_SETS.length,
+  biggest: RHYME_SETS[0]!.words.length,
+  crossSpelling: RHYME_SETS.filter((s) => s.spellings.length > 1).length,
+  spellingFamilies: SPELLING_FAMILIES.length,
+  eyeFamilies: EYE_RHYME_FAMILIES.length,
+  eyeFamiliesPct: pct(EYE_RHYME_FAMILIES.length, SPELLING_FAMILIES.length),
+  rhymedPuzzlesPct: pct(rhymedPuzzles, keyedPuzzles.length),
+};
+
 const endings = letterFrequencyAt(4);
-const countOf = (table: { letter: string; count: number }[], letter: string) =>
+const countOf =(table: { letter: string; count: number }[], letter: string) =>
   table.find((x) => x.letter === letter)?.count ?? 0;
 
 /** Values post frontmatter can quote as {{key}} — STATS plus a few figures the
@@ -210,6 +338,14 @@ const FIGURES: Record<string, string | number | null> = {
   endT: countOf(endings, 'T'),
   endR: countOf(endings, 'R'),
   sOpens: countOf(letterFrequencyAt(0), 'S'),
+  rhymeKeyed: RHYME_STATS.keyed,
+  rhymedWords: RHYME_STATS.rhymed,
+  rhymedPct: RHYME_STATS.rhymedPct,
+  rhymeLoners: RHYME_STATS.loners,
+  rhymeSets: RHYME_STATS.sets,
+  biggestRhymeSet: RHYME_STATS.biggest,
+  eyeFamilies: RHYME_STATS.eyeFamilies,
+  spellingFamilies: RHYME_STATS.spellingFamilies,
 };
 
 /** Fill {{key}} placeholders in post frontmatter from FIGURES.

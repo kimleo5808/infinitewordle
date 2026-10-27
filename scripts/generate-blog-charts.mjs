@@ -478,6 +478,227 @@ function chartFirstVsLast() {
 }
 
 // ---------------------------------------------------------------------------
+// ===========================================================================
+// Rhymes (wordle-words-that-rhyme). Keys from src/data/rhymes.json — see
+// scripts/generate-rhymes.mjs. Same grouping as src/lib/blog-stats.ts.
+// ===========================================================================
+const RHYME_KEY = JSON.parse(readFileSync(join(ROOT, 'src/data/rhymes.json'), 'utf8')).keys;
+const rhymeGroups = (() => {
+  const by = new Map();
+  for (const w of POOL) {
+    const k = RHYME_KEY[w];
+    if (!k) continue;
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(w);
+  }
+  return [...by.entries()].map(([key, words]) => ({ key, words: words.sort() }));
+})();
+const rhymeSets = rhymeGroups.filter((g) => g.words.length > 1).sort((a, b) => b.words.length - a.words.length);
+const rhymeKeyed = rhymeGroups.reduce((a, g) => a + g.words.length, 0);
+const rhymedCount = rhymeSets.reduce((a, g) => a + g.words.length, 0);
+const spellingFamilies = (() => {
+  const by = new Map();
+  for (const w of POOL) {
+    if (!RHYME_KEY[w]) continue;
+    const t = w.slice(1);
+    if (!by.has(t)) by.set(t, []);
+    by.get(t).push(w);
+  }
+  return [...by.entries()]
+    .filter(([, ws]) => ws.length > 1)
+    .map(([tail, ws]) => {
+      const sounds = new Map();
+      for (const w of ws.sort()) {
+        const k = RHYME_KEY[w];
+        if (!sounds.has(k)) sounds.set(k, []);
+        sounds.get(k).push(w);
+      }
+      return { tail, sounds: [...sounds.values()].sort((a, b) => b.length - a.length) };
+    });
+})();
+const eyeFamilies = spellingFamilies.filter((f) => f.sounds.length > 1);
+
+/** A five-letter word as a row of small Wordle tiles. */
+function tileWord(x, y, word, { cell = 30, gap = 4, filled = true, opacity = 1 } = {}) {
+  let out = '';
+  [...word].forEach((L, i) => {
+    const cx = x + i * (cell + gap);
+    out += rect(cx, y, cell, cell, {
+      fill: filled ? C.green : 'none',
+      opacity: filled ? 0.9 * opacity : opacity,
+      rx: 3,
+      stroke: filled ? undefined : 'currentColor',
+      sw: 1.5,
+    });
+    out += text(cx + cell / 2, y + cell / 2 + cell * 0.18, L, {
+      size: Math.round(cell * 0.5),
+      weight: 700,
+      anchor: 'middle',
+      fill: filled ? '#ffffff' : 'currentColor',
+      opacity: filled ? 1 : 0.75 * opacity,
+    });
+  });
+  return out;
+}
+
+function coverRhymes() {
+  const w = 1200, h = 630;
+  // Labels sit above each row rather than beside it, so the tiles can use the
+  // full width and stay legible when the cover is shown at column width.
+  const cell = 36, gap = 4, wordGap = 28;
+  const wordW = 5 * cell + 4 * gap;
+  const rowW = 5 * wordW + 4 * wordGap;
+  const x0 = (w - rowW) / 2;
+  // Row 1 looks like one family; EIGHT is the odd one out by sound.
+  // Row 2 looks nothing alike; every word rhymes with row 1's LIGHT.
+  const looks = ['FIGHT', 'LIGHT', 'NIGHT', 'SIGHT', 'EIGHT'];
+  const sounds = ['QUITE', 'WHITE', 'WRITE', 'SPITE', 'TRITE'];
+  const y1 = 282, y2 = 432;
+
+  let rows = '';
+  looks.forEach((word, i) => {
+    const x = x0 + i * (wordW + wordGap);
+    const odd = word === 'EIGHT';
+    rows += tileWord(x, y1, word, { cell, gap, filled: !odd });
+    if (odd) rows += text(x + wordW / 2, y1 + cell + 26, 'doesn’t rhyme', { size: 16, anchor: 'middle', opacity: 0.6 });
+  });
+  sounds.forEach((word, i) => {
+    rows += tileWord(x0 + i * (wordW + wordGap), y2, word, { cell, gap });
+  });
+
+  const body = `
+  ${text(w / 2, 128, 'Which Wordle words rhyme?', { size: 56, weight: 600, anchor: 'middle' })}
+  ${text(w / 2, 176, `${rhymedCount.toLocaleString()} of ${rhymeKeyed.toLocaleString()} answer words have a perfect rhyme. ${eyeFamilies.length} look-alike families don’t.`, { size: 22, anchor: 'middle', opacity: 0.66 })}
+  ${text(x0, y1 - 18, 'LOOKS ALIKE', { size: 15, weight: 600, opacity: 0.55, ls: '0.08em' })}
+  ${text(x0, y2 - 18, 'SOUNDS ALIKE', { size: 15, weight: 600, opacity: 0.55, ls: '0.08em' })}
+  ${rows}
+  ${text(w / 2, 590, 'infinitewordle.net · rhymes checked against the CMU Pronouncing Dictionary', { size: 15, anchor: 'middle', opacity: 0.42 })}`;
+
+  return svg({
+    w, h,
+    title: 'Which Wordle words rhyme',
+    desc: 'Two rows of Wordle tiles. The first row, FIGHT, LIGHT, NIGHT, SIGHT and EIGHT, looks like one family, but EIGHT does not rhyme. The second row, QUITE, WHITE, WRITE, SPITE and TRITE, is spelled differently yet every word rhymes with LIGHT.',
+    body,
+  });
+}
+
+function chartRhymeSetSizes() {
+  const w = 800, h = 420;
+  const m = { t: 74, r: 24, b: 52, l: 44 };
+  const iw = w - m.l - m.r, ih = h - m.t - m.b;
+  const counts = new Map();
+  for (const s of rhymeSets) counts.set(s.words.length, (counts.get(s.words.length) ?? 0) + 1);
+  const maxSize = rhymeSets[0].words.length;
+  const sizes = Array.from({ length: maxSize - 1 }, (_, i) => i + 2);
+  const max = Math.max(...counts.values());
+  const bw = iw / sizes.length;
+
+  let bars = '';
+  sizes.forEach((size, i) => {
+    const n = counts.get(size) ?? 0;
+    const bh = (n / max) * ih;
+    const x = m.l + i * bw + bw * 0.15;
+    const bwid = bw * 0.7;
+    bars += rect(x, m.t + ih - bh, bwid, bh, { fill: C.accent, opacity: size === maxSize ? 1 : 0.75, rx: 2 });
+    bars += text(x + bwid / 2, m.t + ih + 18, String(size), { size: 11, anchor: 'middle', opacity: 0.6, mono: true });
+    if (n) bars += text(x + bwid / 2, m.t + ih - bh - 7, String(n), { size: 11, anchor: 'middle', weight: 600, opacity: 0.85 });
+  });
+
+  const top = rhymeSets[0];
+  const body = `
+  ${text(m.l, 26, 'How big are Wordle’s rhyme sets?', { size: 16, weight: 600 })}
+  ${text(m.l, 44, `${rhymeSets.length} sets of perfect rhymes in the answer pool · largest: ${top.words.slice(0, 4).join(', ')}… (${top.words.length})`, { size: 12, opacity: 0.55 })}
+  ${line(m.l, m.t + ih, m.l + iw, m.t + ih, { opacity: 0.25 })}
+  ${bars}
+  ${text(m.l + iw / 2, h - 12, 'Words in the rhyme set', { size: 12, anchor: 'middle', opacity: 0.55 })}`;
+
+  return svg({
+    w, h,
+    title: 'Sizes of rhyme sets among Wordle answer words',
+    desc: `Bar chart of how many perfect-rhyme sets of each size exist in the Wordle answer pool. Pairs are the most common size; the largest holds ${top.words.length} words.`,
+    body,
+  });
+}
+
+function chartEyeRhymes() {
+  const pick = ['OUGH', 'IGHT', 'OWER', 'ROWN', 'ATCH', 'OVER'];
+  const fams = pick.map((t) => eyeFamilies.find((f) => f.tail === t)).filter(Boolean);
+  const w = 800, rowH = 56, top = 78;
+  const h = top + fams.length * rowH + 30;
+  const labelW = 86, pillW = 66, pillH = 28, pillGap = 5, groupGap = 18;
+
+  let rows = '';
+  fams.forEach((f, r) => {
+    const y = top + r * rowH;
+    rows += text(24, y + pillH / 2 + 5, `-${f.tail}`, { size: 14, weight: 600, mono: true, opacity: 0.8 });
+    let x = 24 + labelW;
+    f.sounds.forEach((group, gi) => {
+      group.forEach((word) => {
+        rows += rect(x, y, pillW, pillH, {
+          fill: gi === 0 ? C.accent : 'none',
+          opacity: gi === 0 ? 0.85 : 1,
+          rx: 14,
+          stroke: gi === 0 ? undefined : 'currentColor',
+          sw: 1.25,
+        });
+        rows += text(x + pillW / 2, y + pillH / 2 + 4.5, word, {
+          size: 12, weight: 600, anchor: 'middle', mono: true,
+          fill: gi === 0 ? '#ffffff' : 'currentColor', opacity: gi === 0 ? 1 : 0.8,
+        });
+        x += pillW + pillGap;
+      });
+      x += groupGap - pillGap;
+    });
+  });
+
+  const body = `
+  ${text(24, 26, 'Same spelling, different sound', { size: 16, weight: 600 })}
+  ${text(24, 44, `Each row shares its last four letters. Gaps split it by sound — filled words rhyme with each other. ${eyeFamilies.length} of ${spellingFamilies.length} such families split.`, { size: 12, opacity: 0.55 })}
+  ${rows}`;
+
+  return svg({
+    w, h,
+    title: 'Eye rhymes in Wordle answer words',
+    desc: `Six families of Wordle answer words that share their last four letters but not their sound: -OUGH splits four ways (ROUGH and TOUGH, BOUGH, COUGH, DOUGH), EIGHT stands apart from the -IGHT words, and -OWER, -ROWN, -ATCH and -OVER each split by pronunciation.`,
+    body,
+  });
+}
+
+function chartOneSoundManySpellings() {
+  const set = rhymeSets.find((s) => s.key === 'EH R');
+  const bySpelling = new Map();
+  for (const word of set.words) {
+    const sp = word.slice(-3);
+    if (!bySpelling.has(sp)) bySpelling.set(sp, []);
+    bySpelling.get(sp).push(word);
+  }
+  const cols = [...bySpelling.entries()].sort((a, b) => b[1].length - a[1].length);
+  const w = 800, top = 96, lineH = 26;
+  const tallest = Math.max(...cols.map(([, ws]) => ws.length));
+  const h = top + tallest * lineH + 40;
+  const colW = (w - 48) / cols.length;
+
+  let body = `
+  ${text(24, 26, `One sound, ${['two', 'three', 'four', 'five', 'six', 'seven'][cols.length - 2] ?? cols.length} spellings`, { size: 16, weight: 600 })}
+  ${text(24, 44, `All ${set.words.length} words rhyme with CHAIR. Wordle, which scores letters, sees ${cols.length} different endings.`, { size: 12, opacity: 0.55 })}`;
+  cols.forEach(([sp, words], i) => {
+    const x = 24 + i * colW;
+    body += rect(x, 62, colW - 12, 26, { fill: C.accent, opacity: 0.12, rx: 4 });
+    body += text(x + 10, 80, `-${sp}`, { size: 13, weight: 600, mono: true, opacity: 0.85 });
+    body += text(x + colW - 22, 80, String(words.length), { size: 12, anchor: 'end', opacity: 0.5 });
+    words.forEach((word, j) => {
+      body += text(x + 10, top + 16 + j * lineH, word, { size: 14, mono: true, opacity: 0.85 });
+    });
+  });
+
+  return svg({
+    w, h,
+    title: 'One rhyme sound spelled five ways',
+    desc: `The ${set.words.length} Wordle answer words that rhyme with CHAIR, grouped by spelling: ${cols.map(([sp, ws]) => `-${sp} (${ws.join(', ')})`).join('; ')}.`,
+    body,
+  });
+}
+
 const charts = [
   ['wordle-answer-database-cover.svg', coverPoolDepletion()],
   ['pool-burndown.svg', chartPoolBurndown()],
@@ -487,6 +708,10 @@ const charts = [
   ['plural-funnel.svg', chartPluralFunnel()],
   ['ending-letters.svg', chartEndingLetters()],
   ['first-vs-last-letter.svg', chartFirstVsLast()],
+  ['wordle-words-that-rhyme-cover.svg', coverRhymes()],
+  ['rhyme-set-sizes.svg', chartRhymeSetSizes()],
+  ['eye-rhymes.svg', chartEyeRhymes()],
+  ['one-sound-many-spellings.svg', chartOneSoundManySpellings()],
 ];
 
 let bytes = 0;
