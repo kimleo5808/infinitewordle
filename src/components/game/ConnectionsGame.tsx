@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './connections.module.css';
-import { shuffledCards, LEVEL_LABELS, type Puzzle } from '../../lib/connections';
+import { shuffledCards, LEVEL_LABELS, type Puzzle } from '../../lib/connections-puzzle';
 
 export interface ConnectionsGameProps {
   /** The puzzle bank (past NYT puzzles used for unlimited play). */
