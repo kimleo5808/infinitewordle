@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T09:34:21.776Z",
+  "generatedAt": "2026-10-27T10:20:34.588Z",
   "poolSize": 2952,
   "letterFrequency": [
     {
@@ -145,6 +145,32 @@
   "meanEliminationPct": 99.47,
   "top10All": [
     {
+      "word": "PENALTIES",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "SECRETION",
+      "eliminationPct": 99.88,
+      "avgRemaining": 3.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
       "word": "REACTIONS",
       "eliminationPct": 99.88,
       "avgRemaining": 3.5,
@@ -159,33 +185,7 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "PENALTIES",
-      "eliminationPct": 99.88,
-      "avgRemaining": 3.5,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "I",
-        "N"
-      ],
-      "topLettersCount": 4,
-      "hasDuplicateLetter": true
-    },
-    {
       "word": "CENTURIES",
-      "eliminationPct": 99.88,
-      "avgRemaining": 3.5,
-      "topLettersCovered": [
-        "E",
-        "I",
-        "N",
-        "R"
-      ],
-      "topLettersCount": 4,
-      "hasDuplicateLetter": true
-    },
-    {
-      "word": "SECRETION",
       "eliminationPct": 99.88,
       "avgRemaining": 3.5,
       "topLettersCovered": [
@@ -211,6 +211,19 @@
       "hasDuplicateLetter": false
     },
     {
+      "word": "REALITIES",
+      "eliminationPct": 99.87,
+      "avgRemaining": 3.8,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": true
+    },
+    {
       "word": "COUNTRIES",
       "eliminationPct": 99.87,
       "avgRemaining": 3.8,
@@ -224,16 +237,17 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "SELECTION",
+      "word": "DURATIONS",
       "eliminationPct": 99.87,
-      "avgRemaining": 4,
+      "avgRemaining": 3.8,
       "topLettersCovered": [
-        "E",
+        "A",
         "I",
-        "N"
+        "N",
+        "R"
       ],
-      "topLettersCount": 3,
-      "hasDuplicateLetter": true
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
     },
     {
       "word": "RELATIONS",
@@ -250,31 +264,17 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "CREATIONS",
+      "word": "DOCTRINES",
       "eliminationPct": 99.87,
-      "avgRemaining": 4,
+      "avgRemaining": 3.9,
       "topLettersCovered": [
-        "A",
         "E",
         "I",
         "N",
         "R"
       ],
-      "topLettersCount": 5,
-      "hasDuplicateLetter": false
-    },
-    {
-      "word": "REALITIES",
-      "eliminationPct": 99.87,
-      "avgRemaining": 3.8,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "I",
-        "R"
-      ],
       "topLettersCount": 4,
-      "hasDuplicateLetter": true
+      "hasDuplicateLetter": false
     }
   ],
   "top10NoDuplicateLetters": [
@@ -319,23 +319,22 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "RELATIONS",
+      "word": "DURATIONS",
       "eliminationPct": 99.87,
-      "avgRemaining": 3.9,
+      "avgRemaining": 3.8,
       "topLettersCovered": [
         "A",
-        "E",
         "I",
         "N",
         "R"
       ],
-      "topLettersCount": 5,
+      "topLettersCount": 4,
       "hasDuplicateLetter": false
     },
     {
-      "word": "CREATIONS",
+      "word": "RELATIONS",
       "eliminationPct": 99.87,
-      "avgRemaining": 4,
+      "avgRemaining": 3.9,
       "topLettersCovered": [
         "A",
         "E",
@@ -360,22 +359,36 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "DURATIONS",
+      "word": "CREATIONS",
       "eliminationPct": 99.87,
-      "avgRemaining": 3.8,
+      "avgRemaining": 4,
       "topLettersCovered": [
         "A",
+        "E",
         "I",
         "N",
         "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "COASTLINE",
+      "eliminationPct": 99.86,
+      "avgRemaining": 4,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N"
       ],
       "topLettersCount": 4,
       "hasDuplicateLetter": false
     },
     {
-      "word": "PARTICLES",
+      "word": "FACTORIES",
       "eliminationPct": 99.86,
-      "avgRemaining": 4.2,
+      "avgRemaining": 4.1,
       "topLettersCovered": [
         "A",
         "E",
@@ -397,19 +410,6 @@
         "R"
       ],
       "topLettersCount": 5,
-      "hasDuplicateLetter": false
-    },
-    {
-      "word": "FACTORIES",
-      "eliminationPct": 99.86,
-      "avgRemaining": 4.1,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "I",
-        "R"
-      ],
-      "topLettersCount": 4,
       "hasDuplicateLetter": false
     }
   ]

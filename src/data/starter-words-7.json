@@ -1,65 +1,65 @@
 {
-  "generatedAt": "2026-06-17T02:00:57.019Z",
-  "poolSize": 2600,
+  "generatedAt": "2026-10-27T10:20:22.803Z",
+  "poolSize": 2596,
   "letterFrequency": [
     {
       "letter": "E",
-      "wordsContaining": 1708,
+      "wordsContaining": 1705,
       "pctOfAnswers": 65.7
     },
     {
       "letter": "R",
-      "wordsContaining": 1286,
+      "wordsContaining": 1285,
       "pctOfAnswers": 49.5
     },
     {
       "letter": "I",
-      "wordsContaining": 1257,
-      "pctOfAnswers": 48.3
+      "wordsContaining": 1256,
+      "pctOfAnswers": 48.4
     },
     {
       "letter": "A",
-      "wordsContaining": 1256,
+      "wordsContaining": 1253,
       "pctOfAnswers": 48.3
     },
     {
       "letter": "S",
-      "wordsContaining": 1231,
+      "wordsContaining": 1228,
       "pctOfAnswers": 47.3
     },
     {
       "letter": "N",
-      "wordsContaining": 1147,
+      "wordsContaining": 1146,
       "pctOfAnswers": 44.1
     },
     {
       "letter": "T",
-      "wordsContaining": 1004,
+      "wordsContaining": 1002,
       "pctOfAnswers": 38.6
     },
     {
       "letter": "O",
-      "wordsContaining": 885,
+      "wordsContaining": 883,
       "pctOfAnswers": 34
     },
     {
       "letter": "L",
-      "wordsContaining": 821,
+      "wordsContaining": 820,
       "pctOfAnswers": 31.6
     },
     {
       "letter": "D",
-      "wordsContaining": 678,
-      "pctOfAnswers": 26.1
+      "wordsContaining": 676,
+      "pctOfAnswers": 26
     },
     {
       "letter": "C",
-      "wordsContaining": 662,
+      "wordsContaining": 661,
       "pctOfAnswers": 25.5
     },
     {
       "letter": "G",
-      "wordsContaining": 588,
+      "wordsContaining": 587,
       "pctOfAnswers": 22.6
     },
     {
@@ -79,13 +79,13 @@
     },
     {
       "letter": "H",
-      "wordsContaining": 381,
-      "pctOfAnswers": 14.7
+      "wordsContaining": 379,
+      "pctOfAnswers": 14.6
     },
     {
       "letter": "B",
-      "wordsContaining": 306,
-      "pctOfAnswers": 11.8
+      "wordsContaining": 303,
+      "pctOfAnswers": 11.7
     },
     {
       "letter": "Y",
@@ -199,22 +199,9 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "DETAILS",
-      "eliminationPct": 99.53,
-      "avgRemaining": 12.3,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "I",
-        "S"
-      ],
-      "topLettersCount": 4,
-      "hasDuplicateLetter": false
-    },
-    {
       "word": "PIRATES",
       "eliminationPct": 99.53,
-      "avgRemaining": 12.3,
+      "avgRemaining": 12.2,
       "topLettersCovered": [
         "A",
         "E",
@@ -226,9 +213,35 @@
       "hasDuplicateLetter": false
     },
     {
+      "word": "DETAILS",
+      "eliminationPct": 99.52,
+      "avgRemaining": 12.3,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "S"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
       "word": "SENATOR",
       "eliminationPct": 99.52,
-      "avgRemaining": 12.5,
+      "avgRemaining": 12.4,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "R",
+        "S"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SCARLET",
+      "eliminationPct": 99.47,
+      "avgRemaining": 13.6,
       "topLettersCovered": [
         "A",
         "E",
@@ -255,19 +268,6 @@
       "word": "DANCERS",
       "eliminationPct": 99.47,
       "avgRemaining": 13.8,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "R",
-        "S"
-      ],
-      "topLettersCount": 4,
-      "hasDuplicateLetter": false
-    },
-    {
-      "word": "SCARLET",
-      "eliminationPct": 99.47,
-      "avgRemaining": 13.7,
       "topLettersCovered": [
         "A",
         "E",
@@ -334,22 +334,9 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "DETAILS",
-      "eliminationPct": 99.53,
-      "avgRemaining": 12.3,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "I",
-        "S"
-      ],
-      "topLettersCount": 4,
-      "hasDuplicateLetter": false
-    },
-    {
       "word": "PIRATES",
       "eliminationPct": 99.53,
-      "avgRemaining": 12.3,
+      "avgRemaining": 12.2,
       "topLettersCovered": [
         "A",
         "E",
@@ -361,9 +348,35 @@
       "hasDuplicateLetter": false
     },
     {
+      "word": "DETAILS",
+      "eliminationPct": 99.52,
+      "avgRemaining": 12.3,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "S"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
       "word": "SENATOR",
       "eliminationPct": 99.52,
-      "avgRemaining": 12.5,
+      "avgRemaining": 12.4,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "R",
+        "S"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "SCARLET",
+      "eliminationPct": 99.47,
+      "avgRemaining": 13.6,
       "topLettersCovered": [
         "A",
         "E",
@@ -387,22 +400,9 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "SCARLET",
-      "eliminationPct": 99.47,
-      "avgRemaining": 13.7,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "R",
-        "S"
-      ],
-      "topLettersCount": 4,
-      "hasDuplicateLetter": false
-    },
-    {
       "word": "ROASTED",
       "eliminationPct": 99.47,
-      "avgRemaining": 13.7,
+      "avgRemaining": 13.8,
       "topLettersCovered": [
         "A",
         "E",

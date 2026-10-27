@@ -1,115 +1,115 @@
 {
-  "generatedAt": "2026-06-17T01:37:13.784Z",
-  "poolSize": 2315,
+  "generatedAt": "2026-10-27T10:20:17.747Z",
+  "poolSize": 2296,
   "letterFrequency": [
     {
       "letter": "E",
-      "wordsContaining": 1056,
-      "pctOfAnswers": 45.6
+      "wordsContaining": 1049,
+      "pctOfAnswers": 45.7
     },
     {
       "letter": "A",
-      "wordsContaining": 909,
+      "wordsContaining": 903,
       "pctOfAnswers": 39.3
     },
     {
       "letter": "R",
-      "wordsContaining": 837,
-      "pctOfAnswers": 36.2
+      "wordsContaining": 830,
+      "pctOfAnswers": 36.1
     },
     {
       "letter": "O",
-      "wordsContaining": 673,
-      "pctOfAnswers": 29.1
+      "wordsContaining": 670,
+      "pctOfAnswers": 29.2
     },
     {
       "letter": "T",
-      "wordsContaining": 667,
-      "pctOfAnswers": 28.8
+      "wordsContaining": 666,
+      "pctOfAnswers": 29
     },
     {
       "letter": "L",
-      "wordsContaining": 648,
-      "pctOfAnswers": 28
+      "wordsContaining": 646,
+      "pctOfAnswers": 28.1
     },
     {
       "letter": "I",
-      "wordsContaining": 647,
-      "pctOfAnswers": 27.9
+      "wordsContaining": 644,
+      "pctOfAnswers": 28
     },
     {
       "letter": "S",
-      "wordsContaining": 618,
-      "pctOfAnswers": 26.7
+      "wordsContaining": 610,
+      "pctOfAnswers": 26.6
     },
     {
       "letter": "N",
-      "wordsContaining": 550,
-      "pctOfAnswers": 23.8
+      "wordsContaining": 543,
+      "pctOfAnswers": 23.6
     },
     {
       "letter": "U",
-      "wordsContaining": 457,
-      "pctOfAnswers": 19.7
+      "wordsContaining": 451,
+      "pctOfAnswers": 19.6
     },
     {
       "letter": "C",
-      "wordsContaining": 448,
+      "wordsContaining": 445,
       "pctOfAnswers": 19.4
     },
     {
       "letter": "Y",
-      "wordsContaining": 417,
-      "pctOfAnswers": 18
+      "wordsContaining": 412,
+      "pctOfAnswers": 17.9
     },
     {
       "letter": "H",
-      "wordsContaining": 379,
-      "pctOfAnswers": 16.4
+      "wordsContaining": 374,
+      "pctOfAnswers": 16.3
     },
     {
       "letter": "D",
-      "wordsContaining": 370,
+      "wordsContaining": 368,
       "pctOfAnswers": 16
     },
     {
       "letter": "P",
-      "wordsContaining": 346,
-      "pctOfAnswers": 14.9
+      "wordsContaining": 340,
+      "pctOfAnswers": 14.8
     },
     {
       "letter": "G",
-      "wordsContaining": 300,
+      "wordsContaining": 298,
       "pctOfAnswers": 13
     },
     {
       "letter": "M",
-      "wordsContaining": 298,
-      "pctOfAnswers": 12.9
+      "wordsContaining": 293,
+      "pctOfAnswers": 12.8
     },
     {
       "letter": "B",
-      "wordsContaining": 267,
-      "pctOfAnswers": 11.5
+      "wordsContaining": 266,
+      "pctOfAnswers": 11.6
     },
     {
       "letter": "F",
-      "wordsContaining": 207,
-      "pctOfAnswers": 8.9
+      "wordsContaining": 206,
+      "pctOfAnswers": 9
     },
     {
       "letter": "K",
-      "wordsContaining": 202,
+      "wordsContaining": 199,
       "pctOfAnswers": 8.7
     },
     {
       "letter": "W",
-      "wordsContaining": 194,
+      "wordsContaining": 192,
       "pctOfAnswers": 8.4
     },
     {
       "letter": "V",
-      "wordsContaining": 149,
+      "wordsContaining": 148,
       "pctOfAnswers": 6.4
     },
     {
@@ -124,8 +124,8 @@
     },
     {
       "letter": "Q",
-      "wordsContaining": 29,
-      "pctOfAnswers": 1.3
+      "wordsContaining": 28,
+      "pctOfAnswers": 1.2
     },
     {
       "letter": "J",
@@ -140,26 +140,14 @@
     "O",
     "T"
   ],
-  "topCoveragePct": 91.6,
+  "topCoveragePct": 91.7,
   "avgTopLettersPerAnswer": 1.79,
-  "meanEliminationPct": 90.64,
+  "meanEliminationPct": 90.66,
   "top10All": [
     {
       "word": "RAISE",
       "eliminationPct": 97.36,
-      "avgRemaining": 61,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "R"
-      ],
-      "topLettersCount": 3,
-      "hasDuplicateLetter": false
-    },
-    {
-      "word": "ARISE",
-      "eliminationPct": 97.25,
-      "avgRemaining": 63.7,
+      "avgRemaining": 60.5,
       "topLettersCovered": [
         "A",
         "E",
@@ -170,8 +158,8 @@
     },
     {
       "word": "IRATE",
-      "eliminationPct": 97.24,
-      "avgRemaining": 63.8,
+      "eliminationPct": 97.27,
+      "avgRemaining": 62.6,
       "topLettersCovered": [
         "A",
         "E",
@@ -182,9 +170,21 @@
       "hasDuplicateLetter": false
     },
     {
+      "word": "ARISE",
+      "eliminationPct": 97.24,
+      "avgRemaining": 63.3,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "R"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
       "word": "AROSE",
-      "eliminationPct": 97.15,
-      "avgRemaining": 66,
+      "eliminationPct": 97.14,
+      "avgRemaining": 65.6,
       "topLettersCovered": [
         "A",
         "E",
@@ -196,8 +196,8 @@
     },
     {
       "word": "ALTER",
-      "eliminationPct": 96.98,
-      "avgRemaining": 70,
+      "eliminationPct": 97.01,
+      "avgRemaining": 68.7,
       "topLettersCovered": [
         "A",
         "E",
@@ -209,8 +209,8 @@
     },
     {
       "word": "LATER",
-      "eliminationPct": 96.97,
-      "avgRemaining": 70.2,
+      "eliminationPct": 96.99,
+      "avgRemaining": 69,
       "topLettersCovered": [
         "A",
         "E",
@@ -222,8 +222,8 @@
     },
     {
       "word": "SANER",
-      "eliminationPct": 96.97,
-      "avgRemaining": 70.1,
+      "eliminationPct": 96.96,
+      "avgRemaining": 69.8,
       "topLettersCovered": [
         "A",
         "E",
@@ -233,21 +233,9 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "SNARE",
-      "eliminationPct": 96.93,
-      "avgRemaining": 71.1,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "R"
-      ],
-      "topLettersCount": 3,
-      "hasDuplicateLetter": false
-    },
-    {
-      "word": "STARE",
-      "eliminationPct": 96.92,
-      "avgRemaining": 71.3,
+      "word": "ALERT",
+      "eliminationPct": 96.94,
+      "avgRemaining": 70.4,
       "topLettersCovered": [
         "A",
         "E",
@@ -258,9 +246,21 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "ALERT",
-      "eliminationPct": 96.91,
-      "avgRemaining": 71.6,
+      "word": "SLATE",
+      "eliminationPct": 96.93,
+      "avgRemaining": 70.6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "STARE",
+      "eliminationPct": 96.92,
+      "avgRemaining": 70.6,
       "topLettersCovered": [
         "A",
         "E",
@@ -275,19 +275,7 @@
     {
       "word": "RAISE",
       "eliminationPct": 97.36,
-      "avgRemaining": 61,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "R"
-      ],
-      "topLettersCount": 3,
-      "hasDuplicateLetter": false
-    },
-    {
-      "word": "ARISE",
-      "eliminationPct": 97.25,
-      "avgRemaining": 63.7,
+      "avgRemaining": 60.5,
       "topLettersCovered": [
         "A",
         "E",
@@ -298,8 +286,8 @@
     },
     {
       "word": "IRATE",
-      "eliminationPct": 97.24,
-      "avgRemaining": 63.8,
+      "eliminationPct": 97.27,
+      "avgRemaining": 62.6,
       "topLettersCovered": [
         "A",
         "E",
@@ -310,9 +298,21 @@
       "hasDuplicateLetter": false
     },
     {
+      "word": "ARISE",
+      "eliminationPct": 97.24,
+      "avgRemaining": 63.3,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "R"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
       "word": "AROSE",
-      "eliminationPct": 97.15,
-      "avgRemaining": 66,
+      "eliminationPct": 97.14,
+      "avgRemaining": 65.6,
       "topLettersCovered": [
         "A",
         "E",
@@ -324,8 +324,8 @@
     },
     {
       "word": "ALTER",
-      "eliminationPct": 96.98,
-      "avgRemaining": 70,
+      "eliminationPct": 97.01,
+      "avgRemaining": 68.7,
       "topLettersCovered": [
         "A",
         "E",
@@ -337,8 +337,8 @@
     },
     {
       "word": "LATER",
-      "eliminationPct": 96.97,
-      "avgRemaining": 70.2,
+      "eliminationPct": 96.99,
+      "avgRemaining": 69,
       "topLettersCovered": [
         "A",
         "E",
@@ -350,8 +350,8 @@
     },
     {
       "word": "SANER",
-      "eliminationPct": 96.97,
-      "avgRemaining": 70.1,
+      "eliminationPct": 96.96,
+      "avgRemaining": 69.8,
       "topLettersCovered": [
         "A",
         "E",
@@ -361,21 +361,9 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "SNARE",
-      "eliminationPct": 96.93,
-      "avgRemaining": 71.1,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "R"
-      ],
-      "topLettersCount": 3,
-      "hasDuplicateLetter": false
-    },
-    {
-      "word": "STARE",
-      "eliminationPct": 96.92,
-      "avgRemaining": 71.3,
+      "word": "ALERT",
+      "eliminationPct": 96.94,
+      "avgRemaining": 70.4,
       "topLettersCovered": [
         "A",
         "E",
@@ -386,9 +374,21 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "ALERT",
-      "eliminationPct": 96.91,
-      "avgRemaining": 71.6,
+      "word": "SLATE",
+      "eliminationPct": 96.93,
+      "avgRemaining": 70.6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "STARE",
+      "eliminationPct": 96.92,
+      "avgRemaining": 70.6,
       "topLettersCovered": [
         "A",
         "E",

@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import starterData from '../../data/starter-words.json';
 
 const title = 'How to Play Wordle — Complete Rules and Strategy Guide';
 const description =
@@ -10,6 +11,9 @@ const keywords =
   'how to play wordle, wordle rules, wordle strategy, best wordle starter words, wordle tips, wordle guide, wordle for beginners';
 
 const siteUrl = 'https://infinitewordle.net';
+
+const [bestStarter, ...nextStarters] = starterData.top10NoDuplicateLetters;
+const runnersUp = nextStarters.slice(0, 3).map((w) => w.word);
 
 const faqs = [
   {
@@ -26,7 +30,7 @@ const faqs = [
   },
   {
     q: 'What is the best starter word?',
-    a: 'On our 2,315-word answer pool, RAISE eliminates the most possibilities on average (97.36%). ARISE, IRATE, AROSE, and SLATE are all within a fraction of a percentage point. The full ranking is on the Infinite Wordle homepage.',
+    a: `On our ${starterData.poolSize.toLocaleString('en-US')}-word answer pool, ${bestStarter!.word} eliminates the most possibilities on average (${bestStarter!.eliminationPct.toFixed(2)}%). ${runnersUp.slice(0, -1).join(', ')} and ${runnersUp.at(-1)} are all within a fraction of a percentage point. The full ranking is on the Infinite Wordle homepage.`,
   },
   {
     q: 'Should I always guess a real, unique word?',

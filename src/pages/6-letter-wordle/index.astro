@@ -21,6 +21,15 @@ const meanElim = starterData.meanEliminationPct;
 const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
 const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
 
+// The leader and its letters come from the ranking, so the prose cannot fall
+// behind it when the answer pool or the analysis changes.
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const best = top10[0]!;
+const bestCovers = `${best.topLettersCovered.length === topLetters.length ? 'all five' : NUMBER_WORDS[best.topLettersCovered.length]} of the five most frequent letters (${list(best.topLettersCovered)})`;
+const allHaveS = top10.every((w) => w.word.includes('S'));
+
 const howToSteps = [
   {
     name: 'Type a six-letter starter word',
@@ -63,7 +72,7 @@ const faqs = [
   },
   {
     q: 'What is a good six-letter starting word?',
-    a: 'Our analysis ranks SATIRE first because it covers five of the most frequent letters (A, E, I, R, S) with no repeats. SLATER, TRADES, and RAISED are also near-optimal. See the data-backed table above for the full top 10.',
+    a: `Our analysis ranks ${best.word} first: it covers ${bestCovers} with no repeats and leaves the fewest answers on average. ${list(top10.slice(1, 4).map((w) => w.word))} are also near-optimal. See the data-backed table above for the full top 10.`,
   },
   {
     q: 'Can I play 6 Letter Wordle on mobile?',
@@ -331,12 +340,12 @@ const breadcrumbSchema = {
         </div>
 
         <p>
-          <strong>SATIRE</strong> tops the ranking because it covers all five of
-          the most frequent letters (A, E, I, R, S) without repeating any. Notice
-          that every word in the top 10 contains S — six-letter answers very
-          often end in S, whether as a plural or a verb form. The lesson holds
-          across the board: open with six different letters, weight toward
-          vowels, and avoid any opener that wastes a slot on a repeated letter.
+          <strong>{best.word}</strong> tops the ranking: it covers {bestCovers}
+          without repeating any, and leaves the fewest answers on average.
+          {allHaveS && 'Notice that every word in the top 10 contains S — six-letter answers very often end in S, whether as a plural or a verb form. '}
+          The lesson holds across the board: open with six different letters,
+          weight toward vowels, and avoid any opener that wastes a slot on a
+          repeated letter.
         </p>
         <p class="method">
           📝 Method: for each candidate we computed the average number of answers

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T07:15:22.561Z",
+  "generatedAt": "2026-10-27T10:20:28.054Z",
   "poolSize": 2955,
   "letterFrequency": [
     {
@@ -185,20 +185,6 @@
       "hasDuplicateLetter": false
     },
     {
-      "word": "TRAINEES",
-      "eliminationPct": 99.78,
-      "avgRemaining": 6.5,
-      "topLettersCovered": [
-        "A",
-        "E",
-        "I",
-        "N",
-        "R"
-      ],
-      "topLettersCount": 5,
-      "hasDuplicateLetter": true
-    },
-    {
       "word": "CANISTER",
       "eliminationPct": 99.78,
       "avgRemaining": 6.4,
@@ -211,6 +197,20 @@
       ],
       "topLettersCount": 5,
       "hasDuplicateLetter": false
+    },
+    {
+      "word": "TRAINEES",
+      "eliminationPct": 99.78,
+      "avgRemaining": 6.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": true
     },
     {
       "word": "CURTAINS",
