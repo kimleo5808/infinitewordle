@@ -1,7 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { STATS, fillStats, HOMOPHONE_PAIRS, HOMOPHONE_CLASSIFIED } from './blog-stats';
+import {
+  STATS,
+  fillStats,
+  HOMOPHONE_PAIRS,
+  HOMOPHONE_CLASSIFIED,
+  SILENT_FAMILIES,
+} from './blog-stats';
 
 describe('fillStats', () => {
   it('fills placeholders with formatted live figures', () => {
@@ -41,5 +47,24 @@ describe('homophones', () => {
     const ids = HOMOPHONE_PAIRS.map((p) => p.words.join('/'));
     expect(ids).toContain('BRAKE/BREAK');
     expect(ids).not.toContain('FREED/FRIED');
+  });
+});
+
+describe('silent letters', () => {
+  const inFamily = (letter: string, w: string) =>
+    SILENT_FAMILIES.find((f) => f.letter === letter)?.words.includes(w) ?? false;
+
+  it('finds silent letters the dictionary confirms', () => {
+    expect(inFamily('K', 'KNACK')).toBe(true); // silent K beside a spoken CK
+    expect(inFamily('W', 'SWORD')).toBe(true);
+    expect(inFamily('U', 'GUIDE')).toBe(true);
+    expect(inFamily('H', 'GHOST')).toBe(true);
+  });
+
+  it('leaves out letters that are said, or changed rather than dropped', () => {
+    const all = new Set(SILENT_FAMILIES.flatMap((f) => f.words));
+    // ARGUE's U is "yoo"; SEGUE's is the "w" in "seg-way"; RATIO's T is "sh";
+    // many people say OFTEN's T; ROUGH's GH is an F.
+    for (const w of ['ARGUE', 'SEGUE', 'RATIO', 'OFTEN', 'ROUGH']) expect(all.has(w)).toBe(false);
   });
 });

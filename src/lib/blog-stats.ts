@@ -12,6 +12,7 @@ import poolData from '../data/answers.json';
 import validData from '../data/valid-guesses.json';
 import rhymeData from '../data/rhymes.json';
 import pronData from '../data/pronunciations.json';
+import silentData from '../data/silent-letters.json';
 
 export interface AnswerRow {
   n: number;
@@ -427,6 +428,50 @@ export const HOMOPHONE_STATS = {
   puzzlesPct: pct(ANSWERS.filter((r) => homophoneWords.has(r.w.toUpperCase())).length, ANSWERS.length),
 };
 
+// ---------------------------------------------------------------------------
+// Silent letters and other spelling/sound mismatches. The silent-letter rules
+// live in scripts/generate-pronunciations.mjs (so the charts share them);
+// which of those words have been played is worked out here, live.
+// ---------------------------------------------------------------------------
+
+const PRON_VARIANTS = pronData.variants as Record<string, string[]>;
+const phones = (w: string) => PRON[w]!.split(' ');
+
+export interface SilentFamily {
+  /** The silent letter(s). */
+  letter: string;
+  /** Where it hides, e.g. "K before N". */
+  pattern: string;
+  words: string[];
+  used: string[];
+}
+
+export const SILENT_FAMILIES: SilentFamily[] = (
+  silentData.families as Omit<SilentFamily, 'used'>[]
+).map((f) => ({ ...f, used: f.words.filter((w) => usedSet.has(w)) }));
+
+const silentWords = new Set(SILENT_FAMILIES.flatMap((f) => f.words));
+/** Pool words whose first letter is silent: the first sound you hear is not
+ *  the letter in square 1. */
+export const SILENT_START = silentData.silentStart as string[];
+
+/** Sounds per word: how many phonemes each answer word is pronounced with. */
+export const SOUND_COUNTS: Record<number, string[]> = {};
+for (const w of KEYED) (SOUND_COUNTS[phones(w).length] ??= []).push(w);
+
+export const SILENT_STATS = {
+  words: silentWords.size,
+  used: [...silentWords].filter((w) => usedSet.has(w)).length,
+  families: SILENT_FAMILIES.length,
+  silentStart: SILENT_START.length,
+  /** Puzzles whose answer has at least one silent consonant (or U). */
+  puzzlesPct: pct(ANSWERS.filter((r) => silentWords.has(r.w.toUpperCase())).length, ANSWERS.length),
+  /** Answer words cmudict lists more than one way to say. */
+  multiPron: Object.keys(PRON_VARIANTS).length,
+  fewestSounds: Math.min(...Object.keys(SOUND_COUNTS).map(Number)),
+  mostSounds: Math.max(...Object.keys(SOUND_COUNTS).map(Number)),
+};
+
 const endings = letterFrequencyAt(4);
 const countOf = (table: { letter: string; count: number }[], letter: string) =>
   table.find((x) => x.letter === letter)?.count ?? 0;
@@ -453,6 +498,10 @@ const FIGURES: Record<string, string | number | null> = {
   homophoneBothPlayed: HOMOPHONE_STATS.bothPlayed,
   homophoneUniversal: HOMOPHONE_STATS.universal,
   homophoneAccent: HOMOPHONE_STATS.accent,
+  silentWords: SILENT_STATS.words,
+  silentFamilies: SILENT_STATS.families,
+  multiPron: SILENT_STATS.multiPron,
+  silentStart: SILENT_STATS.silentStart,
 };
 
 /** Fill {{key}} placeholders in post frontmatter from FIGURES.

@@ -882,6 +882,157 @@ function chartHomophoneSquares() {
   });
 }
 
+// ===========================================================================
+// Silent letters (wordle-silent-letters). Families come from
+// src/data/silent-letters.json — the rules live in generate-pronunciations.mjs.
+// ===========================================================================
+const SILENT = JSON.parse(readFileSync(join(ROOT, 'src/data/silent-letters.json'), 'utf8'));
+const silentWordCount = new Set(SILENT.families.flatMap((f) => f.words)).size;
+
+/** A word as tiles, with the silent squares drawn as faint dashed outlines. */
+function tileSilent(x, y, word, silent, cell) {
+  const gap = Math.round(cell * 0.12);
+  let out = '';
+  [...word].forEach((L, i) => {
+    const cx = x + i * (cell + gap);
+    const quiet = silent.includes(i);
+    out += quiet
+      ? `<rect x="${cx}" y="${y}" width="${cell}" height="${cell}" rx="4" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5" opacity="0.45"/>`
+      : rect(cx, y, cell, cell, { fill: C.green, opacity: 0.9, rx: 4 });
+    out += text(cx + cell / 2, y + cell / 2 + cell * 0.18, L, {
+      size: Math.round(cell * 0.5), weight: 700, anchor: 'middle',
+      fill: quiet ? 'currentColor' : '#ffffff', opacity: quiet ? 0.3 : 1,
+    });
+  });
+  return out;
+}
+
+function coverSilent() {
+  const w = 1200, h = 630, cell = 60;
+  const wordW = 5 * cell + 4 * Math.round(cell * 0.12);
+  const rows = [['KNIFE', [0]], ['WRIST', [0]], ['LIGHT', [2, 3]]];
+  let body = `
+  ${text(w / 2, 120, 'Letters you never hear', { size: 56, weight: 600, anchor: 'middle' })}
+  ${text(w / 2, 168, `${silentWordCount} Wordle answer words carry a silent letter. Dashed squares are the ones you don’t say.`, { size: 22, anchor: 'middle', opacity: 0.66 })}`;
+  rows.forEach(([word, silent], r) => {
+    body += tileSilent((w - wordW) / 2, 212 + r * (cell + 22), word, silent, cell);
+  });
+  body += text(w / 2, 590, 'infinitewordle.net · checked against the CMU Pronouncing Dictionary', { size: 15, anchor: 'middle', opacity: 0.42 });
+  return svg({
+    w, h,
+    title: 'Silent letters in Wordle answers',
+    desc: 'Three Wordle words as tiles with their silent letters drawn as faint dashed squares: the K in KNIFE, the W in WRIST, and the GH in LIGHT.',
+    body,
+  });
+}
+
+function chartSilentFamilies() {
+  const fams = SILENT.families;
+  const used = new Set(ANSWERS.map((r) => r.w.toUpperCase()));
+  const w = 800, rowH = 30, top = 72;
+  const h = top + fams.length * rowH + 30;
+  const labelW = 46, x0 = 24 + labelW, maxW = 400;
+  const max = Math.max(...fams.map((f) => f.words.length));
+  let body = `
+  ${text(24, 26, 'Silent letters in Wordle’s answer list', { size: 16, weight: 600 })}
+  ${text(24, 44, `${silentWordCount} words across ${fams.length} silent letters · darker part: already been the answer`, { size: 12, opacity: 0.55 })}`;
+  fams.forEach((f, i) => {
+    const y = top + i * rowH;
+    const total = (f.words.length / max) * maxW;
+    const played = (f.words.filter((x) => used.has(x)).length / max) * maxW;
+    body += text(24, y + 15, f.letter, { size: 14, weight: 700, mono: true, opacity: 0.85 });
+    body += rect(x0, y + 3, total, 18, { fill: C.accent, opacity: 0.3, rx: 2 });
+    body += rect(x0, y + 3, played, 18, { fill: C.accent, opacity: 0.9, rx: 2 });
+    body += text(x0 + total + 8, y + 16, `${f.words.length}  ·  ${f.pattern}`, { size: 12, opacity: 0.65 });
+  });
+  return svg({
+    w, h,
+    title: 'Silent letters among Wordle answer words, by letter',
+    desc: `Horizontal bar chart of silent-letter words in the Wordle answer list by silent letter: ${fams.map((f) => `${f.letter}, ${f.words.length} words`).join('; ')}.`,
+    body,
+  });
+}
+
+function chartSilentStart() {
+  // What you hear first, and the spellings that hide behind it.
+  const groups = [
+    ['N', [['KN', /^KN/], ['GN', /^GN/]]],
+    ['R', [['WR', /^WR/], ['RH', /^RH/]]],
+    ['G', [['GH', /^GH/]]],
+    ['S', [['PS', /^PS/]]],
+    ['H', [['WH', /^WHO/]]],
+    ['a vowel', [['H', /^H/]]],
+  ];
+  const w = 800, rowH = 44, top = 92;
+  const rows = groups.flatMap(([sound, spellings]) =>
+    spellings.map(([sp, re]) => ({ sound, sp, words: SILENT.silentStart.filter((x) => re.test(x)) }))
+  ).filter((r) => r.words.length);
+  const h = top + rows.length * rowH + 20;
+  let body = `
+  ${text(24, 26, 'The first sound isn’t the first letter', { size: 16, weight: 600 })}
+  ${text(24, 44, `${SILENT.silentStart.length} answer words start with a silent letter. If your board points at the sound, try the spelling.`, { size: 12, opacity: 0.55 })}
+  ${text(24, 74, 'YOU HEAR', { size: 11, weight: 600, opacity: 0.5, ls: '0.08em' })}
+  ${text(130, 74, 'SQUARE 1 MAY BE', { size: 11, weight: 600, opacity: 0.5, ls: '0.08em' })}
+  ${text(280, 74, 'WORDS', { size: 11, weight: 600, opacity: 0.5, ls: '0.08em' })}`;
+  let prevSound = null;
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    body += line(24, y - 4, w - 24, y - 4, { opacity: r.sound === prevSound ? 0.06 : 0.18 });
+    if (r.sound !== prevSound) body += text(24, y + 22, r.sound === 'a vowel' ? 'a vowel' : `“${r.sound}…”`, { size: 15, weight: 600, opacity: 0.85 });
+    prevSound = r.sound;
+    body += rect(130, y + 5, 52, 26, { fill: C.accent, opacity: 0.15, rx: 4 });
+    body += text(156, y + 23, r.sp, { size: 14, weight: 700, mono: true, anchor: 'middle', opacity: 0.9 });
+    const shown = r.words.slice(0, 7).join('  ');
+    body += text(280, y + 23, r.words.length > 7 ? `${shown}  +${r.words.length - 7}` : shown, { size: 13, mono: true, opacity: 0.8 });
+  });
+  return svg({
+    w, h,
+    title: 'Wordle answers whose first letter is silent',
+    desc: `Table of Wordle answer words that begin with a silent letter, grouped by the sound you hear first: ${rows.map((r) => `${r.sp} (${r.words.join(', ')})`).join('; ')}.`,
+    body,
+  });
+}
+
+function chartSoundCounts() {
+  const counts = new Map();
+  for (const word of POOL) {
+    const p = PRON[word];
+    if (!p) continue;
+    const n = p.split(' ').length;
+    if (!counts.has(n)) counts.set(n, []);
+    counts.get(n).push(word);
+  }
+  const sizes = [...counts.keys()].sort((a, b) => a - b);
+  const w = 800, h = 400;
+  const m = { t: 74, r: 24, b: 66, l: 44 };
+  const iw = w - m.l - m.r, ih = h - m.t - m.b;
+  const max = Math.max(...[...counts.values()].map((v) => v.length));
+  const bw = iw / sizes.length;
+  let bars = '';
+  sizes.forEach((n, i) => {
+    const words = counts.get(n);
+    const bh = Math.max(2, (words.length / max) * ih);
+    const x = m.l + i * bw + bw * 0.2;
+    const bwid = bw * 0.6;
+    const five = n === 5;
+    bars += rect(x, m.t + ih - bh, bwid, bh, { fill: C.accent, opacity: five ? 0.45 : 0.9, rx: 2 });
+    bars += text(x + bwid / 2, m.t + ih - bh - 8, words.length.toLocaleString(), { size: 12, anchor: 'middle', weight: 600, opacity: 0.85 });
+    bars += text(x + bwid / 2, m.t + ih + 20, `${n} sounds`, { size: 12, anchor: 'middle', opacity: 0.6 });
+    if (words.length <= 12) bars += text(x + bwid / 2, m.t + ih + 38, words.length === 1 ? words[0] : `e.g. ${words.includes('EIGHT') ? 'EIGHT' : words[0]}`, { size: 11, anchor: 'middle', mono: true, opacity: 0.7 });
+  });
+  const body = `
+  ${text(m.l, 26, 'Five letters, how many sounds?', { size: 16, weight: 600 })}
+  ${text(m.l, 44, 'Wordle answer words by number of speech sounds. Lighter bar: one sound per letter.', { size: 12, opacity: 0.55 })}
+  ${line(m.l, m.t + ih, m.l + iw, m.t + ih, { opacity: 0.25 })}
+  ${bars}`;
+  return svg({
+    w, h,
+    title: 'How many speech sounds Wordle answer words have',
+    desc: `Bar chart of Wordle answer words by number of speech sounds: ${sizes.map((n) => `${n} sounds, ${counts.get(n).length} words`).join('; ')}. EIGHT has two sounds; USUAL has seven.`,
+    body,
+  });
+}
+
 const charts = [
   ['wordle-answer-database-cover.svg', coverPoolDepletion()],
   ['pool-burndown.svg', chartPoolBurndown()],
@@ -899,6 +1050,10 @@ const charts = [
   ['homophone-timeline.svg', chartHomophoneTimeline()],
   ['guess-the-twin.svg', chartGuessTheTwin()],
   ['homophone-squares.svg', chartHomophoneSquares()],
+  ['wordle-silent-letters-cover.svg', coverSilent()],
+  ['silent-letter-families.svg', chartSilentFamilies()],
+  ['silent-first-letters.svg', chartSilentStart()],
+  ['sound-counts.svg', chartSoundCounts()],
 ];
 
 let bytes = 0;

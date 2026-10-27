@@ -1,0 +1,267 @@
+---
+title: "Wordle's Silent Letters: The Answers That Don't Sound Like They Look"
+metaTitle: "5 Letter Words With Silent Letters: The Wordle List"
+description: "{{silentWords}} Wordle answer words hide a silent letter, from the K in KNIFE to the GH in LIGHT. The full list, checked by sound, and what it means for your guesses."
+keyword: "5 letter words with silent letters"
+secondaryKeywords:
+  - "wordle silent letters"
+  - "silent letter words"
+  - "5 letter words with silent k"
+  - "5 letter words with silent w"
+publishDate: 2026-10-27
+author: "Infinite Wordle"
+cover: "/blog/wordle-silent-letters-cover.svg"
+coverAlt: "Wordle tiles for KNIFE, WRIST and LIGHT with their silent letters, the K, the W and the GH, drawn as faint dashed squares"
+dataNote: "Silent letters are checked against every pronunciation in the CMU Pronouncing Dictionary. Which words have been Wordle answers updates from our archive on every build."
+toolCard:
+  href: "/wordle-solver/"
+  title: "Stuck on a word that starts with a sound?"
+  body: "The Wordle Solver lists every answer that still fits your board, silent letters included — so a KN- or WR- word can't hide from you."
+  cta: "Open the solver"
+faqs:
+  - q: "What 5 letter words have silent letters?"
+    a: "Wordle's answer list has {{silentWords}} five-letter words with a silent consonant or U, including KNIFE, WRIST, LIGHT, THUMB, GUEST, CHALK, GNOME, RHYME, SCENE and PSALM. That leaves out the silent E at the end of words, which is too common to say anything about a word."
+  - q: "What is the most common silent letter in 5 letter words?"
+    a: "In Wordle's answer list it is W, in 15 words such as WRIST, WRONG, SWORD and WHOLE. Silent GH and silent U come next, with 14 words each, followed by the K of KN- words with 10."
+  - q: "Which Wordle answers start with a silent letter?"
+    a: "{{silentStart}} answer-list words begin with a letter you don't say. Most are KN- or WR- words like KNIFE and WRIST, plus GNOME, GNASH, PSALM, RHYME, RHINO, GHOST, GHOUL, HONOR, WHOLE and WHOSE."
+  - q: "How many sounds does EIGHT have?"
+    a: "Two: the vowel of ATE and a final T. That makes EIGHT one of only a handful of Wordle answer words with five letters but two speech sounds. USUAL sits at the other extreme, with seven sounds in five letters."
+  - q: "Do silent letters matter in Wordle?"
+    a: "Yes, because Wordle scores letters, not sounds. A silent K still has to be in square 1 for KNIFE to turn green. If your clues point at a word that seems to start with an N or an R sound, try K or W in the first square."
+  - q: "How were the silent letters identified?"
+    a: "Each answer-list word was checked against every pronunciation the CMU Pronouncing Dictionary lists. A letter only counts as silent when a spelling rule flags it and no listed pronunciation sounds it, which keeps out words like OFTEN, whose T many people say."
+---
+
+import {
+  STATS,
+  SILENT_FAMILIES,
+  SILENT_STATS,
+  SILENT_START,
+  SOUND_COUNTS,
+} from '../../lib/blog-stats';
+
+export const S = SILENT_STATS;
+export const fam = (letter) => SILENT_FAMILIES.find((f) => f.letter === letter);
+export const fourSounds = SOUND_COUNTS[4].length;
+export const keyed = Object.values(SOUND_COUNTS).reduce((a, ws) => a + ws.length, 0);
+export const unplayed = SILENT_FAMILIES.flatMap((f) => f.words.filter((w) => !f.used.includes(w)));
+
+Say KNIFE out loud and you hear three sounds. Type it into Wordle and you need five letters, starting with one you never pronounce.
+
+That gap between how a word sounds and how it is spelled is a small, steady source of lost guesses. The first sound you hear is not always the letter in square 1.
+
+We checked every word in Wordle's answer list against a pronouncing dictionary. **{S.words} of them carry at least one silent letter**, spread across {S.families} different letters.
+
+**What you'll learn:**
+
+- Every silent-letter word in Wordle's answer list, grouped by letter
+- The {S.silentStart} answers whose first letter is silent, and what to do about them
+- How to turn the list into a pronunciation drill
+- The {S.multiPron} answer words with more than one accepted pronunciation
+- Why EIGHT has five letters and only two sounds
+
+## What Counts as a Silent Letter?
+
+> A silent letter is a letter that appears in a word's spelling but is not pronounced, like the K in KNIFE or the B in THUMB. Wordle still needs it in the right square.
+
+That definition sounds tidy. In practice, a few choices decide which words make the list.
+
+### Leaving out the final E
+
+The E at the end of SCALE or SPINE is silent too. It is also everywhere: hundreds of Wordle answers end in one.
+
+A list that counted every final E would tell you nothing, so we left it out. The same goes for the second letter of vowel teams like EA and OA.
+
+### Silent, not changed
+
+A letter that changes its sound is not silent. The T in RATIO is said as "sh", and the U in ARGUE is said as "yoo".
+
+Neither appears in our list. A letter only counts if it makes no sound at all.
+
+### Silent for everyone
+
+Some letters are silent for some speakers and not others. Plenty of people say the T in OFTEN; plenty don't.
+
+We only count a letter as silent if every pronunciation in the dictionary leaves it out. That keeps the list to letters nobody says.
+
+## Every Silent Letter in Wordle's Answer List
+
+Here is the full set, grouped by the letter that goes unsaid. The last column counts how many have already been a Wordle answer.
+
+<figure>
+  <img src="/blog/silent-letter-families.svg" alt="Horizontal bar chart of silent-letter words in the Wordle answer list by silent letter, led by W, GH and U, with the share already played shaded darker" width="800" height="462" loading="lazy" />
+  <figcaption>W, GH and U account for half of all silent-letter words. The darker part of each bar has already been the answer.</figcaption>
+</figure>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Silent</th><th>Where</th><th>Words</th><th>Played</th></tr>
+    </thead>
+    <tbody>
+      {SILENT_FAMILIES.map((f) => (
+        <tr>
+          <td>{f.letter}</td>
+          <td class="wrap">{f.pattern}</td>
+          <td class="wrap">{f.words.join(', ')}</td>
+          <td>{f.used.length} of {f.words.length}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Silent W leads the list
+
+W is the most common silent letter, in {fam('W').words.length} words. Most are WR- words: WRIST, WRONG, WRITE, WRECK.
+
+Three are less obvious. SWORD drops its W in the middle, and WHOLE and WHOSE start with an H sound.
+
+### GH: two letters, no sound
+
+The GH in LIGHT, NIGHT and EIGHT makes no sound at all, in {fam('GH').words.length} words. It is the same pair that becomes an F in ROUGH and TOUGH.
+
+That double life is why -OUGH words look like rhymes and are not, as our [analysis of Wordle words that rhyme](/blog/wordle-words-that-rhyme/) shows.
+
+### The U after G
+
+GUESS, GUEST, GUIDE and GUILD all carry a U that is there only to keep the G hard. Without it, GUEST would read like "jest".
+
+The same U turns up at the end of VAGUE, ROGUE and VOGUE, and after the B in BUILD and BUILT.
+
+#### The rest of the set
+
+K before N, L in CHALK and COULD, G in GNOME and REIGN, and B in THUMB and DOUBT are the next most common. H hides in RHYME and HONOR, T at the end of French loanwords like DEBUT and VALET, and C in SCENE and SCENT.
+
+The rarest are the P in PSALM and the S in AISLE and ISLET.
+
+## The First Sound Isn't the First Letter
+
+For a Wordle player, the silent letters that matter most are the ones in square 1. {S.silentStart} answer-list words start with a letter you never hear.
+
+<figure>
+  <img src="/blog/silent-first-letters.svg" alt="Table of Wordle answer words that begin with a silent letter, grouped by the sound you hear first: N for KN- and GN- words, R for WR- and RH- words, G for GHOST and GHOUL, S for PSALM, H for WHOLE and WHOSE, and a vowel for HONOR" width="800" height="464" loading="lazy" />
+  <figcaption>When a word seems to start with an N or an R, square 1 may hold a K, G or W.</figcaption>
+</figure>
+
+### Why it costs guesses
+
+Players build candidates by sound. Stuck on _NIFE, most people run through letters they can hear in front of an N.
+
+K never comes up, because nobody hears it. The same blind spot hides the W in WRIST and the G in GNOME.
+
+### What to try instead
+
+If you have the rest of a word and square 1 will not resolve, check the silent starts. If it sounds like it starts with N, try KN or GN; with R, try WR or RH.
+
+The [five-letter words starting with K](/5-letter-words-starting-with-k/) and [starting with W](/5-letter-words-starting-with-w/) lists show every candidate at a glance.
+
+### How often it actually happens
+
+Silent letters are not a daily problem. Across {STATS.archiveSize.toLocaleString()} puzzles, {S.puzzlesPct}% of answers had one.
+
+But they cluster in memorable boards. {S.used} of the {S.words} silent-letter words have already been the answer, which leaves only {unplayed.length} still unplayed: {unplayed.join(', ')}.
+
+## Turn the List Into a Pronunciation Drill
+
+A list like this is more useful heard than read. For English learners, and for classes that already play Wordle as a warm-up, silent letters are a ready-made pronunciation lesson.
+
+### Pick a set that teaches one rule
+
+Each row of the table above is one rule. KN- words teach the silent K; GU- words teach the U that keeps a G hard.
+
+Ten words that share a rule stick far better than ten unrelated ones. Pair each word with a sentence, and the rule does the rest.
+
+### A five-minute drill
+
+Play each word aloud and have students write what they hear. Then show the spelling and ask them to circle the letter nobody said.
+
+Finish with a round of Wordle using one word from the set. Students who just circled the K in KNOCK are far more likely to try K in square 1.
+
+### Record it once, in your own voice
+
+Reading a word list aloud for every class gets old fast, and a generic synthetic voice can sound unlike the teacher students know. One option is to [clone your own voice with AnyVoice](https://anyvoice.io/), then generate the drill from the text.
+
+AnyVoice says it needs about 15 seconds of sample audio to build a voice. After that, adding a new list is a matter of pasting the words in.
+
+#### Use cloning responsibly
+
+Only clone a voice you have the right to use: your own, or someone who has agreed to it. Tell students the audio is generated, so nobody mistakes it for a live recording.
+
+## Words With More Than One Pronunciation
+
+Silent letters are one way spelling hides sound. The other is a word the dictionary lists more than one way to say.
+
+{/* No expressions in headings: Astro reads them before MDX evaluates. */}
+### Two or more ways to say it
+
+The CMU Pronouncing Dictionary lists more than one pronunciation for {S.multiPron} words in Wordle's answer list. Some are a matter of meaning, others of region or habit.
+
+<div class="table-wrap">
+
+| Word | One way | Another way |
+| --- | --- | --- |
+| WOUND | "woond" (an injury) | "wownd" (past tense of wind) |
+| CLOSE | "kloze" (to shut) | "klohss" (nearby) |
+| ABUSE | "uh-BYOOZ" (the verb) | "uh-BYOOSS" (the noun) |
+| ROUTE | "root" | "rowt" |
+| AGAIN | "uh-GEN" | "uh-GAYN" |
+| PECAN | "puh-KAHN" | "PEE-kahn" |
+| DATUM | "DAY-tum" | "DAT-um" |
+| ADULT | "uh-DULT" | "AD-ult" |
+| ELITE | "ih-LEET" | "ay-LEET" |
+| PIANO | "pee-AN-oh" | "pee-AN-uh" |
+
+</div>
+
+### Homographs: one spelling, two words
+
+WOUND and CLOSE are homographs: one spelling, two words. They are the mirror image of the homophones in our [list of Wordle homophones](/blog/wordle-homophones/), which share a sound across two spellings.
+
+For Wordle, neither matters on the board. They matter the moment someone reads an answer aloud.
+
+### Stress that moves
+
+Six answer words keep the same sounds in every pronunciation and change only the stress: DEBUT, ESSAY, OVERT, RESET, UNSET and UPSET.
+
+Three of them, RESET, UPSET and ESSAY, follow the noun-and-verb pattern of English. An UP-set is a surprise result; to up-SET someone is to annoy them. The letters never change, which is all Wordle cares about.
+
+## Five Letters, Two Sounds
+
+Every Wordle answer has five letters. The number of sounds varies far more than most people expect.
+
+<figure>
+  <img src="/blog/sound-counts.svg" alt="Bar chart of Wordle answer words by number of speech sounds, from two sounds in words like EIGHT to seven in USUAL, with four sounds the most common" width="800" height="400" loading="lazy" />
+  <figcaption>Four sounds is the norm. One sound per letter is less common than you would think.</figcaption>
+</figure>
+
+### Four sounds is normal
+
+{fourSounds.toLocaleString()} of the {keyed.toLocaleString()} answer words we could check have four speech sounds. A word with one sound per letter, like PLANT, is the minority.
+
+Silent letters, double letters and vowel teams all pull the count down.
+
+### EIGHT and the two-sound club
+
+{SOUND_COUNTS[2].length} answer words have just two sounds: {SOUND_COUNTS[2].join(', ')}. EIGHT is the clearest case: five letters, said as "ATE".
+
+> EIGHT is five letters long but has only two speech sounds, the vowel of ATE and a final T. In Wordle's answer list, {SOUND_COUNTS[2].length} words share that two-sound shape.
+
+### More sounds than letters
+
+At the other end, X does double duty as "ks" or "gz", which gives words like EXIST and RELAX six sounds. USUAL is the only answer word with seven.
+
+When you sound out a candidate, count letters, not syllables or sounds. It is an easy way to talk yourself out of the right word.
+
+## Methodology
+
+**Pronunciations.** Every word in Wordle's 2,296-word answer pool was looked up in the CMU Pronouncing Dictionary (Copyright © 1993–2015 Carnegie Mellon University, BSD-style license), including every alternative pronunciation it lists.
+
+**Silent letters.** A word is counted when a spelling rule flags a letter, such as K before N at the start of a word, and no listed pronunciation sounds it. Final E and vowel teams are excluded. The rules are applied by a script, not by hand.
+
+**Coverage.** Words without a dictionary entry, about one in twenty, are left out. The real number of silent-letter words in the pool may be slightly higher.
+
+**Respellings.** The pronunciation table uses plain-English respellings for readability, based on the dictionary's phonetic entries.
+
+**Freshness.** The silent-letter groups are fixed, because the answer pool is. Which words have been played comes from our daily archive of {STATS.archiveSize.toLocaleString()} puzzles and updates on every site build.
