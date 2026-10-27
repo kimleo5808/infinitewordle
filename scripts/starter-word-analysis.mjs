@@ -99,6 +99,7 @@ for (let i = 0; i < ANSWERS.length; i++) {
     topLettersCovered: topCovered.sort(),
     topLettersCount: topCovered.length,
     hasDuplicateLetter: hasDuplicate,
+    sumSq,
   });
 
   if (i % 500 === 0 && i > 0) {
@@ -109,7 +110,10 @@ for (let i = 0; i < ANSWERS.length; i++) {
 }
 
 // --- 4. Rank: best = highest eliminationPct (lowest remaining) ---
-scores.sort((a, b) => b.eliminationPct - a.eliminationPct);
+// Rank on the exact figure: the stored percentage is rounded to two places,
+// and at 10 letters the top openers tie after rounding (99.90% each).
+scores.sort((a, b) => a.sumSq - b.sumSq);
+for (const s of scores) delete s.sumSq;
 
 const top10 = scores.slice(0, 10);
 const top10NoDup = scores.filter((s) => !s.hasDuplicateLetter).slice(0, 10);

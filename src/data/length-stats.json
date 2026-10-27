@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T09:40:41.136Z",
+  "generatedAt": "2026-10-27T10:07:17.864Z",
   "maxGuesses": 6,
   "randomRuns": 3,
   "lengths": [
@@ -108,7 +108,14 @@
           "part": "TO",
           "pct": 1.6
         }
-      ]
+      ],
+      "afterOpener": {
+        "one": 0.4,
+        "twoToThree": 1.2,
+        "fourToTen": 6.1,
+        "elevenPlus": 92.3,
+        "largestGroup": 318
+      }
     },
     {
       "length": 5,
@@ -210,7 +217,14 @@
           "part": "GR",
           "pct": 1.7
         }
-      ]
+      ],
+      "afterOpener": {
+        "one": 1.2,
+        "twoToThree": 1.8,
+        "fourToTen": 9.2,
+        "elevenPlus": 87.8,
+        "largestGroup": 168
+      }
     },
     {
       "length": 6,
@@ -309,7 +323,14 @@
           "part": "MA",
           "pct": 1.7
         }
-      ]
+      ],
+      "afterOpener": {
+        "one": 4.4,
+        "twoToThree": 8.1,
+        "fourToTen": 26.2,
+        "elevenPlus": 61.3,
+        "largestGroup": 102
+      }
     },
     {
       "length": 7,
@@ -405,7 +426,14 @@
           "part": "ST",
           "pct": 2
         }
-      ]
+      ],
+      "afterOpener": {
+        "one": 12.2,
+        "twoToThree": 17.5,
+        "fourToTen": 33.3,
+        "elevenPlus": 37,
+        "largestGroup": 49
+      }
     },
     {
       "length": 8,
@@ -500,7 +528,14 @@
           "part": "ST",
           "pct": 2.2
         }
-      ]
+      ],
+      "afterOpener": {
+        "one": 20.1,
+        "twoToThree": 26.6,
+        "fourToTen": 37.5,
+        "elevenPlus": 15.9,
+        "largestGroup": 22
+      }
     },
     {
       "length": 9,
@@ -593,7 +628,114 @@
           "part": "DE",
           "pct": 2.6
         }
-      ]
+      ],
+      "afterOpener": {
+        "one": 32.1,
+        "twoToThree": 31.7,
+        "fourToTen": 32.5,
+        "elevenPlus": 3.7,
+        "largestGroup": 14
+      }
+    },
+    {
+      "length": 10,
+      "answers": 2969,
+      "validGuesses": 45872,
+      "opener": "REDUCTIONS",
+      "avgLeftAfterOpener": 2.8,
+      "solverAvgGuesses": 2.39,
+      "solvedWithinSixPct": 100,
+      "solverMaxGuesses": 4,
+      "guessDistribution": {
+        "1": 1,
+        "2": 1808,
+        "3": 1157,
+        "4": 3
+      },
+      "randomAvgGuesses": 2.4,
+      "randomWithinSixPct": 100,
+      "randomMaxGuesses": 5,
+      "randomGuessDistribution": {
+        "1": 3,
+        "2": 5443,
+        "3": 3341,
+        "4": 117,
+        "5": 3
+      },
+      "repeatLetterPct": 95.1,
+      "endsSPct": 25.4,
+      "endsEdPct": 10,
+      "endsIngPct": 12.1,
+      "inflectedPct": 47.5,
+      "threePlusVowelsPct": 97.1,
+      "avgVowels": 3.83,
+      "topEndings": [
+        {
+          "part": "ING",
+          "pct": 12.1
+        },
+        {
+          "part": "ION",
+          "pct": 6.7
+        },
+        {
+          "part": "TED",
+          "pct": 3.8
+        },
+        {
+          "part": "BLE",
+          "pct": 2.9
+        },
+        {
+          "part": "ENT",
+          "pct": 2.6
+        },
+        {
+          "part": "ERS",
+          "pct": 2.6
+        },
+        {
+          "part": "ONS",
+          "pct": 2.3
+        },
+        {
+          "part": "IES",
+          "pct": 2.2
+        }
+      ],
+      "topStarts": [
+        {
+          "part": "CO",
+          "pct": 7.3
+        },
+        {
+          "part": "RE",
+          "pct": 6.2
+        },
+        {
+          "part": "IN",
+          "pct": 5.2
+        },
+        {
+          "part": "PR",
+          "pct": 4.3
+        },
+        {
+          "part": "DE",
+          "pct": 3.5
+        },
+        {
+          "part": "DI",
+          "pct": 3.2
+        }
+      ],
+      "afterOpener": {
+        "one": 41.3,
+        "twoToThree": 35.3,
+        "fourToTen": 21.7,
+        "elevenPlus": 1.7,
+        "largestGroup": 19
+      }
     }
   ],
   "walkthrough8": {
@@ -672,6 +814,29 @@
       }
     ]
   },
+  "walkthrough10": {
+    "answer": "BASKETBALL",
+    "solverSecondGuess": "BASKETBALL",
+    "solverSecondGuessPatterns": 1,
+    "steps": [
+      {
+        "guess": "REDUCTIONS",
+        "feedback": "0100020001",
+        "remaining": 1,
+        "candidates": [
+          "BASKETBALL"
+        ]
+      },
+      {
+        "guess": "BASKETBALL",
+        "feedback": "2222222222",
+        "remaining": 1,
+        "candidates": [
+          "BASKETBALL"
+        ]
+      }
+    ]
+  },
   "images": {
     "wordsLeft": {
       "src": "/charts/words-left-by-length.svg",
@@ -720,6 +885,31 @@
     },
     "endings9Mobile": {
       "src": "/charts/endings-9-letter-mobile.svg",
+      "width": 360,
+      "height": 302
+    },
+    "example10": {
+      "src": "/10-letter-wordle-example.svg",
+      "width": 501,
+      "height": 305
+    },
+    "pinned10": {
+      "src": "/charts/pinned-by-length.svg",
+      "width": 640,
+      "height": 370
+    },
+    "pinned10Mobile": {
+      "src": "/charts/pinned-by-length-mobile.svg",
+      "width": 360,
+      "height": 454
+    },
+    "endings10": {
+      "src": "/charts/endings-10-letter.svg",
+      "width": 640,
+      "height": 356
+    },
+    "endings10Mobile": {
+      "src": "/charts/endings-10-letter-mobile.svg",
       "width": 360,
       "height": 302
     }

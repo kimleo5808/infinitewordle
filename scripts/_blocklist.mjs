@@ -32,7 +32,7 @@
 /** Vulgar, slur, or clinical-anatomy. Hidden from lists and answer pools. */
 const DISPLAY_LIST = `
 arse arses arsed ass asses asshole
-bastard bastards bitch bitches bitchy bollock bollocks boner boners boob boobs blowjobs bullshit
+bastard bastards bestiality bitch bitches bitchy bollock bollocks boner boners boob boobs blowjobs bullshit
 clit clitoris clits cock cocks cum cunt cunts
 dick dicks dildo dildos douche
 fag fags faggot fanny fannies fart farts felch foreskin fuck fucks fucked fucker
@@ -40,6 +40,7 @@ gangbang genitals
 hooker hookers horny
 jizz
 labia
+masturbate
 minge
 nads nutsack
 orgasm orgy orgies
@@ -54,7 +55,7 @@ wank wanks wanker whore whores
 chink chinks coolie coon coons dago dagos darkie dyke dykes
 gook gooks gyp gypped honky injun jap japs kike kikes
 mong mongs negro negroes nigga nigger paki pakis
-raghead redskin redskins retard retarded retards testicles spic spick spics squaw
+raghead redskin redskins retard retarded retards testicles testicular spic spick spics squaw
 tranny wetback wog wogs wop wops yid yids
 `;
 
@@ -118,6 +119,19 @@ seduction seductive sexuality slaughter spankings squirters squirting strippers
 terrorism terrorist threesome
 urination
 vibrators virginity
+aboriginal aborigines amputation atrocities
+carcinomas castration centerfold
+euthanasia
+homophobia homophobic homosexual
+jockstraps
+kidnappers kidnapping
+lesbianism lovemaking
+menopausal mutilation
+perversion prostitute
+schoolgirl sensuality striptease
+terrorists threesomes
+undressing
+voluptuous
 `;
 
 const toSet = (s) =>

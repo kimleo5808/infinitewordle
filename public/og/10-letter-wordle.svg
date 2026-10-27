@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAFAF7"/>
+
+  <!-- Eyebrow chip -->
+  <rect x="96" y="96" width="280" height="34" rx="17" fill="none" stroke="#3A6F31" stroke-width="1.5" opacity="0.6"/>
+  <text x="236" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#3A6F31" letter-spacing="1.6">WORD GAME · 10 LETTERS</text>
+
+  <!-- H1 (Fraunces italic approximated with Georgia) -->
+  <text x="92" y="248" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" font-size="104" fill="#14140F" letter-spacing="-1">10 Letter Wordle</text>
+
+  <!-- Sub -->
+  <text x="96" y="306" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#5E5E57">Guess the hidden ten-letter word in six tries. Unlimited.</text>
+
+  <!-- Solved row: 10 tiles, 100px pitch -->
+  <g transform="translate(96 372)" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    <rect x="0" width="90" height="90" rx="6" fill="#6AAA64"/><text x="45" y="61">B</text>
+    <rect x="100" width="90" height="90" rx="6" fill="#6AAA64"/><text x="145" y="61">A</text>
+    <rect x="200" width="90" height="90" rx="6" fill="#6AAA64"/><text x="245" y="61">S</text>
+    <rect x="300" width="90" height="90" rx="6" fill="#6AAA64"/><text x="345" y="61">K</text>
+    <rect x="400" width="90" height="90" rx="6" fill="#6AAA64"/><text x="445" y="61">E</text>
+    <rect x="500" width="90" height="90" rx="6" fill="#6AAA64"/><text x="545" y="61">T</text>
+    <rect x="600" width="90" height="90" rx="6" fill="#6AAA64"/><text x="645" y="61">B</text>
+    <rect x="700" width="90" height="90" rx="6" fill="#6AAA64"/><text x="745" y="61">A</text>
+    <rect x="800" width="90" height="90" rx="6" fill="#6AAA64"/><text x="845" y="61">L</text>
+    <rect x="900" width="90" height="90" rx="6" fill="#6AAA64"/><text x="945" y="61">L</text>
+  </g>
+
+  <!-- Domain -->
+  <text x="1086" y="566" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="22" fill="#8A8A82">infinitewordle.net/10-letter-wordle</text>
+</svg>

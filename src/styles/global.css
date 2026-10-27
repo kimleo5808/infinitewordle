@@ -517,6 +517,20 @@ body {
   white-space: nowrap;
 }
 
+/* This page's own column, or row, in a comparison table. */
+.data-page .spec-table .us,
+.data-page .spec-table .is-current th,
+.data-page .spec-table .is-current td {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.data-page .spec-table tbody .us,
+.data-page .spec-table .is-current th,
+.data-page .spec-table .is-current td {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 @media (max-width: 560px) {
   .data-page .spec-table th,
   .data-page .spec-table td {

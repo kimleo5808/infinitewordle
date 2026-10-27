@@ -34,7 +34,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DATA = join(ROOT, 'src/data');
 
-const LENGTHS = [4, 5, 6, 7, 8, 9];
+const LENGTHS = [4, 5, 6, 7, 8, 9, 10];
 const MAX_GUESSES = 6;
 const RANDOM_RUNS = 3;
 // The 8-letter page's two charts and its "games simulated" figure cover 4–8;
@@ -47,6 +47,8 @@ const RANGE_8 = (L) => L.length <= 8;
 const WALKTHROUGHS = [
   { length: 8, answer: 'MOUNTAIN', guesses: ['FOUNTAIN', 'MOUNTAIN'] },
   { length: 9, answer: 'ADVENTURE', guesses: ['ALTERNATE', 'ADVENTURE'] },
+  // The opener alone leaves one possible answer: the page's whole point.
+  { length: 10, answer: 'BASKETBALL', guesses: ['BASKETBALL'] },
 ];
 
 const load = (file) =>
@@ -160,6 +162,34 @@ function simulate(pool, opener) {
   };
 }
 
+/**
+ * How many answers are still possible right after the opener, as shares of
+ * the pool: exactly one (the opener has pinned it down), 2–3, 4–10, 11+.
+ */
+function afterOpener(pool, opener) {
+  const groups = {};
+  for (const a of pool) {
+    const fb = feedback(opener, a);
+    groups[fb] = (groups[fb] ?? 0) + 1;
+  }
+  const bands = { one: 0, twoToThree: 0, fourToTen: 0, elevenPlus: 0 };
+  for (const a of pool) {
+    const left = groups[feedback(opener, a)];
+    if (left === 1) bands.one++;
+    else if (left <= 3) bands.twoToThree++;
+    else if (left <= 10) bands.fourToTen++;
+    else bands.elevenPlus++;
+  }
+  const share = (k) => +((k / pool.length) * 100).toFixed(1);
+  return {
+    one: share(bands.one),
+    twoToThree: share(bands.twoToThree),
+    fourToTen: share(bands.fourToTen),
+    elevenPlus: share(bands.elevenPlus),
+    largestGroup: Math.max(...Object.values(groups)),
+  };
+}
+
 /** Most common slices (e.g. last 3 letters), with their share of the pool. */
 function topSlices(pool, slice, n) {
   const counts = {};
@@ -200,6 +230,7 @@ for (const n of LENGTHS) {
     avgVowels: +(pool.reduce((s, w) => s + vowels(w), 0) / pool.length).toFixed(2),
     topEndings: topSlices(pool, (w) => w.slice(-3), 8),
     topStarts: topSlices(pool, (w) => w.slice(0, 2), 6),
+    afterOpener: afterOpener(pool, opener),
   });
   console.log(
     `${n} letters: ${pool.length} answers, opener ${opener}, ` +
@@ -449,6 +480,70 @@ function chartEndings({ w, narrow }, length) {
   });
 }
 
+// --- F. How often the opener alone pins the answer down, 4 letters upward ---
+const BANDS = [
+  ['one', 'Exactly 1 left', C.green, 1],
+  ['twoToThree', '2–3 left', '#a9cf9f', 1],
+  ['fourToTen', '4–10 left', '#c8ccd0', 1],
+  ['elevenPlus', '11 or more', C.grey, 0.85],
+];
+
+function chartPinned({ w, narrow }, upTo) {
+  const rows = lengths.filter((L) => L.length <= upTo);
+  const pad = narrow ? 12 : 24;
+  const labelW = narrow ? 0 : 96;
+  const x0 = pad + labelW;
+  const iw = w - x0 - pad;
+  const barH = narrow ? 18 : 22;
+  const rowGap = narrow ? 30 : 14;
+  const legendY = narrow ? 64 : 68;
+  const top = narrow ? 112 : 96;
+
+  let legend = '';
+  let lx = pad;
+  BANDS.forEach(([, label, fill, opacity], i) => {
+    if (narrow && i === 2) lx = pad;
+    const ly = legendY + (narrow && i >= 2 ? 18 : 0);
+    legend += rect(lx, ly - 9, 10, 10, { fill, opacity, rx: 2 });
+    legend += text(lx + 15, ly, label, { size: 11, opacity: 0.7 });
+    lx += narrow ? 150 : 128;
+  });
+
+  let body = '';
+  rows.forEach((L, i) => {
+    const y = top + i * (barH + rowGap);
+    const isHi = L.length === upTo;
+    const weight = isHi ? 700 : 600;
+    if (narrow) body += text(pad, y - 6, `${L.length} letters`, { size: 12, weight });
+    else body += text(pad, y + barH / 2 + 5, `${L.length} letters`, { size: 13, weight });
+    let x = x0;
+    for (const [key, , fill, opacity] of BANDS) {
+      const bw = iw * (L.afterOpener[key] / 100);
+      body += rect(x, y, bw, barH, { fill, opacity });
+      x += bw;
+    }
+    const one = L.afterOpener.one;
+    const tx = x0 + iw * (one / 100);
+    // The share pinned down, set just past the green segment.
+    body += text(tx + 6, y + barH / 2 + 4, `${one.toFixed(1)}%`, { size: narrow ? 11 : 12, weight, fill: '#14140f' });
+  });
+  const h = top + rows.length * (barH + rowGap) - rowGap + 36;
+  const games = rows.reduce((sum, L) => sum + L.answers, 0).toLocaleString('en-US');
+
+  return svg({
+    w,
+    h,
+    title: 'Answers left after one strong guess, by word length',
+    desc: `For each length, the share of answers where the best opener leaves exactly one possible answer: ${rows.map((L) => `${L.length} letters ${L.afterOpener.one}%`).join(', ')}.`,
+    body: `
+  ${text(pad, 26, narrow ? 'How often one guess pins it down' : 'How often one strong guess pins the answer down', { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Answers left after the best opener' : 'Answers still possible after the best opener, as a share of each pool', { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${legend}
+  ${body}
+  ${text(pad, h - 10, `${games} answers · infinitewordle.net`, { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
 // --- A. A walkthrough board, in the style of the other N-letter examples ---
@@ -507,6 +602,11 @@ const files = {
   guesses9Mobile: ['public/charts/guesses-9-letter-mobile.svg', chartGuesses({ w: MOBILE_W, narrow: true }, 9)],
   endings9: ['public/charts/endings-9-letter.svg', chartEndings({ w: DESKTOP_W }, 9)],
   endings9Mobile: ['public/charts/endings-9-letter-mobile.svg', chartEndings({ w: MOBILE_W, narrow: true }, 9)],
+  example10: ['public/10-letter-wordle-example.svg', exampleBoard(10)],
+  pinned10: ['public/charts/pinned-by-length.svg', chartPinned({ w: DESKTOP_W }, 10)],
+  pinned10Mobile: ['public/charts/pinned-by-length-mobile.svg', chartPinned({ w: MOBILE_W, narrow: true }, 10)],
+  endings10: ['public/charts/endings-10-letter.svg', chartEndings({ w: DESKTOP_W }, 10)],
+  endings10Mobile: ['public/charts/endings-10-letter-mobile.svg', chartEndings({ w: MOBILE_W, narrow: true }, 10)],
 };
 // The page reads src and size from here, so an <img> never carries stale
 // width/height after a chart grows a row.
