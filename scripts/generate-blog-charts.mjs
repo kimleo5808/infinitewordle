@@ -383,7 +383,8 @@ function chartPluralFunnel() {
 // ===========================================================================
 function chartEndingLetters() {
   const w = 800, h = 420;
-  const m = { t: 62, r: 24, b: 46, l: 44 };
+  // t: room for the tallest bar's value label below the subtitle at y=44.
+  const m = { t: 74, r: 24, b: 46, l: 44 };
   const iw = w - m.l - m.r, ih = h - m.t - m.b;
 
   const counts = {};

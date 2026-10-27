@@ -60,6 +60,14 @@
   color-scheme: dark;
 }
 
+/* Blog charts and covers are SVGs drawn with currentColor on a transparent
+   background. Inside an <img>, currentColor is always black — the page's
+   theme never reaches it — so in dark mode their titles and labels vanished
+   into the background. Give them the light surface to sit on instead. */
+[data-theme="dark"] img[src^="/blog/"] {
+  background: #fafaf7;
+}
+
 /* === Base === */
 html {
   background: var(--surface);
