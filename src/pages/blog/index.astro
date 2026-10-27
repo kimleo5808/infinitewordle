@@ -147,7 +147,7 @@ const blogSchema = {
         <p class="lead">
           The posts read the numbers; these pages let you browse them.
         </p>
-        <div class="related-grid">
+        <div class="related-grid related-grid--four">
           <a class="related-card" href="/wordle-answers/">
             <span class="related-card__title">Past Wordle Answers</span>
             <p class="related-card__body">Every solution so far, with puzzle number and date.</p>
@@ -236,7 +236,21 @@ const blogSchema = {
   .related-note { font-size: 14px; color: var(--ink-muted); margin-top: 16px; }
   .related-note a { color: var(--accent); }
 
+  /* All four data pages on one row. The shared .related-grid is three-up, which
+     left the fourth card alone on a second row. Cards are ~150px wide in the
+     prose column, so they get a little less padding and type. */
+  .related-grid--four { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .related-grid--four .related-card { padding: 16px; }
+  /* Tighter tracking keeps "Best Starting Words" to two lines, so the bodies
+     start level across the row. */
+  .related-grid--four .related-card__title { letter-spacing: 0.05em; }
+  .related-grid--four .related-card__body { font-size: 14px !important; }
+
   @media (max-width: 640px) {
     .postgrid { grid-template-columns: 1fr; gap: 26px; }
+  }
+  /* Phones: two by two rather than the shared grid's single column. */
+  @media (max-width: 700px) {
+    .related-grid--four { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
