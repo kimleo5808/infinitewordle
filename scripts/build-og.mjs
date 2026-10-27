@@ -1,8 +1,10 @@
-// Render the Open Graph image (PNG) from the source SVG.
-// PNG is more universally accepted by social platforms than SVG.
+// Render the site's PNG images from their source SVGs.
+// PNG is more universally accepted than SVG by social platforms (OG image),
+// Google (the logo in Organization/publisher schema), and iOS (home-screen
+// icon — Safari ignores an SVG apple-touch-icon).
 //
 // Run:  node scripts/build-og.mjs
-// Output: public/og-image.png
+// Output: public/og-image.png, public/logo.png, public/apple-touch-icon.png
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -12,18 +14,23 @@ import { Resvg } from '@resvg/resvg-js';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 
-const svg = readFileSync(join(ROOT, 'public/og-image.svg'), 'utf8');
+function render(source, output, width) {
+  const svg = readFileSync(join(ROOT, 'public', source), 'utf8');
+  const resvg = new Resvg(svg, {
+    fitTo: { mode: 'width', value: width },
+    font: {
+      loadSystemFonts: true,
+      defaultFontFamily: 'Georgia',
+    },
+  });
+  const png = resvg.render().asPng();
+  writeFileSync(join(ROOT, 'public', output), png);
+  console.log(`Wrote public/${output} (${(png.length / 1024).toFixed(1)} KB)`);
+}
 
-const resvg = new Resvg(svg, {
-  fitTo: { mode: 'width', value: 1200 },
-  font: {
-    loadSystemFonts: true,
-    defaultFontFamily: 'Georgia',
-  },
-});
-
-const png = resvg.render().asPng();
-writeFileSync(join(ROOT, 'public/og-image.png'), png);
-
-const sizeKb = (png.length / 1024).toFixed(1);
-console.log(`Wrote public/og-image.png (${sizeKb} KB)`);
+render('og-image.svg', 'og-image.png', 1200);
+// Square brand mark. 512px clears Google's 112px logo minimum with room.
+// Keep its font-family free of -apple-system: resvg then skips the whole list
+// and draws the W in the Georgia default.
+render('apple-touch-icon.svg', 'logo.png', 512);
+render('apple-touch-icon.svg', 'apple-touch-icon.png', 180);
