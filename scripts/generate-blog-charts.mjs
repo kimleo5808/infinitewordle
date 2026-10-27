@@ -54,7 +54,7 @@ function svg({ w, h, title, desc, body }) {
 }
 
 const text = (x, y, s, o = {}) =>
-  `<text x="${x}" y="${y}" fill="${o.fill ?? 'currentColor'}" font-size="${o.size ?? 13}" font-weight="${o.weight ?? 400}" text-anchor="${o.anchor ?? 'start'}" opacity="${o.opacity ?? 1}"${o.mono ? ' font-family="ui-monospace, SFMono-Regular, Menlo, monospace"' : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
+  `<text x="${x}" y="${y}" fill="${o.fill ?? 'currentColor'}" font-size="${o.size ?? 13}" font-weight="${o.weight ?? 400}" text-anchor="${o.anchor ?? 'start'}" opacity="${o.opacity ?? 1}"${o.mono ? ' font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"' : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
 
 const rect = (x, y, w, h, o = {}) =>
   `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" fill="${o.fill ?? 'currentColor'}" opacity="${o.opacity ?? 1}"${o.rx ? ` rx="${o.rx}"` : ''}${o.stroke ? ` stroke="${o.stroke}" stroke-width="${o.sw ?? 1}"` : ''}/>`;

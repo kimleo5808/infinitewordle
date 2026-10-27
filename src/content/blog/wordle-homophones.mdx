@@ -113,7 +113,7 @@ Here is the full list, with the first date each spelling was a Wordle answer.
       {HOMOPHONE_PAIRS.map((p) => (
         <tr>
           <td>{p.words.join(' / ')}</td>
-          <td>{p.words[0]} {fmt(p.played[0])} · {p.words[1]} {fmt(p.played[1])}</td>
+          <td class="wrap">{p.words[0]} {fmt(p.played[0])} · {p.words[1]} {fmt(p.played[1])}</td>
           <td>{p.note ?? ''}</td>
         </tr>
       ))}

@@ -372,6 +372,9 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
     text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule);
     white-space: nowrap;
   }
+  /* Cells that hold a list of words wrap instead of pushing the table wider
+     than the column, which hid the last column off-screen even on desktop. */
+  .post-body :global(td.wrap) { white-space: normal; min-width: 18ch; }
   .post-body :global(th) {
     font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase;
     color: var(--ink-subtle); font-weight: 600;

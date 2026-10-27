@@ -109,7 +109,7 @@ Group every answer word by its rhyming sound and you get {R.sets} sets with two 
       {RHYME_SETS.slice(0, 12).map((s, i) => (
         <tr>
           <td>{i + 1}</td>
-          <td>{s.words.join(', ')}</td>
+          <td class="wrap">{s.words.join(', ')}</td>
           <td>{s.words.length}</td>
           <td>{s.used.length}</td>
         </tr>
@@ -182,7 +182,7 @@ Here are the largest families that split, and how they break apart. A slash sepa
       {EYE_RHYME_FAMILIES.slice(0, 14).map((f) => (
         <tr>
           <td>-{f.tail}</td>
-          <td>{f.sounds.map((g) => g.words.join(', ')).join(' / ')}</td>
+          <td class="wrap">{f.sounds.map((g) => g.words.join(', ')).join(' / ')}</td>
         </tr>
       ))}
     </tbody>
@@ -243,7 +243,7 @@ Here are the largest rhyme sets, twelve words or more, that still have unplayed 
       {bigUnused.map((s) => (
         <tr>
           <td>{s.used[0] ?? s.words[0]}</td>
-          <td>{s.unused.join(', ')}</td>
+          <td class="wrap">{s.unused.join(', ')}</td>
         </tr>
       ))}
     </tbody>
