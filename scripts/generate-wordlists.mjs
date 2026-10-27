@@ -10,7 +10,10 @@
 //   For N >= 8 the answer pool must ALSO be in ENABLE (a lowercase-only
 //   word-game lexicon). At these lengths the frequency list is dominated by
 //   proper nouns (SCOTLAND, DECEMBER, MICHIGAN) the name DBs miss, and ENABLE
-//   simply has no capitalised words. Shorter pools are left exactly as shipped.
+//   simply has no capitalised words.
+//   For N <= 3 ENABLE replaces the dictionary outright, for guesses too: the
+//   short end of both lists is mostly abbreviations (USA, DEC, FAQ, CPU) that
+//   ENABLE leaves out. The 4- to 7-letter pools are left exactly as shipped.
 //
 // Sources are downloaded once and cached under scripts/.cache/.
 //
@@ -53,6 +56,8 @@ const SOURCES = {
 };
 
 const ENABLE_MIN_LENGTH = 8;
+const SHORT_MAX_LENGTH = 3;
+const USE_ENABLE = LENGTH >= ENABLE_MIN_LENGTH || LENGTH <= SHORT_MAX_LENGTH;
 
 // Proper-noun handling for the ANSWER pool (NOT valid-guesses).
 // A candidate flagged by BOTH the first-name AND surname databases is treated
@@ -63,6 +68,11 @@ const NAME_WHITELIST = new Set([
   'GOLDEN', 'PORTAL', 'HUNTER', 'JUNIOR', 'PRINCE', 'BRIGHT', 'TEMPLE',
   'CHERRY', 'MODEST', 'VIOLET', 'CORONA', 'AUGUST', 'LATINO', 'PASTOR',
   'SULTAN', 'SHEIKH',
+  // 3-letter
+  'SUN', 'RAM', 'PAN', 'JOY', 'HUG', 'JAY', 'DIN', 'FAN', 'MAN', 'CAN',
+  'RAN', 'VAN', 'SON', 'ION', 'COY', 'GUY', 'ERA', 'ALE', 'BUD', 'DOT',
+  'GAL', 'HUE', 'KIN', 'LOT', 'MAY', 'PAL', 'PAT', 'POP', 'RAY', 'RIM',
+  'ROB', 'SEE', 'SOW',
 ]);
 
 // Geographic proper nouns common enough to surface in the frequency list but
@@ -299,6 +309,40 @@ const OBSCURE_BLOCKLIST = new Set([
   'HEMATOXYLIN', 'DYSTROPHIES', 'ITEMIZATION', 'HEREINABOVE', 'PROPHETHOOD',
   'ANNUNCIATOR', 'NOCICEPTIVE', 'TEMPORALITY',
   'PRECOMPUTED',
+  // 3-letter: abbreviations ENABLE happens to list (SEC, DEV, MED), names,
+  // foreign and Scrabble-only words
+  'ADS', 'MON', 'TEL', 'LAS', 'TOM', 'DEV', 'SEC', 'AVE', 'PIC', 'UPS', 'VAR', 'ROM',
+  'DON', 'LIB', 'RES', 'MED', 'BIZ', 'KEN', 'REG', 'SRI', 'LAT', 'REV', 'ENG', 'INS',
+  'DOS', 'GEN', 'TED', 'ALT', 'HON', 'COX', 'SOX', 'MEM', 'MAG', 'REC', 'PHI', 'ONS',
+  'SIM', 'COL', 'DIS', 'SER', 'MAS', 'DOM', 'COS', 'PAC', 'EAU', 'MIL', 'PSI', 'PAS',
+  'DOW', 'TIL', 'PIX', 'PAM', 'LEU', 'DEE', 'MAE', 'SIC', 'IDS', 'ATT', 'ALS', 'HET',
+  'MOL', 'EMS', 'CIS', 'MIS', 'NOS', 'WAP', 'OPS', 'RET', 'SUP', 'MOS', 'VIS', 'COR',
+  'ARS', 'MIB', 'CUR', 'LAM', 'ICH', 'GOA', 'SIS', 'TAS', 'VAC', 'MUS', 'EFF', 'OLE',
+  'TIS', 'LAC', 'BIS', 'BUR', 'HEP', 'WAT', 'RAS', 'ERS', 'HEH', 'ETA', 'KOS', 'TAU',
+  'KAT', 'SOS', 'DEB', 'THO', 'ORS', 'LEX', 'GAN', 'DAL', 'MOC', 'BOS', 'TAM', 'AMI',
+  'ORA', 'BAL', 'REI', 'MOT', 'BAS', 'SYN', 'LUX', 'BAM', 'GED', 'PAP', 'NOM', 'VOX',
+  'AFF', 'IFS', 'PAX', 'TAJ', 'BOD', 'GAM', 'DEX', 'DUN', 'DAG', 'ESS', 'DIT', 'HES',
+  'FAS', 'AIS', 'FEM', 'HOB', 'TAT', 'SEG', 'GIT', 'NEE', 'UMM', 'ISM', 'MIG', 'LEY',
+  'IFF', 'SEL', 'AVA', 'ECU', 'QUA', 'SAE', 'FRO', 'UNS', 'AAS', 'OFT', 'RIA', 'TAE',
+  'DOL', 'WIZ', 'SEI', 'RHO', 'VEG', 'FEY', 'PUR', 'JAG', 'ELS', 'AIT', 'HIN', 'JEU',
+  'ETH', 'AGA', 'FER', 'FIL', 'KHI', 'JUS', 'OBI', 'POM', 'TOD', 'KIP', 'RIN', 'DUP',
+  'COZ', 'REB', 'YEH', 'AIN', 'ZEE', 'LAR', 'HOY', 'HAP', 'CEE', 'SOP', 'FEN', 'ERE',
+  'GAR', 'CAY', 'POI', 'ALP', 'GID', 'ELL', 'DOR', 'NAE', 'EMF', 'REE', 'CEP', 'SOU',
+  'NTH', 'YAH', 'DAP', 'PES', 'ALB', 'PED', 'WYE', 'LOO', 'EFT', 'NUS', 'WIS', 'ARB',
+  'SAB', 'VAS', 'ARF', 'VEE', 'OES', 'MOD', 'REM', 'BOT',
+  'LUV', 'SKA', 'NAH', 'DUI',
+]);
+
+// Everyday words the frequency list ranks below the cut (EWE, PRY, WRY):
+// appended to the answer pool after the frequency pass. The 3-letter pool is
+// generated with a cap of 458, which ends at BAA: past it the list is almost
+// all Scrabble-only words (GAT, HAW, ANE, OXO).
+const EXTRA_ANSWERS = new Set([
+  // 3-letter
+  'EWE', 'PRY', 'WRY', 'STY', 'LYE', 'CUD', 'CAW', 'VEX', 'AWL', 'OAF', 'EKE', 'ZIT',
+  'IRK', 'JUT', 'RUT', 'MOW', 'FIB', 'AIL', 'ILK', 'JOT', 'FEZ', 'MAW', 'LOP', 'GOB',
+  'YAW', 'HEW', 'SHH', 'ZAG', 'YAP', 'MEW', 'KEG', 'WAG', 'EON', 'WAD', 'YEW', 'LOX',
+  'DUD', 'WOK', 'JAB', 'POX',
 ]);
 
 // Minimal profanity / slur blocklist — words we never want as answers or
@@ -339,7 +383,8 @@ function toUpperSet(text) {
 const re = new RegExp(`^[a-z]{${LENGTH}}$`);
 
 // --- 1. Dictionary set (valid guesses) ---
-const dictText = await ensureSource(SOURCES.dict);
+const enableText = USE_ENABLE ? await ensureSource(SOURCES.enable) : null;
+const dictText = LENGTH <= SHORT_MAX_LENGTH ? enableText : await ensureSource(SOURCES.dict);
 const validSet = new Set();
 for (const line of dictText.split(/\r?\n/)) {
   const w = line.trim().toLowerCase();
@@ -358,8 +403,7 @@ function isProperNoun(W) {
   return firstNames.has(W) && surnames.has(W);
 }
 
-const enableSet =
-  LENGTH >= ENABLE_MIN_LENGTH ? toUpperSet(await ensureSource(SOURCES.enable)) : null;
+const enableSet = enableText ? toUpperSet(enableText) : null;
 
 // --- 3. Frequency-ranked common words (answers), proper nouns removed ---
 const freqText = await ensureSource(SOURCES.freq);
@@ -375,6 +419,11 @@ for (const line of freqText.split(/\r?\n/)) {
   if (OBSCURE_BLOCKLIST.has(W)) continue;
   answers.push(W);                              // count_1w is frequency-sorted
   if (answers.length >= ANSWER_CAP) break;
+}
+for (const W of EXTRA_ANSWERS) {
+  if (W.length !== LENGTH || answers.includes(W)) continue;
+  if (!validSet.has(W.toLowerCase())) throw new Error(`extra answer ${W} is not a valid guess`);
+  answers.push(W);
 }
 console.log(
   `Answer pool: ${answers.length} (dropped ${droppedProper} proper nouns` +

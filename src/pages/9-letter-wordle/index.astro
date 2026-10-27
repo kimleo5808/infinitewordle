@@ -17,7 +17,7 @@ const ogImage = `${siteUrl}/og/9-letter-wordle.png`;
 
 // Every figure below comes from scripts/generate-length-stats.mjs and
 // scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
-const pageLengths = lengthStats.lengths.filter((l) => l.length <= 9);
+const pageLengths = lengthStats.lengths.filter((l) => l.length >= 4 && l.length <= 9);
 const byLength = Object.fromEntries(pageLengths.map((l) => [l.length, l]));
 const nine = byLength[9]!;
 const eight = byLength[8]!;

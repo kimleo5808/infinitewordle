@@ -1,8 +1,139 @@
 {
-  "generatedAt": "2026-10-27T10:48:11.412Z",
+  "generatedAt": "2026-10-27T11:44:42.720Z",
   "maxGuesses": 6,
   "randomRuns": 3,
   "lengths": [
+    {
+      "length": 3,
+      "answers": 488,
+      "validGuesses": 972,
+      "opener": "OAT",
+      "avgLeftAfterOpener": 102.9,
+      "solverAvgGuesses": 5.46,
+      "solvedWithinSixPct": 71.9,
+      "solverMaxGuesses": 12,
+      "guessDistribution": {
+        "1": 1,
+        "2": 16,
+        "3": 66,
+        "4": 95,
+        "5": 91,
+        "6": 82,
+        "7": 55,
+        "8": 43,
+        "9": 22,
+        "10": 9,
+        "11": 6,
+        "12": 2
+      },
+      "randomAvgGuesses": 5.96,
+      "randomWithinSixPct": 62.6,
+      "randomMaxGuesses": 13,
+      "randomGuessDistribution": {
+        "1": 3,
+        "2": 49,
+        "3": 156,
+        "4": 212,
+        "5": 255,
+        "6": 242,
+        "7": 190,
+        "8": 153,
+        "9": 96,
+        "10": 50,
+        "11": 39,
+        "12": 17,
+        "13": 2
+      },
+      "anyAvgGuesses": 4.86,
+      "anyWithinSixPct": 90.2,
+      "anyMaxGuesses": 8,
+      "anyGuessDistribution": {
+        "1": 1,
+        "2": 6,
+        "3": 63,
+        "4": 131,
+        "5": 133,
+        "6": 106,
+        "7": 39,
+        "8": 9
+      },
+      "repeatLetterPct": 10.2,
+      "endsSPct": 1.6,
+      "endsEdPct": 1,
+      "endsIngPct": 0,
+      "inflectedPct": 2.7,
+      "threePlusVowelsPct": 0,
+      "avgVowels": 1.13,
+      "avgDistinctLetters": 2.9,
+      "topEndings": [
+        {
+          "part": "ABS",
+          "pct": 0.2
+        },
+        {
+          "part": "ACE",
+          "pct": 0.2
+        },
+        {
+          "part": "ACT",
+          "pct": 0.2
+        },
+        {
+          "part": "ADD",
+          "pct": 0.2
+        },
+        {
+          "part": "ADO",
+          "pct": 0.2
+        },
+        {
+          "part": "AFT",
+          "pct": 0.2
+        },
+        {
+          "part": "AGE",
+          "pct": 0.2
+        },
+        {
+          "part": "AGO",
+          "pct": 0.2
+        }
+      ],
+      "topStarts": [
+        {
+          "part": "CO",
+          "pct": 1.8
+        },
+        {
+          "part": "CA",
+          "pct": 1.6
+        },
+        {
+          "part": "RA",
+          "pct": 1.6
+        },
+        {
+          "part": "SA",
+          "pct": 1.6
+        },
+        {
+          "part": "BA",
+          "pct": 1.4
+        },
+        {
+          "part": "BO",
+          "pct": 1.4
+        }
+      ],
+      "afterOpener": {
+        "one": 0.2,
+        "twoToThree": 2,
+        "fourToTen": 8,
+        "elevenPlus": 89.8,
+        "largestGroup": 186,
+        "groups": 17
+      }
+    },
     {
       "length": 4,
       "answers": 1792,
@@ -115,7 +246,8 @@
         "twoToThree": 1.2,
         "fourToTen": 6.1,
         "elevenPlus": 92.3,
-        "largestGroup": 318
+        "largestGroup": 318,
+        "groups": 59
       }
     },
     {
@@ -225,7 +357,8 @@
         "twoToThree": 1.8,
         "fourToTen": 9.2,
         "elevenPlus": 87.8,
-        "largestGroup": 168
+        "largestGroup": 168,
+        "groups": 132
       }
     },
     {
@@ -331,7 +464,8 @@
         "twoToThree": 7.5,
         "fourToTen": 24.9,
         "elevenPlus": 63.8,
-        "largestGroup": 63
+        "largestGroup": 63,
+        "groups": 324
       }
     },
     {
@@ -436,7 +570,8 @@
         "twoToThree": 17.5,
         "fourToTen": 33.3,
         "elevenPlus": 37,
-        "largestGroup": 49
+        "largestGroup": 49,
+        "groups": 709
       }
     },
     {
@@ -540,7 +675,8 @@
         "twoToThree": 26.6,
         "fourToTen": 37.5,
         "elevenPlus": 15.9,
-        "largestGroup": 22
+        "largestGroup": 22,
+        "groups": 1158
       }
     },
     {
@@ -642,7 +778,8 @@
         "twoToThree": 31.7,
         "fourToTen": 32.5,
         "elevenPlus": 3.7,
-        "largestGroup": 14
+        "largestGroup": 14,
+        "groups": 1531
       }
     },
     {
@@ -744,7 +881,8 @@
         "twoToThree": 35.3,
         "fourToTen": 21.7,
         "elevenPlus": 1.7,
-        "largestGroup": 19
+        "largestGroup": 19,
+        "groups": 1809
       }
     },
     {
@@ -846,10 +984,51 @@
         "twoToThree": 30.5,
         "fourToTen": 16.7,
         "elevenPlus": 0.8,
-        "largestGroup": 14
+        "largestGroup": 14,
+        "groups": 2032
       }
     }
   ],
+  "walkthrough3": {
+    "answer": "HAT",
+    "solverSecondGuess": "SAT",
+    "solverSecondGuessPatterns": 2,
+    "steps": [
+      {
+        "guess": "OAT",
+        "feedback": "022",
+        "remaining": 10,
+        "candidates": [
+          "SAT",
+          "FAT",
+          "CAT",
+          "EAT",
+          "HAT",
+          "VAT",
+          "PAT",
+          "RAT",
+          "MAT",
+          "BAT"
+        ]
+      },
+      {
+        "guess": "HEM",
+        "feedback": "200",
+        "remaining": 1,
+        "candidates": [
+          "HAT"
+        ]
+      },
+      {
+        "guess": "HAT",
+        "feedback": "222",
+        "remaining": 1,
+        "candidates": [
+          "HAT"
+        ]
+      }
+    ]
+  },
   "walkthrough8": {
     "answer": "MOUNTAIN",
     "solverSecondGuess": "MOUNTAIN",
@@ -980,6 +1159,352 @@
         ]
       }
     ]
+  },
+  "words3": {
+    "families": {
+      "top": [
+        {
+          "pattern": "_AD",
+          "count": 12,
+          "members": [
+            "HAD",
+            "BAD",
+            "MAD",
+            "DAD",
+            "PAD",
+            "SAD",
+            "CAD",
+            "RAD",
+            "LAD",
+            "TAD",
+            "FAD",
+            "WAD"
+          ]
+        },
+        {
+          "pattern": "_AY",
+          "count": 12,
+          "members": [
+            "MAY",
+            "DAY",
+            "WAY",
+            "SAY",
+            "PAY",
+            "BAY",
+            "RAY",
+            "JAY",
+            "LAY",
+            "HAY",
+            "NAY",
+            "YAY"
+          ]
+        },
+        {
+          "pattern": "_OW",
+          "count": 12,
+          "members": [
+            "NOW",
+            "HOW",
+            "LOW",
+            "ROW",
+            "WOW",
+            "BOW",
+            "COW",
+            "TOW",
+            "POW",
+            "SOW",
+            "VOW",
+            "MOW"
+          ]
+        },
+        {
+          "pattern": "_AT",
+          "count": 11,
+          "members": [
+            "SAT",
+            "FAT",
+            "CAT",
+            "EAT",
+            "HAT",
+            "VAT",
+            "PAT",
+            "RAT",
+            "MAT",
+            "BAT",
+            "OAT"
+          ]
+        },
+        {
+          "pattern": "_ET",
+          "count": 11,
+          "members": [
+            "GET",
+            "SET",
+            "LET",
+            "YET",
+            "NET",
+            "PET",
+            "MET",
+            "WET",
+            "JET",
+            "BET",
+            "VET"
+          ]
+        },
+        {
+          "pattern": "_AP",
+          "count": 10,
+          "members": [
+            "MAP",
+            "CAP",
+            "GAP",
+            "RAP",
+            "TAP",
+            "SAP",
+            "LAP",
+            "NAP",
+            "ZAP",
+            "YAP"
+          ]
+        },
+        {
+          "pattern": "_IT",
+          "count": 10,
+          "members": [
+            "BIT",
+            "KIT",
+            "HIT",
+            "FIT",
+            "SIT",
+            "PIT",
+            "LIT",
+            "WIT",
+            "NIT",
+            "ZIT"
+          ]
+        },
+        {
+          "pattern": "_OT",
+          "count": 10,
+          "members": [
+            "NOT",
+            "HOT",
+            "GOT",
+            "LOT",
+            "DOT",
+            "POT",
+            "TOT",
+            "ROT",
+            "COT",
+            "JOT"
+          ]
+        },
+        {
+          "pattern": "_UT",
+          "count": 10,
+          "members": [
+            "BUT",
+            "OUT",
+            "PUT",
+            "CUT",
+            "NUT",
+            "HUT",
+            "GUT",
+            "TUT",
+            "JUT",
+            "RUT"
+          ]
+        },
+        {
+          "pattern": "_AG",
+          "count": 9,
+          "members": [
+            "BAG",
+            "TAG",
+            "GAG",
+            "LAG",
+            "RAG",
+            "SAG",
+            "NAG",
+            "ZAG",
+            "WAG"
+          ]
+        }
+      ],
+      "byOpenSquare": [
+        {
+          "pattern": "_AD",
+          "count": 12,
+          "members": [
+            "HAD",
+            "BAD",
+            "MAD",
+            "DAD",
+            "PAD",
+            "SAD",
+            "CAD",
+            "RAD",
+            "LAD",
+            "TAD",
+            "FAD",
+            "WAD"
+          ]
+        },
+        {
+          "pattern": "A_E",
+          "count": 9,
+          "members": [
+            "ARE",
+            "AGE",
+            "ACE",
+            "AYE",
+            "ATE",
+            "ALE",
+            "AXE",
+            "APE",
+            "AWE"
+          ]
+        },
+        {
+          "pattern": "CO_",
+          "count": 9,
+          "members": [
+            "CON",
+            "COD",
+            "COW",
+            "COP",
+            "COT",
+            "COO",
+            "COG",
+            "COB",
+            "COY"
+          ]
+        }
+      ],
+      "sixPlusByOpenSquare": [
+        34,
+        2,
+        22
+      ],
+      "inSixPlusPct": 68.2,
+      "inTenPlusPct": 20.1
+    },
+    "middleVowelPct": 78.7,
+    "cvcPct": 67,
+    "noVowelPct": 3.7,
+    "noVowel": [
+      "WHY",
+      "TRY",
+      "DRY",
+      "FLY",
+      "SKY",
+      "SPY",
+      "CRY",
+      "THY",
+      "GYM",
+      "FRY",
+      "HMM",
+      "SHY",
+      "PLY",
+      "SLY",
+      "PRY",
+      "WRY",
+      "STY",
+      "SHH"
+    ],
+    "doubles": [
+      "ALL",
+      "SEE",
+      "ADD",
+      "OFF",
+      "DID",
+      "TOO",
+      "INN",
+      "POP",
+      "EYE",
+      "FEE",
+      "MOM",
+      "WOW",
+      "ILL",
+      "DAD",
+      "EVE",
+      "EGG",
+      "ODD",
+      "ZOO",
+      "TEE",
+      "BEE",
+      "GIG",
+      "TOT",
+      "HUH",
+      "HMM",
+      "ERR",
+      "GOO",
+      "MUM",
+      "GAG",
+      "WEE",
+      "PEP",
+      "YAY",
+      "BOO",
+      "WOO",
+      "GEE",
+      "BIB",
+      "OOH",
+      "MOO",
+      "PIP",
+      "PUP",
+      "NUN",
+      "AHA",
+      "COO",
+      "EEL",
+      "TUT",
+      "EBB",
+      "BAA",
+      "EWE",
+      "EKE",
+      "SHH",
+      "DUD"
+    ],
+    "colorRows": {
+      "3": 27,
+      "4": 81,
+      "5": 243,
+      "6": 729,
+      "7": 2187,
+      "8": 6561,
+      "9": 19683,
+      "10": 59049,
+      "11": 177147
+    },
+    "burner": {
+      "candidates": [
+        "SAT",
+        "FAT",
+        "CAT",
+        "EAT",
+        "HAT",
+        "VAT",
+        "PAT",
+        "RAT",
+        "MAT",
+        "BAT"
+      ],
+      "guess": "HEM",
+      "isAnswer": false,
+      "groups": [
+        7,
+        1,
+        1,
+        1
+      ],
+      "bestCandidate": {
+        "guess": "SAT",
+        "groups": [
+          9,
+          1
+        ]
+      },
+      "validGuesses": 972
+    }
   },
   "words11": {
     "hidden": {
@@ -1211,6 +1736,31 @@
       "src": "/11-letter-wordle-example.svg",
       "width": 550,
       "height": 305
+    },
+    "example3": {
+      "src": "/3-letter-wordle-example.svg",
+      "width": 158,
+      "height": 305
+    },
+    "winRate": {
+      "src": "/charts/win-rate-by-length.svg",
+      "width": 640,
+      "height": 408
+    },
+    "winRateMobile": {
+      "src": "/charts/win-rate-by-length-mobile.svg",
+      "width": 360,
+      "height": 504
+    },
+    "trap3": {
+      "src": "/charts/trap-families-3-letter.svg",
+      "width": 640,
+      "height": 432
+    },
+    "trap3Mobile": {
+      "src": "/charts/trap-families-3-letter-mobile.svg",
+      "width": 360,
+      "height": 280
     },
     "hidden11": {
       "src": "/charts/hidden-words-11-letter.svg",

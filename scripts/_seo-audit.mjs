@@ -16,6 +16,7 @@ const PAGES = [
   { path: '/', name: 'home', kw: 'infinite wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo'], hasBreadcrumb: false },
   { path: '/unlimited/', name: 'unlimited', kw: 'wordle unlimited', expectSchemas: ['Organization', 'BreadcrumbList', 'FAQPage'], hasBreadcrumb: true },
   { path: '/unblocked/', name: 'unblocked', kw: 'wordle unblocked', expectSchemas: ['Organization', 'BreadcrumbList', 'FAQPage'], hasBreadcrumb: true },
+  { path: '/3-letter-wordle/', name: '3-letter', kw: '3 letter wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/8-letter-wordle/', name: '8-letter', kw: '8 letter wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/9-letter-wordle/', name: '9-letter', kw: '9 letter wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },
   { path: '/10-letter-wordle/', name: '10-letter', kw: '10 letter wordle', expectSchemas: ['Organization', 'WebApplication', 'FAQPage', 'HowTo', 'BreadcrumbList'], hasBreadcrumb: true },

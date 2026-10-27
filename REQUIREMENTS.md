@@ -72,6 +72,7 @@ infinitewordle.net (Cloudflare DNS)
 | `/unlimited/` | wordle unlimited | 14,800 | 强调"无限次"差异化 |
 | `/unblocked/` | infinite wordle unblocked + wordle unblocked | 8,000+ | 强调"浏览器即玩、零下载、学校友好" |
 | `/games/` | wordle games | — | 游戏目录 hub (CollectionPage)，难度阶梯 + 双轴分组，全站变体内链中枢 |
+| `/3-letter-wordle/` | 3 letter wordle | — | 3 字母变体 (`wordLength={3}`)，站内最短一档，独有数据：各长度 6 次内胜率、陷阱词族、猜不可能是答案的词更好；答案和合法猜测都限 ENABLE；方案见 `SEO_3LETTER_PLAN.md` / `UI_3LETTER_PLAN.md` |
 | `/4-letter-wordle/` | 4 letter wordle | — | 4 字母变体 (`wordLength={4}`)，休闲/儿童/ESL 定位 |
 | `/6-letter-wordle/` | 6 letter wordle | — | 6 字母变体 (`wordLength={6}`)，进阶定位 |
 | `/7-letter-wordle/` | 7 letter wordle | — | 7 字母变体 (`wordLength={7}`)，硬核挑战定位 |

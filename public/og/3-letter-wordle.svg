@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAFAF7"/>
+
+  <!-- Eyebrow chip -->
+  <rect x="96" y="96" width="280" height="34" rx="17" fill="none" stroke="#3A6F31" stroke-width="1.5" opacity="0.6"/>
+  <text x="236" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#3A6F31" letter-spacing="1.6">WORD GAME · 3 LETTERS</text>
+
+  <!-- H1 (Fraunces italic approximated with Georgia) -->
+  <text x="92" y="248" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" font-size="104" fill="#14140F" letter-spacing="-1">3 Letter Wordle</text>
+
+  <!-- Sub -->
+  <text x="96" y="306" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#5E5E57">Guess the hidden three-letter word in six tries. Unlimited.</text>
+
+  <!-- One open square and a fixed -AT: 140px tiles, 152px pitch -->
+  <g transform="translate(96 350)" font-family="Segoe UI, Arial, sans-serif" font-size="72" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    <rect x="2" y="2" width="136" height="136" rx="8" fill="none" stroke="#787C7E" stroke-width="4" stroke-dasharray="14 9"/><text x="70" y="95" fill="#9AA0A6">?</text>
+    <rect x="152" width="140" height="140" rx="8" fill="#6AAA64"/><text x="222" y="95">A</text>
+    <rect x="304" width="140" height="140" rx="8" fill="#6AAA64"/><text x="374" y="95">T</text>
+  </g>
+
+  <!-- The answers that fit: one small square per first letter -->
+  <g transform="translate(96 510)" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    <rect x="0" width="36" height="36" rx="4" fill="#787C7E"/><text x="18" y="25">S</text>
+    <rect x="44" width="36" height="36" rx="4" fill="#787C7E"/><text x="62" y="25">F</text>
+    <rect x="88" width="36" height="36" rx="4" fill="#787C7E"/><text x="106" y="25">C</text>
+    <rect x="132" width="36" height="36" rx="4" fill="#787C7E"/><text x="150" y="25">E</text>
+    <rect x="176" width="36" height="36" rx="4" fill="#787C7E"/><text x="194" y="25">H</text>
+    <rect x="220" width="36" height="36" rx="4" fill="#787C7E"/><text x="238" y="25">V</text>
+    <rect x="264" width="36" height="36" rx="4" fill="#787C7E"/><text x="282" y="25">P</text>
+    <rect x="308" width="36" height="36" rx="4" fill="#787C7E"/><text x="326" y="25">R</text>
+    <rect x="352" width="36" height="36" rx="4" fill="#787C7E"/><text x="370" y="25">M</text>
+    <rect x="396" width="36" height="36" rx="4" fill="#787C7E"/><text x="414" y="25">B</text>
+  </g>
+
+  <!-- Domain -->
+  <text x="1086" y="566" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="22" fill="#8A8A82">infinitewordle.net/3-letter-wordle</text>
+</svg>

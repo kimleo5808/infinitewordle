@@ -1,0 +1,373 @@
+{
+  "generatedAt": "2026-10-27T11:22:34.670Z",
+  "poolSize": 488,
+  "letterFrequency": [
+    {
+      "letter": "A",
+      "wordsContaining": 150,
+      "pctOfAnswers": 30.7
+    },
+    {
+      "letter": "E",
+      "wordsContaining": 115,
+      "pctOfAnswers": 23.6
+    },
+    {
+      "letter": "O",
+      "wordsContaining": 115,
+      "pctOfAnswers": 23.6
+    },
+    {
+      "letter": "T",
+      "wordsContaining": 88,
+      "pctOfAnswers": 18
+    },
+    {
+      "letter": "I",
+      "wordsContaining": 86,
+      "pctOfAnswers": 17.6
+    },
+    {
+      "letter": "R",
+      "wordsContaining": 67,
+      "pctOfAnswers": 13.7
+    },
+    {
+      "letter": "U",
+      "wordsContaining": 66,
+      "pctOfAnswers": 13.5
+    },
+    {
+      "letter": "P",
+      "wordsContaining": 66,
+      "pctOfAnswers": 13.5
+    },
+    {
+      "letter": "B",
+      "wordsContaining": 62,
+      "pctOfAnswers": 12.7
+    },
+    {
+      "letter": "N",
+      "wordsContaining": 61,
+      "pctOfAnswers": 12.5
+    },
+    {
+      "letter": "D",
+      "wordsContaining": 61,
+      "pctOfAnswers": 12.5
+    },
+    {
+      "letter": "G",
+      "wordsContaining": 61,
+      "pctOfAnswers": 12.5
+    },
+    {
+      "letter": "Y",
+      "wordsContaining": 59,
+      "pctOfAnswers": 12.1
+    },
+    {
+      "letter": "W",
+      "wordsContaining": 55,
+      "pctOfAnswers": 11.3
+    },
+    {
+      "letter": "S",
+      "wordsContaining": 47,
+      "pctOfAnswers": 9.6
+    },
+    {
+      "letter": "M",
+      "wordsContaining": 45,
+      "pctOfAnswers": 9.2
+    },
+    {
+      "letter": "L",
+      "wordsContaining": 43,
+      "pctOfAnswers": 8.8
+    },
+    {
+      "letter": "H",
+      "wordsContaining": 40,
+      "pctOfAnswers": 8.2
+    },
+    {
+      "letter": "C",
+      "wordsContaining": 32,
+      "pctOfAnswers": 6.6
+    },
+    {
+      "letter": "F",
+      "wordsContaining": 30,
+      "pctOfAnswers": 6.1
+    },
+    {
+      "letter": "K",
+      "wordsContaining": 18,
+      "pctOfAnswers": 3.7
+    },
+    {
+      "letter": "X",
+      "wordsContaining": 17,
+      "pctOfAnswers": 3.5
+    },
+    {
+      "letter": "J",
+      "wordsContaining": 13,
+      "pctOfAnswers": 2.7
+    },
+    {
+      "letter": "V",
+      "wordsContaining": 10,
+      "pctOfAnswers": 2
+    },
+    {
+      "letter": "Z",
+      "wordsContaining": 7,
+      "pctOfAnswers": 1.4
+    }
+  ],
+  "topLetters": [
+    "A",
+    "E",
+    "O",
+    "T",
+    "I"
+  ],
+  "topCoveragePct": 88.1,
+  "avgTopLettersPerAnswer": 1.14,
+  "meanEliminationPct": 60.41,
+  "top10All": [
+    {
+      "word": "OAT",
+      "eliminationPct": 78.91,
+      "avgRemaining": 102.9,
+      "topLettersCovered": [
+        "A",
+        "O",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EAT",
+      "eliminationPct": 78.29,
+      "avgRemaining": 105.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "ATE",
+      "eliminationPct": 78.23,
+      "avgRemaining": 106.3,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "TEA",
+      "eliminationPct": 77.62,
+      "avgRemaining": 109.2,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "APE",
+      "eliminationPct": 76.41,
+      "avgRemaining": 115.1,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "AGE",
+      "eliminationPct": 76.23,
+      "avgRemaining": 116,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "OAR",
+      "eliminationPct": 76.17,
+      "avgRemaining": 116.3,
+      "topLettersCovered": [
+        "A",
+        "O"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "ARE",
+      "eliminationPct": 76.13,
+      "avgRemaining": 116.5,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "AGO",
+      "eliminationPct": 75.93,
+      "avgRemaining": 117.5,
+      "topLettersCovered": [
+        "A",
+        "O"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EAR",
+      "eliminationPct": 75.56,
+      "avgRemaining": 119.3,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    }
+  ],
+  "top10NoDuplicateLetters": [
+    {
+      "word": "OAT",
+      "eliminationPct": 78.91,
+      "avgRemaining": 102.9,
+      "topLettersCovered": [
+        "A",
+        "O",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EAT",
+      "eliminationPct": 78.29,
+      "avgRemaining": 105.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "ATE",
+      "eliminationPct": 78.23,
+      "avgRemaining": 106.3,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "TEA",
+      "eliminationPct": 77.62,
+      "avgRemaining": 109.2,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "T"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "APE",
+      "eliminationPct": 76.41,
+      "avgRemaining": 115.1,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "AGE",
+      "eliminationPct": 76.23,
+      "avgRemaining": 116,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "OAR",
+      "eliminationPct": 76.17,
+      "avgRemaining": 116.3,
+      "topLettersCovered": [
+        "A",
+        "O"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "ARE",
+      "eliminationPct": 76.13,
+      "avgRemaining": 116.5,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "AGO",
+      "eliminationPct": 75.93,
+      "avgRemaining": 117.5,
+      "topLettersCovered": [
+        "A",
+        "O"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "EAR",
+      "eliminationPct": 75.56,
+      "avgRemaining": 119.3,
+      "topLettersCovered": [
+        "A",
+        "E"
+      ],
+      "topLettersCount": 2,
+      "hasDuplicateLetter": false
+    }
+  ]
+}

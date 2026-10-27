@@ -19,7 +19,7 @@ const ogImage = `${siteUrl}/og/11-letter-wordle.png`;
 
 // Every figure below comes from scripts/generate-length-stats.mjs and
 // scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
-const pageLengths = lengthStats.lengths.filter((l) => l.length <= 11);
+const pageLengths = lengthStats.lengths.filter((l) => l.length >= 4 && l.length <= 11);
 const byLength = Object.fromEntries(pageLengths.map((l) => [l.length, l]));
 const eleven = byLength[11]!;
 const ten = byLength[10]!;

@@ -21,8 +21,8 @@
 //     because a list missing CRACK or TRAMP is visibly incomplete and undermines
 //     the tool's credibility.
 //
-// Covers 4- to 9-letter pools, including plurals and inflections, since the
-// site runs all six lengths.
+// Covers the 3- to 11-letter pools, including plurals and inflections, since
+// the site runs every length.
 
 // Kept deliberately tight. An over-broad list is its own failure: a word list
 // missing KNOB or CRACKER is visibly wrong and costs the tool more credibility
@@ -66,18 +66,18 @@ tranny wetback wog wogs wop wops yid yids
 // players search for them and expect to find them.
 /** Ordinary words, kept in lists but never used as an answer. */
 const ANSWER_ONLY_LIST = `
-bimbo bondage
+bimbo bondage bum
 crack cracks
 drunk
-gonad gonads gypsy gypsies
-harem heroin hussy
-junky junkie
-nazi nazis
+god gonad gonads gypsy gypsies
+harem heroin hun hussy
+jew junky junkie
+nazi nazis nip
 opium
-puss
+pee puss
 queer queers
 rape raped rapes rapist
-shag shags sissy slave slaves sperm spunk
+sex shag shags sissy slave slaves sperm spunk
 teat teats tramp tramps
 welsh wench wenches
 `;

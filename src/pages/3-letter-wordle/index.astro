@@ -1,0 +1,929 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+import starterData from '../../data/starter-words-3.json';
+import starterFour from '../../data/starter-words-4.json';
+import lengthStats from '../../data/length-stats.json';
+
+const title = '3 Letter Wordle — Play Unlimited Free Online';
+const description =
+  'Play 3 Letter Wordle free and unlimited. Guess the hidden three-letter word in six tries. It is shorter than classic Wordle, but harder to win.';
+const keywords =
+  '3 letter wordle, three letter wordle, 3 letter wordle unlimited, wordle 3 letters, 3 letter word game';
+
+const siteUrl = 'https://infinitewordle.net';
+const ogImage = `${siteUrl}/og/3-letter-wordle.png`;
+
+// Every figure below comes from scripts/generate-length-stats.mjs and
+// scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
+const lengths = lengthStats.lengths;
+const byLength = Object.fromEntries(lengths.map((l) => [l.length, l]));
+const three = byLength[3]!;
+const four = byLength[4]!;
+const five = byLength[5]!;
+const eleven = byLength[11]!;
+const words3 = lengthStats.words3;
+const families = words3.families;
+const [fam1, fam2, fam3] = families.top;
+const [, middleOpen, lastOpen] = families.byOpenSquare;
+const burner = words3.burner;
+const walk = lengthStats.walkthrough3;
+const [openStep, burnStep, winStep] = walk.steps;
+const img = lengthStats.images;
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const one = (n: number) => n.toFixed(1);
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
+const spell = (n: number) => NUMBER_WORDS[n] ?? fmt(n);
+const share = (l: { avgLeftAfterOpener: number; answers: number }) => (l.avgLeftAfterOpener / l.answers) * 100;
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const best = top10[0]!;
+const runnersUp = top10.slice(1, 3).map((w) => w.word);
+const joined = topLetters.filter((c) => !starterFour.topLetters.includes(c));
+const dropped = starterFour.topLetters.filter((c) => !topLetters.includes(c));
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+// The openers made only of top letters, beside the leader.
+const allTop = top10
+  .filter((w) => w.topLettersCovered.length === w.word.length && w.word !== best.word)
+  .map((w) => w.word);
+
+// Walkthrough clues, read from the stored feedback string.
+const clue = (step: { guess: string; feedback: string }, code: string) =>
+  [...step.guess].map((c, i) => (step.feedback[i] === code ? { c, square: i + 1 } : null)).filter((x) => x !== null);
+const openGreens = clue(openStep, '2');
+const openGrays = clue(openStep, '0').map((g) => g.c);
+const burnGreens = clue(burnStep, '2');
+const burnGrays = clue(burnStep, '0').map((g) => g.c);
+const pattern = [...openStep.guess].map((c, i) => (openStep.feedback[i] === '2' ? c : '_')).join(' ');
+const [burnLeft, ...burnRest] = burner.groups;
+const [candLeft] = burner.bestCandidate.groups;
+const burnPins = burnRest.every((g) => g === 1);
+const sameSize = fam1.count === fam2.count && fam2.count === fam3.count;
+const [firstOpen, middleCount, lastCount] = families.sixPlusByOpenSquare;
+
+const noVowelShown = words3.noVowel.filter((w) => /Y/.test(w)).slice(0, 8);
+const noVowelBare = words3.noVowel.filter((w) => !/Y/.test(w));
+const doublesShown = ['ADD', 'EGG', 'ZOO', 'BOO'].filter((w) => words3.doubles.includes(w));
+
+const updated = new Date(lengthStats.generatedAt).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const howToSteps = [
+  {
+    name: 'Step 1: Open with a vowel-heavy word',
+    text: `Type any valid three-letter word and press Enter. ${list(topLetters)} are the most common letters, and words like ${list([best.word, ...runnersUp])} test three of them at once.`,
+  },
+  {
+    name: 'Step 2: Read all three tiles as clues',
+    text: 'Each tile turns green, yellow or gray. With only three squares, every tile matters: one green letter already rules out most of the pool.',
+  },
+  {
+    name: 'Step 3: Lock greens, move yellows, drop grays',
+    text: 'Keep green letters in place and try yellow letters in another square. A gray tile can also mean the word holds fewer copies of a letter than you typed.',
+  },
+  {
+    name: 'Step 4: Solve within six guesses',
+    text: 'You get six tries. Your guesses do not have to be possible answers, and in 3 Letter Wordle a word that cannot win is often the smartest next move.',
+  },
+  {
+    name: 'Step 5: Start a new round instantly',
+    text: 'Win or lose, press New Game for a fresh three-letter word. There is no countdown and no waiting until tomorrow.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'How many guesses do you get in 3 Letter Wordle?',
+    a: 'Six, the same as every other length on this site. That sounds generous for three letters, but the trap families below can use up all six.',
+  },
+  {
+    q: 'Is 3 Letter Wordle easier than regular Wordle?',
+    a: `Not to win. Guessing any word that fits wins ${one(three.randomWithinSixPct)}% of 3 Letter Wordle games within six tries, against ${one(five.randomWithinSixPct)}% in <a href="/">classic Wordle</a>. The words are easier; telling them apart is harder.`,
+  },
+  {
+    q: 'Is 3 Letter Wordle good for kids?',
+    a: 'The answers are everyday words like CAT, SUN and HAT, so children know them. Expect some losses, and teach the burner guess: it turns a guessing game into a logic puzzle.',
+  },
+  {
+    q: 'What is the best starting word for 3 Letter Wordle?',
+    a: `${best.word} ranks first in our test, leaving about ${one(best.avgRemaining)} answers after one guess. ${list(runnersUp)} are close behind.`,
+  },
+  {
+    q: 'Can I play 3 Letter Wordle unlimited?',
+    a: 'Yes. There is no daily limit: press New Game after any round and a new word loads at once. Answers you saw recently are skipped.',
+  },
+  {
+    q: 'Which words are accepted as guesses?',
+    a: `All ${fmt(three.validGuesses)} three-letter words in the ENABLE word list, including Scrabble words like QAT and ZAX. Answers come from a shorter list of ${fmt(three.answers)} everyday words.`,
+  },
+  {
+    q: 'Are my stats saved?',
+    a: 'Yes, in your browser’s local storage, kept apart from the other word lengths. Nothing is sent to a server, so stats stay on the device you play on.',
+  },
+  {
+    q: 'Is this the official Wordle?',
+    a: 'No. 3 Letter Wordle is an independent game inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '3 Letter Wordle',
+  url: `${siteUrl}/3-letter-wordle/`,
+  description:
+    'Play 3 Letter Wordle free and unlimited: guess the hidden three-letter word in six tries, no daily limit, no signup.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play 3 Letter Wordle',
+  step: howToSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.name, text: s.text })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: '3 Letter Wordle', item: `${siteUrl}/3-letter-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords} ogImage={ogImage}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main class="data-page">
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">3 Letter Wordle</h1>
+        <p class="hero__sub">
+          Guess the hidden three-letter word in six tries. Unlimited rounds, no
+          signup.
+        </p>
+
+        <div class="game-reservation">
+          <GameBoard client:load wordLength={3} shareTitle="Infinite Wordle (3 Letters)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview · Updated {updated}</p>
+        <h2 class="section-h2">What Is 3 Letter Wordle?</h2>
+        <p class="lead">
+          3 Letter Wordle is a free, unlimited word puzzle where you guess a
+          hidden three-letter word in six tries, using the same green, yellow and
+          gray clues as the classic game.
+        </p>
+        <p>
+          In 3 Letter Wordle, green means the right letter in the right square.
+          Yellow means the letter is in the word but somewhere else, and gray
+          means it is not in the word at all.
+        </p>
+        <p>
+          The answer pool holds {fmt(three.answers)} everyday three-letter words.
+          The game accepts all {fmt(three.validGuesses)} three-letter words in the
+          ENABLE word list, so Scrabble words count as guesses too. With no daily
+          cap, 3 Letter Wordle unlimited play is the default.
+        </p>
+        <p>
+          If you searched for “Wordle 3 letters”, this is that game, and the
+          shortest length on this site. Short does not mean easy, as the data
+          below shows.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play 3 Letter Wordle in 5 Steps</h2>
+        <p>
+          The rules of 3 Letter Wordle are the classic ones. What changes is how
+          little each guess can tell you.
+        </p>
+        {howToSteps.map((s) => (
+          <Fragment>
+            <h3 class="section-h3">{s.name}</h3>
+            <p>{s.text}</p>
+          </Fragment>
+        ))}
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              3 Letter Wordle keeps its own streak and guess stats in your
+              browser, apart from the other word lengths.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Original research</p>
+        <h2 class="section-h2">Why the Shortest Wordle Is the Hardest to Win</h2>
+        <p class="datahook">
+          Guess any word that fits the clues and you win 3 Letter Wordle
+          <strong>only {one(three.randomWithinSixPct)}% of the time</strong>. In
+          classic five-letter Wordle, the same habit wins {one(five.randomWithinSixPct)}%
+          of games.
+        </p>
+        <p>
+          We played every answer at every length from three to eleven letters,
+          three times each, always guessing a random word that still fit. The
+          shorter the word, the more often six guesses ran out.
+        </p>
+
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.winRateMobile.src}
+              width={img.winRateMobile.width}
+              height={img.winRateMobile.height}
+            />
+            <img
+              src={img.winRate.src}
+              width={img.winRate.width}
+              height={img.winRate.height}
+              alt={`Bar chart of games won within six guesses by word length: ${lengths.map((l) => `${l.length} letters ${one(l.randomWithinSixPct)}%`).join(', ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            Green is the share of games won within six guesses. Only the shortest
+            lengths leave a gray end.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">One guess tells you less</h3>
+        <p>
+          Even the best opener, {three.opener}, leaves {one(three.avgLeftAfterOpener)}
+          answers on average: {one(share(three))}% of the pool. In classic Wordle,
+          {five.opener} leaves {one(share(five))}%, and at eleven letters the
+          opener leaves {one(share(eleven))}%.
+        </p>
+
+        <h3 class="section-h3">Three tiles, {words3.colorRows['3']} color patterns</h3>
+        <p>
+          Three tiles can show at most {words3.colorRows['3']} color rows; five
+          tiles can show {words3.colorRows['5']}. In practice {three.opener} sorts
+          the {fmt(three.answers)} answers into only {three.afterOpener.groups}
+          groups, while {five.opener} sorts {fmt(five.answers)} into
+          {five.afterOpener.groups}.
+        </p>
+        <p>
+          Fewer groups means bigger ones. After the opener, {one(three.afterOpener.elevenPlus)}%
+          of 3 Letter Wordle games still have more than ten answers in play.
+        </p>
+
+        <h3 class="section-h3">Easy to think of, hard to tell apart</h3>
+        <p>
+          At eleven letters the hard part is finding any word that fits. At three
+          letters you can list a dozen that fit. The hard part is choosing which
+          one to spend a guess on.
+        </p>
+
+        <h4 class="section-h4">How we measured it</h4>
+        <p class="method">
+          Each length opens with its top-ranked starter. The player then guesses
+          a random answer that still fits the colors, in three seeded runs over
+          the whole pool. Like any simulation, it knows the full answer list, so
+          the figures describe the word lists, not human skill.
+        </p>
+        <p class="method">
+          Source: <code>scripts/generate-length-stats.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 04 · Original research</p>
+        <h2 class="section-h2">The Trap Families That Eat Your Guesses</h2>
+        <p class="datahook">
+          <strong>{one(families.inSixPlusPct)}%</strong> of 3 Letter Wordle answers
+          share two letters, in place, with at least five other answers. Try those
+          words one at a time and six guesses may not be enough.
+        </p>
+
+        <h3 class="section-h3">The biggest families</h3>
+        <p>
+          <span class="family">{fam1.pattern}</span>, <span class="family">{fam2.pattern}</span>
+          and <span class="family">{fam3.pattern}</span> lead with
+          {sameSize ? `${spell(fam1.count)} answers each` : `${fam1.count}, ${fam2.count} and ${fam3.count} answers`}.
+          The first alone covers {list(fam1.members)}.
+        </p>
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.trap3Mobile.src}
+              width={img.trap3Mobile.width}
+              height={img.trap3Mobile.height}
+            />
+            <img
+              src={img.trap3.src}
+              width={img.trap3.width}
+              height={img.trap3.height}
+              alt={`Chart of the largest groups of three-letter answers that share two letters in place: ${families.top.slice(0, 8).map((f) => `${f.pattern} with ${f.count}`).join(', ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            The dashed square is the one letter that changes. Each gray square is
+            an answer that fits.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">Why six guesses run out</h3>
+        <p>
+          Suppose the clues read <span class="family">{fam1.pattern}</span>. Guess
+          its members one by one and the worst case takes {spell(fam1.count)}
+          guesses, {fam1.count >= 2 * lengthStats.maxGuesses ? 'twice what you have' : 'more than you have'}.
+        </p>
+        <p>
+          It is not rare, either. {one(families.inTenPlusPct)}% of answers belong
+          to a family of ten or more.
+        </p>
+
+        <h3 class="section-h3">The open square can be anywhere</h3>
+        <p>
+          Of the {firstOpen + middleCount + lastCount} families with six or more
+          answers, {firstOpen} change the first letter and {lastCount} the last.
+          <span class="family">{lastOpen.pattern}</span>, for example, covers
+          {spell(lastOpen.count)} answers ({list(lastOpen.members.slice(0, 5))}…).
+        </p>
+        <p>
+          Only {spell(middleCount)} change the middle, led by
+          <span class="family">{middleOpen.pattern}</span>:
+          {list(middleOpen.members.slice(0, 5))} and more. A green first and last
+          letter is usually a short list.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 05 · Original research</p>
+        <h2 class="section-h2">The Burner Guess: When a Wrong Word Is the Right Move</h2>
+        <p class="datahook">
+          Letting our solver guess words that cannot be the answer lifts its
+          six-guess win rate <strong>from {one(three.solvedWithinSixPct)}% to
+          {one(three.anyWithinSixPct)}%</strong> in 3 Letter Wordle.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Player</th>
+                <th scope="col">Won in six</th>
+                <th scope="col">Average guesses</th>
+                <th scope="col">Most guesses</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Guesses any word that fits</th>
+                <td class="num">{one(three.randomWithinSixPct)}%</td>
+                <td class="num">{three.randomAvgGuesses.toFixed(2)}</td>
+                <td class="num">{three.randomMaxGuesses}</td>
+              </tr>
+              <tr>
+                <th scope="row">Solver, possible answers only</th>
+                <td class="num">{one(three.solvedWithinSixPct)}%</td>
+                <td class="num">{three.solverAvgGuesses.toFixed(2)}</td>
+                <td class="num">{three.solverMaxGuesses}</td>
+              </tr>
+              <tr class="is-current">
+                <th scope="row">Solver, any accepted word</th>
+                <td class="num">{one(three.anyWithinSixPct!)}%</td>
+                <td class="num">{three.anyAvgGuesses!.toFixed(2)}</td>
+                <td class="num">{three.anyMaxGuesses}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Both solvers pick the guess that splits the remaining words into the
+          most color patterns. The only difference is whether that guess may be a
+          word that cannot win.
+        </p>
+
+        <h3 class="section-h3">{burner.guess} beats {burner.bestCandidate.guess}</h3>
+        <p>
+          After {openStep.guess} shows <span class="family">{pattern.replaceAll(' ', '')}</span>,
+          {spell(burner.candidates.length)} answers fit: {list(burner.candidates)}.
+          Guessing one of them, say {burner.bestCandidate.guess}, only tells you
+          whether it is {burner.bestCandidate.guess}. If not, {spell(candLeft)}
+          words are still in play.
+        </p>
+        <p>
+          {burner.guess} cannot be the answer: it does not end in
+          -{pattern.replaceAll(' ', '').replace(/_/g, '')}. But it tests
+          {list([...burner.guess])} at once.
+        </p>
+        <p>
+          {burnPins && 'If any of them turns green, you know the word.'}
+          If all three are gray, {spell(burnLeft)} are left instead of
+          {spell(candLeft)}.
+        </p>
+
+        <h3 class="section-h3">When to burn a guess</h3>
+        <p>
+          Burn one when more words fit than you have guesses left, or when the
+          words that fit differ in only one square. Pick a word that tests as
+          many of their differing letters as possible.
+        </p>
+        <p>
+          Keep guessing possible answers when only two or three are left. Then a
+          lucky guess can still end the round.
+        </p>
+
+        <h4 class="section-h4">What counts as a burner</h4>
+        <p class="method">
+          Any accepted guess works: there are {fmt(burner.validGuesses)} of them.
+          The letters you want to test can sit in any square, because a yellow
+          tells you as much as a green here. For the classic game, our
+          <a href="/wordle-solver/">Wordle solver</a> narrows the list for you.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 06 · Comparison</p>
+        <h2 class="section-h2">3 Letter Wordle vs 4 Letter and Classic Wordle</h2>
+        <p>
+          How does 3 Letter Wordle compare with its neighbors? These figures come
+          from this site's own word lists.
+        </p>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="us">3 Letter</th>
+                <th scope="col">4 Letter</th>
+                <th scope="col">Classic 5-Letter</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Guesses allowed</th>
+                <td class="num us">{lengthStats.maxGuesses}</td>
+                <td class="num">{lengthStats.maxGuesses}</td>
+                <td class="num">{lengthStats.maxGuesses}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answer pool</th>
+                <td class="num us">{fmt(three.answers)}</td>
+                <td class="num">{fmt(four.answers)}</td>
+                <td class="num">{fmt(five.answers)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Accepted guesses</th>
+                <td class="num us">{fmt(three.validGuesses)}</td>
+                <td class="num">{fmt(four.validGuesses)}</td>
+                <td class="num">{fmt(five.validGuesses)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Possible color rows</th>
+                <td class="num us">{words3.colorRows['3']}</td>
+                <td class="num">{words3.colorRows['4']}</td>
+                <td class="num">{words3.colorRows['5']}</td>
+              </tr>
+              <tr>
+                <th scope="row">Pool left after a strong opener</th>
+                <td class="num us">{one(share(three))}%</td>
+                <td class="num">{one(share(four))}%</td>
+                <td class="num">{one(share(five))}%</td>
+              </tr>
+              <tr>
+                <th scope="row">Won in six, any word that fits</th>
+                <td class="num us">{one(three.randomWithinSixPct)}%</td>
+                <td class="num">{one(four.randomWithinSixPct)}%</td>
+                <td class="num">{one(five.randomWithinSixPct)}%</td>
+              </tr>
+              <tr>
+                <th scope="row">Won in six, solver</th>
+                <td class="num us">{one(three.solvedWithinSixPct)}%</td>
+                <td class="num">{one(four.solvedWithinSixPct)}%</td>
+                <td class="num">{one(five.solvedWithinSixPct)}%</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers with a repeated letter</th>
+                <td class="num us">{one(three.repeatLetterPct)}%</td>
+                <td class="num">{one(four.repeatLetterPct)}%</td>
+                <td class="num">{one(five.repeatLetterPct)}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Every letter you remove takes clues away. 3 Letter Wordle has the
+          easiest words and the fewest clues, which is why it is the hardest of
+          the three to win.
+        </p>
+        <p>
+          Want a gentler start? Try
+          <a href="/4-letter-wordle/">4 Letter Wordle</a>, or go long with
+          <a href="/11-letter-wordle/">11 Letter Wordle</a>, where one guess often
+          says almost everything.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule" id="starter-words">
+      <div class="container-table">
+        <p class="section-meta">Section 07 · Original research</p>
+        <h2 class="section-h2">The Best 3-Letter Starter Words (Data-Backed)</h2>
+        <p class="datahook">
+          Five letters, <strong>{list(topLetters)}</strong>, appear in
+          {starterData.topCoveragePct}% of our {fmt(starterData.poolSize)}
+          three-letter answers.
+          {joined.length > 0 && dropped.length > 0 && ` At three letters ${list(joined)} joins the top five and ${list(dropped)} drops out.`}
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Starter word</th>
+                <th scope="col">Top letters covered</th>
+                <th scope="col">Avg answers eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) / Math.max(eliminationMax - eliminationMin, 0.001)) * 80 + 20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-h3">Why {best.word} comes out on top</h3>
+        <p>
+          {best.word} leaves an average of {one(best.avgRemaining)} answers after
+          one guess, the lowest of any three-letter answer with no repeats.
+          {best.topLettersCovered.length === best.word.length && ' Every one of its squares holds a top letter.'}
+          {allTop.length > 0 && ` ${list(allTop)} do the same and trail by a few words.`}
+        </p>
+        {dropped.includes('S') && (
+          <p>
+            S matters far less than in longer games: only {one(three.endsSPct)}%
+            of three-letter answers end in S, because plurals of two-letter words
+            are rare.
+          </p>
+        )}
+
+        <h3 class="section-h3">Put a vowel in the middle</h3>
+        <p>
+          <strong>{one(words3.middleVowelPct)}%</strong> of answers have a vowel in
+          the middle square, and {one(words3.cvcPct)}% follow the
+          consonant-vowel-consonant shape of CAT, DOG and SUN.
+        </p>
+        <p>
+          So if the middle is still open after your opener, a guess with a new
+          vowel there is rarely wasted.
+        </p>
+
+        <h3 class="section-h3">Not every answer has a vowel</h3>
+        <p>
+          {one(words3.noVowelPct)}% of 3 Letter Wordle answers contain no A, E, I,
+          O or U. Y does the job in {list(noVowelShown)}.
+          {noVowelBare.length > 0 && ` ${list(noVowelBare)} manage without even a Y.`}
+        </p>
+
+        <h4 class="section-h4">Method</h4>
+        <p class="method">
+          For each candidate opener, we grouped all {fmt(starterData.poolSize)}
+          answers by the color pattern it would produce and averaged the size of
+          the group each answer falls into. Fewer words left means a higher
+          elimination rate; the pool-wide mean is {starterData.meanEliminationPct}%.
+        </p>
+        <p>
+          Playing the five-letter game instead? See our
+          <a href="/best-wordle-starting-words/">best starting words for classic
+          Wordle</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · Walkthrough</p>
+        <h2 class="section-h2">Watch a 3 Letter Wordle Get Solved</h2>
+        <p>
+          Here is a real round of 3 Letter Wordle, with one burner guess. The
+          hidden word is <strong>{walk.answer}</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src={img.example3.src}
+            width={img.example3.width}
+            height={img.example3.height}
+            alt={`A 3 Letter Wordle board solving ${walk.answer} in ${walk.steps.length} guesses: ${walk.steps.map((s) => s.guess).join(', then ')}.`}
+            loading="lazy"
+          />
+          <figcaption>
+            {walk.steps.map((s) => s.guess).join(' → ')}: solved in
+            {walk.steps.length} of {lengthStats.maxGuesses} tries.
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">{openStep.guess}.</strong>
+              <span class="step__text">
+                {list(openGreens.map((g) => g.c))} turn green in squares
+                {list(openGreens.map((g) => spell(g.square)))}; {list(openGrays)} {openGrays.length === 1 ? 'is' : 'are'}
+                gray. {spell(openStep.remaining).replace(/^./, (c) => c.toUpperCase())}
+                answers still fit.
+              </span>
+            </div>
+          </li>
+          <li class="step step--burner">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">{burnStep.guess}.</strong>
+              <span class="step__text">
+                A guess that cannot win. {burnGreens.map((g) => `${g.c} turns green in square ${spell(g.square)}`).join(' and ')};
+                {list(burnGrays)} are gray. Only {walk.answer} fits.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">{winStep.guess}.</strong>
+              <span class="step__text">
+                Solved in {spell(walk.steps.length)} guesses, with
+                {spell(lengthStats.maxGuesses - walk.steps.length)} to spare.
+              </span>
+            </div>
+          </li>
+        </ol>
+
+        <h3 class="section-h3">Why a guess that cannot win was the right call</h3>
+        <p>After the opener, the clues read like this:</p>
+        <p class="pattern">
+          <code>{pattern}</code>
+          <span>not {openGrays.join(' ')} · {burner.candidates.length} answers fit</span>
+        </p>
+        <p>
+          A solver that only guesses possible answers would have tried
+          {walk.solverSecondGuess} next. Each wrong pick removes one word, so the
+          worst case runs out of guesses.
+        </p>
+        <p>
+          {burnStep.guess} tested three first letters in one go. That is the skill
+          3 Letter Wordle rewards: choosing a guess for what it tells you, not for
+          whether it might win.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · Strategy</p>
+        <h2 class="section-h2">6 Tips to Win More 3 Letter Wordle Games</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <h3 class="tip__title">Open with {list([best.word, ...runnersUp])}</h3>
+              They lead our ranking and test three top letters each. Any of them
+              cuts the pool to about a fifth.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <h3 class="tip__title">Put a vowel in the middle</h3>
+              {one(words3.middleVowelPct)}% of answers have one there. If your
+              opener missed it, try the next vowel in square two.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <h3 class="tip__title">Spot the family early</h3>
+              {one(families.inSixPlusPct)}% of answers share two letters with five
+              or more others. Two greens usually mean a family, not a finish.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <h3 class="tip__title">Burn a guess when the family is bigger than your guesses</h3>
+              Test several of the family's open letters with a word that cannot
+              win, like {burner.guess} for the -AT words.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <h3 class="tip__title">Remember Y</h3>
+              {list(noVowelShown.slice(0, 3))} have no other vowel. If A, E, I, O
+              and U all come back gray, Y is your answer.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">06</span>
+            <div>
+              <h3 class="tip__title">Doubles are rare, but real</h3>
+              Only {one(three.repeatLetterPct)}% of answers repeat a letter, such
+              as {list(doublesShown)}. Keep them in mind when little else fits.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 10 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 11 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <p>
+          Finished a round of 3 Letter Wordle? Every other length keeps the
+          six-guess rule too, and all of them are listed in
+          <a href="/games/">all Wordle games</a>.
+        </p>
+        <div class="related-grid">
+          <a href="/4-letter-wordle/" class="related-card">
+            <strong class="related-card__title">4 Letter Wordle</strong>
+            <p class="related-card__body">
+              One letter longer, and far easier to win in six.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/" class="related-card">
+            <strong class="related-card__title">Infinite Wordle</strong>
+            <p class="related-card__body">
+              The classic five-letter game, as many rounds as you like.
+            </p>
+            <span class="related-card__cta">Play →</span>
+          </a>
+          <a href="/11-letter-wordle/" class="related-card">
+            <strong class="related-card__title">11 Letter Wordle</strong>
+            <p class="related-card__body">
+              The other end of the scale, where one guess often pins the word
+              down.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 580px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* A trap family written out: the open square is the underscore. */
+  .family {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* The burner step: a guess that was never meant to win. */
+  .step--burner .step__num { color: var(--ink-subtle); }
+
+  /* The walkthrough's clues, written out the way you would on paper. */
+  .pattern {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 18px;
+    background: var(--code-bg);
+    border-radius: 4px;
+  }
+  .pattern code {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  .pattern span {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+</style>

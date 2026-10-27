@@ -18,7 +18,7 @@ const ogImage = `${siteUrl}/og/8-letter-wordle.png`;
 // Every figure below comes from scripts/generate-length-stats.mjs and
 // scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
 // This page's research covers 4–8 letters; longer lengths have their own pages.
-const pageLengths = lengthStats.lengths.filter((l) => l.length <= 8);
+const pageLengths = lengthStats.lengths.filter((l) => l.length >= 4 && l.length <= 8);
 const byLength = Object.fromEntries(pageLengths.map((l) => [l.length, l]));
 const eight = byLength[8]!;
 const five = byLength[5]!;

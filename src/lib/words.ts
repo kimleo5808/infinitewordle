@@ -6,6 +6,7 @@ type JsonModule = { default: string[] };
 type Loader = () => Promise<JsonModule>;
 
 const ANSWER_LOADERS: Record<number, Loader> = {
+  3: () => import('../data/answers-3.json'),
   4: () => import('../data/answers-4.json'),
   5: () => import('../data/answers.json'),
   6: () => import('../data/answers-6.json'),
@@ -17,6 +18,7 @@ const ANSWER_LOADERS: Record<number, Loader> = {
 };
 
 const GUESS_LOADERS: Record<number, Loader> = {
+  3: () => import('../data/valid-guesses-3.json'),
   4: () => import('../data/valid-guesses-4.json'),
   5: () => import('../data/valid-guesses.json'),
   6: () => import('../data/valid-guesses-6.json'),

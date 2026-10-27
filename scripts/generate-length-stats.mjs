@@ -16,6 +16,9 @@
 // Both only guess words that could still be the answer, and both know the
 // full answer pool — an advantage no human player has, so the pages quote the
 // results as information per guess, not as human difficulty.
+// At three letters a third player may guess any accepted word, including ones
+// that cannot be the answer: the 3-letter page's point is that this wins more.
+// Only that length has few enough guesses (972) to search them all each turn.
 //
 // Not part of prebuild: the pools only change when generate-wordlists.mjs or
 // apply-blocklist.mjs is re-run, and the full pass takes a while.
@@ -23,7 +26,7 @@
 // Run:  node scripts/generate-length-stats.mjs
 // Out:  src/data/length-stats.json
 //       public/charts/*.svg (desktop + -mobile)
-//       public/{8,9,10,11}-letter-wordle-example.svg
+//       public/{3,8,9,10,11}-letter-wordle-example.svg
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -34,17 +37,20 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const DATA = join(ROOT, 'src/data');
 
-const LENGTHS = [4, 5, 6, 7, 8, 9, 10, 11];
+const LENGTHS = [3, 4, 5, 6, 7, 8, 9, 10, 11];
 const MAX_GUESSES = 6;
 const RANDOM_RUNS = 3;
 // The 8-letter page's two charts and its "games simulated" figure cover 4–8;
-// they stay that way as longer lengths are added.
-const RANGE_8 = (L) => L.length <= 8;
+// they stay that way as other lengths are added.
+const RANGE_8 = (L) => L.length >= 4 && L.length <= 8;
 
 // Walkthroughs on the N-letter pages, played the way a person would: the
 // second guess is a word that comes to mind, not the solver's pick, so each
 // page can show what happened and what the solver would have done instead.
 const WALKTHROUGHS = [
+  // The opener leaves the nine -AT words; HEM cannot be the answer but tests
+  // three of their first letters at once.
+  { length: 3, answer: 'HAT', guesses: ['HEM', 'HAT'] },
   { length: 8, answer: 'MOUNTAIN', guesses: ['FOUNTAIN', 'MOUNTAIN'] },
   { length: 9, answer: 'ADVENTURE', guesses: ['ALTERNATE', 'ADVENTURE'] },
   // The opener alone leaves one possible answer: the page's whole point.
@@ -89,6 +95,27 @@ function bestGuess(cands) {
       bestSplits = patterns.size;
       best = g;
       if (bestSplits === cands.length) break;
+    }
+  }
+  return best;
+}
+
+/**
+ * Like bestGuess, but any accepted word may be guessed; a possible answer wins
+ * a tie, since it might also solve the round.
+ */
+function bestGuessAny(cands, guesses) {
+  if (cands.length <= 2) return cands[0];
+  const isCand = new Set(cands);
+  let best = cands[0];
+  let bestScore = -1;
+  for (const g of guesses) {
+    const patterns = new Set();
+    for (const a of cands) patterns.add(feedback(g, a));
+    const score = patterns.size + (isCand.has(g) ? 0.5 : 0);
+    if (score > bestScore) {
+      bestScore = score;
+      best = g;
     }
   }
   return best;
@@ -139,7 +166,7 @@ const withinSix = (dist, games) =>
   ).toFixed(1);
 const maxOf = (dist) => Math.max(...Object.keys(dist).map(Number));
 
-function simulate(pool, opener) {
+function simulate(pool, opener, guesses) {
   const solver = play(pool, opener, bestGuess);
   // Seeded, so the published figures are reproducible.
   const random = { dist: {}, total: 0 };
@@ -161,6 +188,17 @@ function simulate(pool, opener) {
     randomMaxGuesses: maxOf(random.dist),
     // Summed over the runs; divide by answers × randomRuns for shares.
     randomGuessDistribution: random.dist,
+    ...(opener.length === 3 ? anyWordPlayer(pool, opener, guesses) : {}),
+  };
+}
+
+function anyWordPlayer(pool, opener, guesses) {
+  const any = play(pool, opener, (cands) => bestGuessAny(cands, guesses));
+  return {
+    anyAvgGuesses: +(any.total / pool.length).toFixed(2),
+    anyWithinSixPct: withinSix(any.dist, pool.length),
+    anyMaxGuesses: maxOf(any.dist),
+    anyGuessDistribution: any.dist,
   };
 }
 
@@ -189,6 +227,7 @@ function afterOpener(pool, opener) {
     fourToTen: share(bands.fourToTen),
     elevenPlus: share(bands.elevenPlus),
     largestGroup: Math.max(...Object.values(groups)),
+    groups: Object.keys(groups).length,
   };
 }
 
@@ -275,6 +314,41 @@ const familyShares = (pool) =>
   FAMILIES.map(([label, re]) => ({ label, pct: pct(pool, (w) => re.test(w)) })).sort((a, b) => b.pct - a.pct);
 const inFamily = (w) => FAMILIES.some(([, re]) => re.test(w));
 
+// --- Trap families (3-letter page): answers that share two letters in place
+// and differ in the third, like _AT (BAT, CAT, HAT ...) ---
+function trapFamilies(pool) {
+  const fam = {};
+  for (const w of pool) {
+    for (let i = 0; i < w.length; i++) {
+      const key = w.slice(0, i) + '_' + w.slice(i + 1);
+      (fam[key] ??= []).push(w);
+    }
+  }
+  const ranked = Object.entries(fam)
+    .map(([pattern, members]) => ({ pattern, open: pattern.indexOf('_'), members }))
+    .sort((a, b) => b.members.length - a.members.length || a.pattern.localeCompare(b.pattern));
+  // Each answer's biggest family, whichever square is the open one.
+  const biggest = new Map();
+  for (const f of ranked) for (const w of f.members) if (!biggest.has(w)) biggest.set(w, f.members.length);
+  const atLeast = (n) => pct(pool, (w) => biggest.get(w) >= n);
+  return {
+    top: ranked.slice(0, 10).map((f) => ({ pattern: f.pattern, count: f.members.length, members: f.members })),
+    // The largest family whose open square is the first, the middle and the last.
+    byOpenSquare: [0, 1, 2].map((i) => {
+      const f = ranked.find((x) => x.open === i);
+      return { pattern: f.pattern, count: f.members.length, members: f.members };
+    }),
+    // How many families of six or more have their open square first, in the
+    // middle and last.
+    sixPlusByOpenSquare: [0, 1, 2].map((i) => ranked.filter((f) => f.open === i && f.members.length >= MAX_GUESSES).length),
+    // A family of six or more can outlast six guesses tried one at a time.
+    inSixPlusPct: atLeast(MAX_GUESSES),
+    inTenPlusPct: atLeast(10),
+  };
+}
+
+const isVowel = (c) => 'AEIOU'.includes(c);
+
 const lengths = [];
 for (const n of LENGTHS) {
   const t0 = Date.now();
@@ -282,7 +356,7 @@ for (const n of LENGTHS) {
   const guesses = load(guessesFile(n));
   const starter = JSON.parse(readFileSync(join(DATA, starterFile(n)), 'utf8'));
   const opener = starter.top10NoDuplicateLetters[0].word.toUpperCase();
-  const sim = simulate(pool, opener);
+  const sim = simulate(pool, opener, guesses);
   lengths.push({
     length: n,
     answers: pool.length,
@@ -302,6 +376,9 @@ for (const n of LENGTHS) {
     topStarts: topSlices(pool, (w) => w.slice(0, 2), 6),
     afterOpener: afterOpener(pool, opener),
   });
+  if (sim.anyWithinSixPct !== undefined) {
+    console.log(`  any-word solver: ${sim.anyAvgGuesses} avg / ${sim.anyWithinSixPct}% in six`);
+  }
   console.log(
     `${n} letters: ${pool.length} answers, opener ${opener}, ` +
       `${sim.avgLeftAfterOpener} left, solver ${sim.solverAvgGuesses} avg, ` +
@@ -340,6 +417,42 @@ const out = {
   lengths,
 };
 for (const w of WALKTHROUGHS) out[`walkthrough${w.length}`] = walkthrough(w);
+
+// The 3-letter page: trap families, the word shape, and the burner guess.
+{
+  const pool = load(answersFile(3));
+  const valid = load(guessesFile(3));
+  const walk = out.walkthrough3;
+  const [openStep, burnStep] = walk.steps;
+  const cands = pool.filter((w) => feedback(openStep.guess, w) === openStep.feedback);
+  const split = (g) => {
+    const sizes = {};
+    for (const a of cands) sizes[feedback(g, a)] = (sizes[feedback(g, a)] ?? 0) + 1;
+    return Object.values(sizes).sort((a, b) => b - a);
+  };
+  const bestCand = cands
+    .map((g) => ({ guess: g, groups: split(g) }))
+    .sort((a, b) => b.groups.length - a.groups.length)[0];
+  const noVowel = pool.filter((w) => ![...w].some(isVowel));
+  out.words3 = {
+    families: trapFamilies(pool),
+    middleVowelPct: pct(pool, (w) => isVowel(w[1])),
+    cvcPct: pct(pool, (w) => !isVowel(w[0]) && isVowel(w[1]) && !isVowel(w[2])),
+    noVowelPct: pct(pool, (w) => noVowel.includes(w)),
+    noVowel,
+    doubles: pool.filter(hasRepeat),
+    // Up to 3^3 color rows, against 3^5 for classic Wordle.
+    colorRows: Object.fromEntries(LENGTHS.map((n) => [n, 3 ** n])),
+    burner: {
+      candidates: cands,
+      guess: burnStep.guess,
+      isAnswer: cands.includes(burnStep.guess),
+      groups: split(burnStep.guess),
+      bestCandidate: bestCand,
+      validGuesses: valid.length,
+    },
+  };
+}
 
 // The 11-letter page: how long answers are built.
 {
@@ -573,7 +686,7 @@ const BANDS = [
 ];
 
 function chartPinned({ w, narrow }, upTo) {
-  const rows = lengths.filter((L) => L.length <= upTo);
+  const rows = lengths.filter((L) => L.length >= 4 && L.length <= upTo);
   const pad = narrow ? 12 : 24;
   const labelW = narrow ? 0 : 96;
   const x0 = pad + labelW;
@@ -712,6 +825,113 @@ function chartFamilies({ w, narrow }) {
   });
 }
 
+// --- I. Share of games won within six guesses, by length ---
+function chartWinRate({ w, narrow }) {
+  const pad = narrow ? 12 : 24;
+  const labelW = narrow ? 0 : 96;
+  const x0 = pad + labelW;
+  const valueW = narrow ? 0 : 56;
+  const iw = w - x0 - pad - valueW;
+  const barH = narrow ? 16 : 20;
+  const rowGap = narrow ? 28 : 12;
+  const legendY = narrow ? 64 : 68;
+  const top = narrow ? 100 : 96;
+  const HI = 3;
+
+  let body = '';
+  lengths.forEach((L, i) => {
+    const y = top + i * (barH + rowGap);
+    const isHi = L.length === HI;
+    const weight = isHi ? 700 : 600;
+    const won = L.randomWithinSixPct;
+    if (narrow) body += text(pad, y - 6, `${L.length} letters`, { size: 12, weight });
+    else body += text(pad, y + barH / 2 + 5, `${L.length} letters`, { size: 13, weight });
+    body += rect(x0, y, iw * (won / 100), barH, { fill: C.green, opacity: isHi ? 1 : 0.85 });
+    body += rect(x0 + iw * (won / 100), y, iw * (1 - won / 100), barH, { fill: C.grey, opacity: 0.85 });
+    const label = `${won >= 99.95 ? '100' : won.toFixed(1)}%`;
+    if (narrow) body += text(w - pad, y - 6, label, { size: 12, weight, anchor: 'end' });
+    else body += text(x0 + iw + 10, y + barH / 2 + 5, label, { size: 13, weight, opacity: isHi ? 1 : 0.8 });
+  });
+  const h = top + lengths.length * (barH + rowGap) - rowGap + 36;
+  const games = lengths.reduce((s, L) => s + L.answers * RANDOM_RUNS, 0).toLocaleString('en-US');
+  const legend =
+    rect(pad, legendY - 9, 10, 10, { fill: C.green, rx: 2 }) +
+    text(pad + 15, legendY, 'Won in six', { size: 11, opacity: 0.7 }) +
+    rect(pad + 110, legendY - 9, 10, 10, { fill: C.grey, opacity: 0.85, rx: 2 }) +
+    text(pad + 125, legendY, 'Needed more', { size: 11, opacity: 0.7 });
+
+  return svg({
+    w,
+    h,
+    title: 'Games won within six guesses, by word length',
+    desc: `For a player who always guesses a word that fits the clues, the share of games won within six guesses: ${lengths.map((L) => `${L.length} letters ${L.randomWithinSixPct}%`).join(', ')}.`,
+    body: `
+  ${text(pad, 26, narrow ? 'Games won within six guesses' : 'The shortest word is the hardest to win in six', { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Guessing any word that fits the clues' : 'Share of games won by a player who guesses any word that fits the clues', { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${legend}
+  ${body}
+  ${text(pad, h - 10, `${games} simulated games · infinitewordle.net`, { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
+// --- J. The biggest trap families of the 3-letter answers ---
+function chartTrapFamilies({ w, narrow }) {
+  const rows = out.words3.families.top.slice(0, narrow ? 6 : 8);
+  const L = lengths.find((x) => x.length === 3);
+  const pad = narrow ? 12 : 24;
+  // Desktop squares are larger: no family is long enough to fill the width.
+  const tile = narrow ? 18 : 26;
+  const tileGap = 3;
+  const chip = narrow ? 14 : 24;
+  const chipGap = narrow ? 3 : 4;
+  const labelW = 3 * tile + 2 * tileGap;
+  const x0 = pad + labelW + (narrow ? 12 : 20);
+  const valueW = narrow ? 26 : 34;
+  const perLine = Math.floor((w - x0 - pad - valueW + chipGap) / (chip + chipGap));
+  const top0 = narrow ? 66 : 74;
+  const rowGap = narrow ? 14 : 16;
+
+  let body = '';
+  let y = top0;
+  for (const f of rows) {
+    // The family label: a dashed square for the open letter, green for the two fixed ones.
+    for (let k = 0; k < 3; k++) {
+      const tx = pad + k * (tile + tileGap);
+      if (f.pattern[k] === '_') {
+        body += `<rect x="${tx + 0.75}" y="${y + 0.75}" width="${tile - 1.5}" height="${tile - 1.5}" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.6"/>`;
+      } else {
+        body += rect(tx, y, tile, tile, { fill: C.green, rx: 2.5 });
+        body += text(tx + tile / 2, y + tile / 2 + (narrow ? 4 : 5.5), f.pattern[k], { size: narrow ? 11 : 15, weight: 700, anchor: 'middle', fill: '#fff' });
+      }
+    }
+    // One small gray square per member, holding the letter that fills the gap.
+    const open = f.pattern.indexOf('_');
+    const lines = Math.ceil(f.members.length / perLine);
+    f.members.forEach((m, j) => {
+      const cx = x0 + (j % perLine) * (chip + chipGap);
+      const cy = y + (tile - chip) / 2 + Math.floor(j / perLine) * (chip + chipGap);
+      body += rect(cx, cy, chip, chip, { fill: C.absent, rx: narrow ? 2 : 3 });
+      body += text(cx + chip / 2, cy + chip / 2 + (narrow ? 3.5 : 4.5), m[open], { size: narrow ? 9 : 13, weight: 700, anchor: 'middle', fill: '#fff' });
+    });
+    const lastCol = ((f.members.length - 1) % perLine) + 1;
+    const lastY = y + (tile - chip) / 2 + (lines - 1) * (chip + chipGap);
+    body += text(x0 + lastCol * (chip + chipGap) + 6, lastY + chip / 2 + 4.5, String(f.count), { size: narrow ? 12 : 14, weight: 700 });
+    y += Math.max(tile, lines * (chip + chipGap) - chipGap + 2) + rowGap;
+  }
+  const h = y + 22;
+  return svg({
+    w,
+    h,
+    title: 'The trap families of 3 Letter Wordle',
+    desc: `Groups of three-letter answers that share two letters in place and differ in one: ${rows.map((f) => `${f.pattern} ${f.count} (${f.members.join(', ')})`).join('; ')}.`,
+    body: `
+  ${text(pad, 26, 'The trap families of 3 Letter Wordle', { size: narrow ? 14 : 16, weight: 600 })}
+  ${text(pad, 44, narrow ? 'Two letters fixed, one square open' : `Answers that share two letters in place, out of ${L.answers.toLocaleString('en-US')}`, { size: narrow ? 11 : 12, opacity: 0.55 })}
+  ${body}
+  ${text(pad, h - 12, `${L.answers.toLocaleString('en-US')} answers · infinitewordle.net`, { size: narrow ? 10 : 11, opacity: 0.42 })}`,
+  });
+}
+
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 
 // --- A. A walkthrough board, in the style of the other N-letter examples ---
@@ -776,6 +996,11 @@ const files = {
   endings10: ['public/charts/endings-10-letter.svg', chartEndings({ w: DESKTOP_W }, 10)],
   endings10Mobile: ['public/charts/endings-10-letter-mobile.svg', chartEndings({ w: MOBILE_W, narrow: true }, 10)],
   example11: ['public/11-letter-wordle-example.svg', exampleBoard(11)],
+  example3: ['public/3-letter-wordle-example.svg', exampleBoard(3)],
+  winRate: ['public/charts/win-rate-by-length.svg', chartWinRate({ w: DESKTOP_W })],
+  winRateMobile: ['public/charts/win-rate-by-length-mobile.svg', chartWinRate({ w: MOBILE_W, narrow: true })],
+  trap3: ['public/charts/trap-families-3-letter.svg', chartTrapFamilies({ w: DESKTOP_W })],
+  trap3Mobile: ['public/charts/trap-families-3-letter-mobile.svg', chartTrapFamilies({ w: MOBILE_W, narrow: true })],
   hidden11: ['public/charts/hidden-words-11-letter.svg', chartHiddenWords({ w: DESKTOP_W })],
   hidden11Mobile: ['public/charts/hidden-words-11-letter-mobile.svg', chartHiddenWords({ w: MOBILE_W, narrow: true })],
   families11: ['public/charts/families-11-letter.svg', chartFamilies({ w: DESKTOP_W })],
