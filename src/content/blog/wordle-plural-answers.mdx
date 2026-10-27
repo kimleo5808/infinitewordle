@@ -1,7 +1,7 @@
 ---
-title: "Wordle Has Never Had a Plural Answer — Not Once in 1,882 Puzzles"
+title: "Wordle Has Never Had a Plural Answer — Not Once in {{archiveSize}} Puzzles"
 metaTitle: "Wordle Plural Answers: Why S Endings Never Win"
-description: "29% of words Wordle accepts end in S. Only 1.5% of its answers do — and not one has been a plural. Here is the data, and what to guess instead."
+description: "29% of words Wordle accepts end in S. Only {{answersEndingSPct}}% of its answers do — and not one has been a plural. Here is the data, and what to guess instead."
 keyword: "wordle plural answers"
 secondaryKeywords:
   - "does wordle use plurals"
@@ -20,24 +20,27 @@ toolCard:
   cta: "Open the word lists"
 faqs:
   - q: "Can a Wordle answer be plural?"
-    a: "In theory yes, but it has never happened. Across 1,882 puzzles, 28 answers ended in S and every one was a singular word that happens to end that way — FOCUS, CHAOS, ABYSS, BASIS. Not a single answer has been a plural formed by adding S to a four-letter word."
+    a: "In theory yes, but it has never happened. Across {{archiveSize}} puzzles, {{answersEndingS}} answers ended in S and every one was a singular word that happens to end that way — FOCUS, CHAOS, ABYSS, BASIS. Not a single answer has been a plural formed by adding S to a four-letter word."
   - q: "How many Wordle answers end in S?"
-    a: "28 out of 1,882, or 1.5%. That is despite 29.4% of the words Wordle accepts as guesses ending in S. The curated answer pool contains only 36 S-ending words to begin with, so the scarcity is by design rather than chance."
+    a: "{{answersEndingS}} out of {{archiveSize}}, or {{answersEndingSPct}}%. That is despite 29.4% of the words Wordle accepts as guesses ending in S. The curated answer pool contains only 36 S-ending words to begin with, so the scarcity is by design rather than chance."
   - q: "What do Wordle answers usually end in?"
-    a: "E is far and away the most common final letter, closing 375 answers (19.9%). Y is second with 261, then T with 211 and R with 159. Together those four letters end more than half of all Wordle answers."
+    a: "E is far and away the most common final letter, closing {{endE}} answers ({{endEPct}}%). Y is second with {{endY}}, then T with {{endT}} and R with {{endR}}. Together those four letters end more than half of all Wordle answers."
   - q: "Should I ever guess a word ending in S in Wordle?"
     a: "As an early probe, yes — S is a common letter worth testing. As your winning guess, almost never. If your clues point at an S in the final position, the answer is far more likely to be a word like GRASS or BONUS than a plural."
   - q: "Why does Wordle avoid plural answers?"
     a: "The original answer list was curated by hand, and plurals were filtered out as unsatisfying solutions. It is an editorial choice, not a rule of the code — the game still accepts plurals as guesses, it just never chooses one as the answer."
   - q: "Is S common anywhere in Wordle answers?"
-    a: "Yes, at the front. S opens 281 answers, making it the most common first letter, while closing only 28. That ten-to-one asymmetry is the sharpest positional split of any letter in the game."
+    a: "Yes, at the front. S opens {{sOpens}} answers, making it the most common first letter, while closing only {{answersEndingS}}. That ten-to-one asymmetry is the sharpest positional split of any letter in the game."
 ---
 
-import { STATS, S_ENDING_ANSWERS, S_ENDING_UNUSED, letterFrequencyAt } from '../../lib/blog-stats';
+import { STATS, S_ENDING_ANSWERS, S_ENDING_UNUSED, ED_ANSWERS, endingShare, letterFrequencyAt } from '../../lib/blog-stats';
 
 export const endings = letterFrequencyAt(4);
 export const openings = letterFrequencyAt(0);
 export const pctOf = (n) => ((n / STATS.archiveSize) * 100).toFixed(1);
+export const inflection = Object.fromEntries(['ES', 'ED', 'ING', 'ER', 'Y'].map((s) => [s, endingShare(s)]));
+export const unusedUs = S_ENDING_UNUSED.filter((w) => w.endsWith('US'));
+export const unusedSs = S_ENDING_UNUSED.filter((w) => w.endsWith('SS'));
 export const sByPosition = [0, 1, 2, 3, 4].map((i) => {
   const table = letterFrequencyAt(i);
   const row = table.find((x) => x.letter === 'S');
@@ -56,7 +59,7 @@ More striking: not one of them was a plural.
 - The three filters that strip plurals out before the puzzle picks
 - What Wordle answers actually end in instead
 - Where S *is* worth guessing — and it is a lot more common than you think
-- The 28 exceptions, listed in full
+- The {STATS.answersEndingS} exceptions, listed in full
 
 <figure>
   <img src="/blog/plural-funnel.svg" alt="Three horizontal bars showing the share of words ending in S at each stage: guess list, answer pool, and answers actually used" width="800" height="366" loading="lazy" />
@@ -171,12 +174,12 @@ Once you see it with S, the same shape shows up elsewhere. Wordle is not avoidin
 
 | Ending | Answers | Share of answers | Share of guess list |
 | --- | --- | --- | --- |
-| -ES | 0 | 0.0% | 5.4% |
-| -ED | 11 | 0.6% | 4.0% |
+| -ES | {inflection.ES.n} | {inflection.ES.pct}% | {inflection.ES.guessPct}% |
+| -ED | {inflection.ED.n} | {inflection.ED.pct}% | {inflection.ED.guessPct}% |
 | -S | {STATS.answersEndingS} | {STATS.answersEndingSPct}% | {STATS.validEndingSPct}% |
-| -ING | 16 | 0.9% | 0.4% |
-| -ER | 107 | 5.7% | 3.5% |
-| -Y | 261 | 13.9% | 10.0% |
+| -ING | {inflection.ING.n} | {inflection.ING.pct}% | {inflection.ING.guessPct}% |
+| -ER | {inflection.ER.n} | {inflection.ER.pct}% | {inflection.ER.guessPct}% |
+| -Y | {inflection.Y.n} | {inflection.Y.pct}% | {inflection.Y.guessPct}% |
 
 </div>
 
@@ -184,11 +187,11 @@ The top three rows are the inflections, and all three are suppressed relative to
 
 #### -ES has never happened at all
 
-Not once. {STATS.archiveSize.toLocaleString()} puzzles, zero answers ending in -ES, against 5.4% of the guess list. That is the emptiest category in the game.
+Not once. {STATS.archiveSize.toLocaleString()} puzzles, zero answers ending in -ES, against {inflection.ES.guessPct}% of the guess list. That is the emptiest category in the game.
 
 #### Past tenses are absent too
 
-Eleven answers end in -ED, which sounds like a real category until you read them: UNFED, BLEED, TWEED, STEED, FRIED, BREED, GREED, SPEED, EMBED, SHRED, CREED.
+There are {ED_ANSWERS.length} answers ending in -ED, which sounds like a real category until you read them: {ED_ANSWERS.join(', ')}.
 
 Every single one is a word that was always spelled that way. Strip the D and nothing valid remains. There has never been a WALKED or a JUMPED.
 
@@ -315,7 +318,7 @@ The answer pool contains {STATS.poolEndingS} words ending in S. {STATS.answersEn
 
 Sort those {S_ENDING_UNUSED.length} words and they fall into exactly two groups.
 
-The -US words are Latin singulars: FETUS, FICUS, HUMUS, LUPUS, MUCUS, TORUS, VIRUS. The -ESS and -OSS words are mass nouns and verbs: BLESS, CHESS, CRESS, DRESS, DROSS.
+The -US words are Latin singulars: {unusedUs.join(', ')}. The -ESS and -OSS words are mass nouns and verbs: {unusedSs.join(', ')}.
 
 Not one is a plural. The pattern holds right through to the words that have not been used yet.
 
@@ -323,7 +326,7 @@ Not one is a plural. The pattern holds right through to the words that have not 
 
 If you are staring at a locked S in square five, run these {S_ENDING_UNUSED.length} first before considering anything else.
 
-They are not equally likely — CHESS and DRESS are far more common words than DROSS or CRESS, and the puzzle favours everyday vocabulary. But the set is closed, and that is rare information in Wordle.
+They are not equally likely — the puzzle favours everyday vocabulary, so the familiar words on that list are far better bets than the obscure ones. But the set is closed, and that is rare information in Wordle.
 
 > If a Wordle answer ever ends in S again, it is almost certainly one of {S_ENDING_UNUSED.length} words: {S_ENDING_UNUSED.slice(0, 6).join(', ')}, and a handful more. None of them is a plural.
 

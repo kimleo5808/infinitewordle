@@ -9,7 +9,9 @@
 // currentColor, fills use a small token palette echoing the site's variables,
 // and the background stays transparent so light and dark both work.
 //
-// Run:  node scripts/generate-blog-charts.mjs
+// Run:  node scripts/generate-blog-charts.mjs  (also runs as `prebuild`, so every
+//       deploy redraws them from the latest archive — before that hook existed
+//       they sat frozen at publish day while the bots kept adding answers)
 // Out:  public/blog/*.svg
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';

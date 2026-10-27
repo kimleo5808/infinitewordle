@@ -20,20 +20,23 @@ toolCard:
   cta: "Open the archive"
 faqs:
   - q: "How many Wordle answers are left?"
-    a: "484 words in Wordle's curated answer pool have never been used, out of 2,296 total. At one puzzle per day that is roughly 1.3 years of unused material. The pool does not have to run dry, though — the New York Times began reusing old answers in February 2026, which extends it indefinitely."
+    a: "{{poolRemaining}} words in Wordle's curated answer pool have never been used, out of 2,296 total. At one puzzle per day that is roughly {{yearsLeft}} years of unused material. The pool does not have to run dry, though — the New York Times began reusing old answers in February 2026, which extends it indefinitely."
   - q: "Does Wordle repeat answers?"
-    a: "Yes, but only recently. Wordle ran 1,689 puzzles without ever reusing a word. The first repeat was CIGAR on February 2, 2026 — which had also been puzzle #0 back in June 2021. There have been 21 repeats since, all of them words from earlier years."
+    a: "Yes, but only recently. Wordle ran 1,689 puzzles without ever reusing a word. The first repeat was CIGAR on February 2, 2026 — which had also been puzzle #0 back in June 2021. There have been {{repeatCount}} repeats so far, all of them words from earlier years."
   - q: "Will Wordle run out of words?"
-    a: "Not in practice. The curated pool has 484 unused words left, but the New York Times has already started recycling answers from 2021 and 2022. Between reuse and the option to promote words from the wider 11,000-word guess list, the puzzle can continue indefinitely."
+    a: "Not in practice. The curated pool has {{poolRemaining}} unused words left, but the New York Times has already started recycling answers from 2021 and 2022. Between reuse and the option to promote words from the wider 11,000-word guess list, the puzzle can continue indefinitely."
   - q: "What was the first repeated Wordle answer?"
     a: "CIGAR, on February 2, 2026 (puzzle #1689). It was also the very first Wordle answer ever, puzzle #0 on June 19, 2021 — a 1,689-puzzle gap, and a fitting choice to break the no-repeats streak."
   - q: "How big is the Wordle answer list?"
     a: "2,296 words in our archive of the curated answer pool — the everyday five-letter words the daily puzzle can land on. That is separate from the roughly 11,300 words the game accepts as valid guesses but will never choose as the solution."
   - q: "Can I use the unused-word list to guess better?"
-    a: "It helps, but it is no longer decisive. Before 2026 an already-used word could be ruled out entirely. Now that repeats happen at about a 9% rate, an unused word is the stronger bet rather than a certainty — useful for breaking ties between two candidates."
+    a: "It helps, but it is no longer decisive. Before 2026 an already-used word could be ruled out entirely. Now that repeats make up {{repeatShareThisYear}}% of this year's puzzles, an unused word is the stronger bet rather than a certainty — useful for breaking ties between two candidates."
 ---
 
-import { STATS, REPEATS, UNUSED, unusedByFirstLetter } from '../../lib/blog-stats';
+import { STATS, REPEATS, UNUSED, POOL_TRAITS, unusedByFirstLetter } from '../../lib/blog-stats';
+
+export const traits = POOL_TRAITS;
+export const doubleLift = Math.round((Number(traits.unused.repeatedPct) / Number(traits.used.repeatedPct) - 1) * 100);
 
 Wordle has a finite supply of answers, and it is closer to the bottom than most players realise. Of the {STATS.poolSize.toLocaleString()} words in its curated answer pool, **{STATS.poolRemaining} have never been used**.
 
@@ -139,16 +142,16 @@ Comparing the {STATS.poolUsed.toLocaleString()} used words against the {STATS.po
 
 | Trait | Already used | Never used |
 | --- | --- | --- |
-| Repeated letters | 30.8% | **37.8%** |
-| Ends in E | 20.0% | 12.6% |
-| Ends in Y | 13.9% | **22.1%** |
-| Average vowels | 1.79 | 1.73 |
+| Repeated letters | {traits.used.repeatedPct}% | **{traits.unused.repeatedPct}%** |
+| Ends in E | {traits.used.endsEPct}% | {traits.unused.endsEPct}% |
+| Ends in Y | {traits.used.endsYPct}% | **{traits.unused.endsYPct}%** |
+| Average vowels | {traits.used.avgVowels} | {traits.unused.avgVowels} |
 
 </div>
 
 Every one of those gaps points the same direction. Words with a doubled letter are meaningfully over-represented in what remains, and repeated letters are the single most reliable way to make a Wordle hard.
 
-> The unused half of Wordle's answer pool contains 23% more double-letter words than the half already played. Whatever is left is, on average, harder than what came before.
+> The unused part of Wordle's answer pool contains {doubleLift}% more double-letter words, proportionally, than the part already played. Whatever is left is, on average, harder than what came before.
 
 The E-versus-Y split says the same thing from another angle. An answer ending in E is friendly — it is the most common ending in the pool and the first thing experienced players try. Ending in Y is the awkward case, and those are disproportionately still in the bag.
 

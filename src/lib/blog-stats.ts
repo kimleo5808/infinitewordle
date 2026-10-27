@@ -159,3 +159,92 @@ export function unusedByFirstLetter(): { letter: string; words: string[] }[] {
     .map(([letter, words]) => ({ letter, words: words.sort() }))
     .sort((a, b) => b.words.length - a.words.length);
 }
+
+/** How often answers end in `suffix`, against the guess list. Counts puzzles,
+ *  so a repeated answer counts twice — same basis as every other share here. */
+export function endingShare(suffix: string): { n: number; pct: string; guessPct: string } {
+  const n = ANSWERS.filter((r) => r.w.toUpperCase().endsWith(suffix)).length;
+  const guesses = VALID.filter((w) => w.endsWith(suffix)).length;
+  return { n, pct: pct(n, ANSWERS.length), guessPct: pct(guesses, VALID.length) };
+}
+
+/** Distinct answers ending in -ED, in order of first appearance. */
+export const ED_ANSWERS: string[] = [
+  ...new Set(ANSWERS.map((r) => r.w.toUpperCase()).filter((w) => w.endsWith('ED'))),
+];
+
+interface PoolTraits {
+  repeatedPct: string;
+  endsEPct: string;
+  endsYPct: string;
+  avgVowels: string;
+}
+
+function traits(words: string[]): PoolTraits {
+  const vowels = words.reduce((a, w) => a + [...w].filter((c) => 'AEIOU'.includes(c)).length, 0);
+  return {
+    repeatedPct: pct(words.filter((w) => new Set(w).size < w.length).length, words.length),
+    endsEPct: pct(words.filter((w) => w.endsWith('E')).length, words.length),
+    endsYPct: pct(words.filter((w) => w.endsWith('Y')).length, words.length),
+    avgVowels: (vowels / words.length).toFixed(2),
+  };
+}
+
+/** Used vs never-used parts of the answer pool, compared trait by trait. */
+export const POOL_TRAITS = {
+  used: traits(POOL.filter((w) => usedSet.has(w))),
+  unused: traits(UNUSED),
+};
+
+const endings = letterFrequencyAt(4);
+const countOf = (table: { letter: string; count: number }[], letter: string) =>
+  table.find((x) => x.letter === letter)?.count ?? 0;
+
+/** Values post frontmatter can quote as {{key}} — STATS plus a few figures the
+ *  title, description or FAQ need that the body computes inline. */
+const FIGURES: Record<string, string | number | null> = {
+  ...STATS,
+  endE: countOf(endings, 'E'),
+  endEPct: pct(countOf(endings, 'E'), ANSWERS.length),
+  endY: countOf(endings, 'Y'),
+  endT: countOf(endings, 'T'),
+  endR: countOf(endings, 'R'),
+  sOpens: countOf(letterFrequencyAt(0), 'S'),
+};
+
+/** Fill {{key}} placeholders in post frontmatter from FIGURES.
+ *
+ *  Frontmatter is static YAML and can't hold an expression, so its numbers
+ *  used to freeze on publish day while the body stayed live — the same page
+ *  then contradicted itself, title and FAQ schema included. Applied where the
+ *  frontmatter is rendered (post page, blog index, RSS), not in the collection
+ *  schema: Astro caches transformed entries, and an unchanged post would keep
+ *  stale numbers. An unknown key throws — that is an authoring typo, and it
+ *  should fail the build rather than ship "{{x}}". */
+export function fillStats(text: string): string {
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key: string) => {
+    const v = FIGURES[key];
+    if (v === undefined || v === null) {
+      throw new Error(`Unknown or empty blog figure {{${key}}} in: ${text.slice(0, 80)}`);
+    }
+    return typeof v === 'number' ? v.toLocaleString('en-US') : v;
+  });
+}
+
+interface PostText {
+  title: string;
+  metaTitle?: string;
+  description: string;
+  faqs: { q: string; a: string }[];
+}
+
+/** A post's frontmatter with every quotable field filled. */
+export function filledPost<T extends PostText>(data: T): T {
+  return {
+    ...data,
+    title: fillStats(data.title),
+    metaTitle: data.metaTitle && fillStats(data.metaTitle),
+    description: fillStats(data.description),
+    faqs: data.faqs.map((f) => ({ q: fillStats(f.q), a: fillStats(f.a) })),
+  };
+}

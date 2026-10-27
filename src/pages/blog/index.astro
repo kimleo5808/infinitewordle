@@ -4,10 +4,13 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { ARCHIVE_SIZE } from '../../lib/wordlist-narrative';
+import { filledPost } from '../../lib/blog-stats';
 
 const posts = (await getCollection('blog'))
   .filter((p) => !p.data.draft)
-  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime());
+  .sort((a, b) => b.data.publishDate.getTime() - a.data.publishDate.getTime())
+  // Frontmatter numbers are {{placeholders}}, filled from the live archive.
+  .map((p) => ({ ...p, data: filledPost(p.data) }));
 
 const [featured, ...rest] = posts;
 

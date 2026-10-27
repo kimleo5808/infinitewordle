@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import { fillStats, filledPost } from '../../lib/blog-stats';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
@@ -11,7 +12,8 @@ export async function getStaticPaths() {
 
 const { post, posts } = Astro.props;
 const { Content, headings } = await render(post);
-const d = post.data;
+// Frontmatter numbers are {{placeholders}}, filled from the live archive.
+const d = filledPost(post.data);
 const siteUrl = 'https://infinitewordle.net';
 const url = `${siteUrl}/blog/${post.id}/`;
 
@@ -184,8 +186,8 @@ const keywords = [d.keyword, ...d.secondaryKeywords].join(', ');
             <div class="related-grid">
               {related.map((p) => (
                 <a class="related-card" href={`/blog/${p.id}/`}>
-                  <span class="related-card__title">{p.data.title}</span>
-                  <p class="related-card__body">{p.data.description}</p>
+                  <span class="related-card__title">{fillStats(p.data.title)}</span>
+                  <p class="related-card__body">{fillStats(p.data.description)}</p>
                   <span class="related-card__cta">Read →</span>
                 </a>
               ))}
