@@ -480,7 +480,7 @@ function chartFirstVsLast() {
 // ---------------------------------------------------------------------------
 // ===========================================================================
 // Rhymes (wordle-words-that-rhyme). Keys from src/data/rhymes.json — see
-// scripts/generate-rhymes.mjs. Same grouping as src/lib/blog-stats.ts.
+// scripts/generate-pronunciations.mjs. Same grouping as src/lib/blog-stats.ts.
 // ===========================================================================
 const RHYME_KEY = JSON.parse(readFileSync(join(ROOT, 'src/data/rhymes.json'), 'utf8')).keys;
 const rhymeGroups = (() => {
@@ -699,6 +699,189 @@ function chartOneSoundManySpellings() {
   });
 }
 
+// ===========================================================================
+// Homophones (wordle-homophones). Pairs of pool words with the same
+// first-listed pronunciation — same rule as src/lib/blog-stats.ts.
+// ===========================================================================
+const PRON = JSON.parse(readFileSync(join(ROOT, 'src/data/pronunciations.json'), 'utf8')).prons;
+const firstPlayed = new Map();
+for (const r of ANSWERS) {
+  const w = r.w.toUpperCase();
+  if (!firstPlayed.has(w)) firstPlayed.set(w, r.d);
+}
+const homophonePairs = (() => {
+  const by = new Map();
+  for (const w of POOL) {
+    const p = PRON[w];
+    if (!p) continue;
+    if (!by.has(p)) by.set(p, []);
+    by.get(p).push(w);
+  }
+  return [...by.values()].filter((ws) => ws.length === 2).map((ws) => ws.sort());
+})();
+
+/** Wordle's scoring, duplicates handled: greens first, then yellows from what's left. */
+function feedback(guess, answer) {
+  const res = Array(5).fill('absent');
+  const left = {};
+  for (let i = 0; i < 5; i++) {
+    if (guess[i] === answer[i]) res[i] = 'correct';
+    else left[answer[i]] = (left[answer[i]] ?? 0) + 1;
+  }
+  for (let i = 0; i < 5; i++) {
+    if (res[i] !== 'correct' && left[guess[i]] > 0) {
+      res[i] = 'present';
+      left[guess[i]]--;
+    }
+  }
+  return res;
+}
+
+/** A row of tiles coloured the way Wordle would score `guess` against `answer`. */
+function scoredWord(x, y, guess, answer, cell) {
+  const gap = Math.round(cell * 0.12);
+  // Wordle's own absent grey: the chart palette's lighter grey can't carry white letters.
+  const fills = { correct: C.green, present: C.yellow, absent: '#787c7e' };
+  let out = '';
+  feedback(guess, answer).forEach((state, i) => {
+    const cx = x + i * (cell + gap);
+    out += rect(cx, y, cell, cell, { fill: fills[state], rx: 3 });
+    out += text(cx + cell / 2, y + cell / 2 + cell * 0.18, guess[i], {
+      size: Math.round(cell * 0.5), weight: 700, anchor: 'middle', fill: '#ffffff',
+    });
+  });
+  return out;
+}
+
+function coverHomophones() {
+  const w = 1200, h = 630;
+  const cell = 40, gap = 5;
+  const wordW = 5 * cell + 4 * gap;
+  const mid = 150;
+  const x0 = (w - (2 * wordW + mid)) / 2;
+  const rows = [['BRAKE', 'BREAK'], ['RIGHT', 'WRITE'], ['PEACE', 'PIECE']];
+  const both = homophonePairs.filter(([a, b]) => firstPlayed.has(a) && firstPlayed.has(b)).length;
+
+  let body = `
+  ${text(w / 2, 128, 'Same sound, different answer', { size: 56, weight: 600, anchor: 'middle' })}
+  ${text(w / 2, 176, `${homophonePairs.length} pairs of Wordle answer words sound identical. In ${both}, both spellings have been the answer.`, { size: 22, anchor: 'middle', opacity: 0.66 })}`;
+  rows.forEach(([a, b], r) => {
+    const y = 244 + r * 96;
+    body += tileWord(x0, y, a, { cell, gap });
+    body += text(x0 + wordW + mid / 2, y + cell / 2 + 6, 'sounds like', { size: 17, anchor: 'middle', opacity: 0.55 });
+    body += tileWord(x0 + wordW + mid, y, b, { cell, gap });
+  });
+  body += text(w / 2, 590, 'infinitewordle.net · pronunciations from the CMU Pronouncing Dictionary', { size: 15, anchor: 'middle', opacity: 0.42 });
+
+  return svg({
+    w, h,
+    title: 'Wordle homophones',
+    desc: 'Three pairs of Wordle answer words shown as tiles, each pair pronounced the same: BRAKE and BREAK, RIGHT and WRITE, PEACE and PIECE.',
+    body,
+  });
+}
+
+function chartHomophoneTimeline() {
+  const both = homophonePairs
+    .filter(([a, b]) => firstPlayed.has(a) && firstPlayed.has(b))
+    .map(([a, b]) => {
+      const [first, second] = firstPlayed.get(a) <= firstPlayed.get(b) ? [a, b] : [b, a];
+      return { first, second, d1: firstPlayed.get(first), d2: firstPlayed.get(second) };
+    })
+    .sort((p, q) => p.d1.localeCompare(q.d1));
+  const w = 800, rowH = 22, top = 92;
+  const h = top + both.length * rowH + 44;
+  const m = { l: 24 + 132, r: 24 + 76 };
+  const iw = w - m.l - m.r;
+  const t0 = Date.parse(ANSWERS[0].d), t1 = Date.parse(LATEST.d);
+  const xOf = (d) => m.l + ((Date.parse(d) - t0) / (t1 - t0)) * iw;
+  const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+  let body = `
+  ${text(24, 26, 'Both spellings, both answers', { size: 16, weight: 600 })}
+  ${text(24, 44, `The ${both.length} homophone pairs where each spelling has been a Wordle answer. Filled dot: the spelling played first.`, { size: 12, opacity: 0.55 })}`;
+  for (let y = 2022; y <= Number(LATEST.d.slice(0, 4)); y++) {
+    const x = xOf(`${y}-01-01`);
+    body += line(x, top - 14, x, top + both.length * rowH - 6, { opacity: 0.12 });
+    body += text(x, top - 20, String(y), { size: 11, anchor: 'middle', opacity: 0.5 });
+  }
+  both.forEach((p, i) => {
+    const y = top + i * rowH + rowH / 2 - 4;
+    const x1 = xOf(p.d1), x2 = xOf(p.d2);
+    body += text(24, y + 4, `${p.first} · ${p.second}`, { size: 11.5, mono: true, opacity: 0.8 });
+    body += line(x1, y, x2, y, { stroke: C.accent, sw: 2, opacity: 0.5 });
+    body += `<circle cx="${x1}" cy="${y}" r="4.5" fill="${C.accent}"/>`;
+    body += `<circle cx="${x2}" cy="${y}" r="4.5" fill="none" stroke="${C.accent}" stroke-width="1.75"/>`;
+    const gap = days(p.d1, p.d2);
+    body += text(w - 24, y + 4, gap < 60 ? `${gap} days` : `${(gap / 365).toFixed(1)} yrs`, { size: 11, anchor: 'end', opacity: gap < 60 ? 0.9 : 0.5, weight: gap < 60 ? 600 : 400 });
+  });
+
+  return svg({
+    w, h,
+    title: 'Homophone pairs where both spellings were Wordle answers',
+    desc: `Timeline of the ${both.length} pairs of Wordle homophones where both spellings have been the answer, from ${both[0].first} and ${both[0].second} onward, with the gap between the two puzzles. The closest pair is ${[...both].sort((a, b) => days(a.d1, a.d2) - days(b.d1, b.d2))[0].first} and ${[...both].sort((a, b) => days(a.d1, a.d2) - days(b.d1, b.d2))[0].second}.`,
+    body,
+  });
+}
+
+function chartGuessTheTwin() {
+  // Guess one spelling when the answer is the other.
+  const rows = [['BRAKE', 'BREAK'], ['PLANE', 'PLAIN'], ['PIECE', 'PEACE'], ['STEAK', 'STAKE'], ['THERE', 'THEIR'], ['WRITE', 'RIGHT']];
+  const w = 800, rowH = 58, top = 72, cell = 38;
+  const h = top + rows.length * rowH + 10;
+  let body = `
+  ${text(24, 26, 'Right sound, wrong spelling', { size: 16, weight: 600 })}
+  ${text(24, 44, 'How Wordle scores one spelling of a homophone when the answer is the other.', { size: 12, opacity: 0.55 })}`;
+  rows.forEach(([guess, answer], i) => {
+    const y = top + i * rowH;
+    body += scoredWord(24, y, guess, answer, cell);
+    const fb = feedback(guess, answer);
+    const g = fb.filter((s) => s === 'correct').length;
+    const yel = fb.filter((s) => s === 'present').length;
+    body += text(24 + 5 * cell + 4 * Math.round(cell * 0.12) + 28, y + cell / 2 + 5, `answer: ${answer}`, { size: 14, mono: true, weight: 600, opacity: 0.85 });
+    body += text(w - 24, y + cell / 2 + 5, `${g} green · ${yel} yellow`, { size: 13, anchor: 'end', opacity: 0.6 });
+  });
+
+  return svg({
+    w, h,
+    title: 'Wordle feedback when guessing the other spelling of a homophone',
+    desc: `Six homophone guesses scored against their twin: ${rows.map(([gs, a]) => { const fb = feedback(gs, a); return `${gs} against ${a} gives ${fb.filter((s) => s === 'correct').length} green and ${fb.filter((s) => s === 'present').length} yellow`; }).join('; ')}.`,
+    body,
+  });
+}
+
+function chartHomophoneSquares() {
+  const w = 800, h = 380;
+  const m = { t: 74, r: 24, b: 46, l: 44 };
+  const iw = w - m.l - m.r, ih = h - m.t - m.b;
+  const diffs = [0, 1, 2, 3, 4].map((i) => homophonePairs.filter(([a, b]) => a[i] !== b[i]).length);
+  const max = Math.max(...diffs);
+  const bw = iw / 5;
+  const total = diffs.reduce((a, n) => a + n, 0);
+  let bars = '';
+  diffs.forEach((n, i) => {
+    const bh = (n / max) * ih;
+    const x = m.l + i * bw + bw * 0.22;
+    const bwid = bw * 0.56;
+    const middle = i === 2 || i === 3;
+    bars += rect(x, m.t + ih - bh, bwid, bh, { fill: C.accent, opacity: middle ? 0.95 : 0.45, rx: 2 });
+    bars += text(x + bwid / 2, m.t + ih - bh - 8, String(n), { size: 12, anchor: 'middle', weight: 600, opacity: 0.85 });
+    bars += text(x + bwid / 2, m.t + ih + 20, `Square ${i + 1}`, { size: 12, anchor: 'middle', opacity: 0.6 });
+  });
+  const body = `
+  ${text(m.l, 26, 'Where homophone spellings differ', { size: 16, weight: 600 })}
+  ${text(m.l, 44, `${homophonePairs.length} pairs · ${Math.round(((diffs[2] + diffs[3]) / total) * 100)}% of the differing squares are squares 3 and 4`, { size: 12, opacity: 0.55 })}
+  ${line(m.l, m.t + ih, m.l + iw, m.t + ih, { opacity: 0.25 })}
+  ${bars}`;
+
+  return svg({
+    w, h,
+    title: 'Which squares differ between the spellings of Wordle homophones',
+    desc: `Bar chart of how many of the ${homophonePairs.length} homophone pairs differ at each of the five squares: ${diffs.map((n, i) => `square ${i + 1}, ${n}`).join('; ')}. The middle squares carry most of the difference.`,
+    body,
+  });
+}
+
 const charts = [
   ['wordle-answer-database-cover.svg', coverPoolDepletion()],
   ['pool-burndown.svg', chartPoolBurndown()],
@@ -712,6 +895,10 @@ const charts = [
   ['rhyme-set-sizes.svg', chartRhymeSetSizes()],
   ['eye-rhymes.svg', chartEyeRhymes()],
   ['one-sound-many-spellings.svg', chartOneSoundManySpellings()],
+  ['wordle-homophones-cover.svg', coverHomophones()],
+  ['homophone-timeline.svg', chartHomophoneTimeline()],
+  ['guess-the-twin.svg', chartGuessTheTwin()],
+  ['homophone-squares.svg', chartHomophoneSquares()],
 ];
 
 let bytes = 0;

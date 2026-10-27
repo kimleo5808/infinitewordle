@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { STATS, fillStats } from './blog-stats';
+import { STATS, fillStats, HOMOPHONE_PAIRS, HOMOPHONE_CLASSIFIED } from './blog-stats';
 
 describe('fillStats', () => {
   it('fills placeholders with formatted live figures', () => {
@@ -28,5 +28,18 @@ describe('blog post frontmatter', () => {
     const frontmatter = readFileSync(join(dir, file), 'utf8').split(/^---$/m)[1]!;
     const filled = fillStats(frontmatter);
     expect(filled).not.toMatch(/\{\{|\}\}/);
+  });
+});
+
+describe('homophones', () => {
+  it('matches every hand-classified accent and variant pair to a real pair', () => {
+    const classified = HOMOPHONE_PAIRS.filter((p) => p.kind !== 'universal').length;
+    expect(classified).toBe(HOMOPHONE_CLASSIFIED);
+  });
+
+  it('pairs words that share a first pronunciation, not just any variant', () => {
+    const ids = HOMOPHONE_PAIRS.map((p) => p.words.join('/'));
+    expect(ids).toContain('BRAKE/BREAK');
+    expect(ids).not.toContain('FREED/FRIED');
   });
 });

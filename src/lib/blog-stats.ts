@@ -11,6 +11,7 @@ import answersData from '../data/wordle-answers.json';
 import poolData from '../data/answers.json';
 import validData from '../data/valid-guesses.json';
 import rhymeData from '../data/rhymes.json';
+import pronData from '../data/pronunciations.json';
 
 export interface AnswerRow {
   n: number;
@@ -199,7 +200,7 @@ export const POOL_TRAITS = {
 
 // ---------------------------------------------------------------------------
 // Rhymes. Keys come from the CMU Pronouncing Dictionary via
-// scripts/generate-rhymes.mjs; two pool words rhyme when their keys match.
+// scripts/generate-pronunciations.mjs; two pool words rhyme when their keys match.
 // The grouping is static (the pool is), the used/unused split is live.
 // ---------------------------------------------------------------------------
 
@@ -324,8 +325,110 @@ export const RHYME_STATS = {
   rhymedPuzzlesPct: pct(rhymedPuzzles, keyedPuzzles.length),
 };
 
+// ---------------------------------------------------------------------------
+// Homophones: pool words with identical first-listed pronunciations
+// (src/data/pronunciations.json, from cmudict). Grouping is static; which
+// spellings have been played is live.
+// ---------------------------------------------------------------------------
+
+const PRON = pronData.prons as Record<string, string>;
+
+/** Pairs that sound alike only in some accents. cmudict records one General
+ *  American pronunciation, where all of these merge, so it can't tell them
+ *  apart from true homophones — this list is hand-classified from the
+ *  well-documented mergers. */
+const ACCENT_NOTES: Record<string, string> = {
+  'MARRY/MERRY': 'Mary–marry–merry merger',
+  'HAIRY/HARRY': 'Mary–marry–merry merger',
+  'FAIRY/FERRY': 'Mary–marry–merry merger',
+  'WHICH/WITCH': 'wine–whine merger',
+  'WHITE/WIGHT': 'wine–whine merger',
+  'CHALK/CHOCK': 'cot–caught merger',
+  'SHONE/SHOWN': 'British SHONE rhymes with "gone"',
+  'PLAIT/PLATE': 'British PLAIT sounds like "plat"',
+  'CREAM/CREME': 'many say crème as "krem"',
+};
+/** One word in two spellings rather than two words that sound alike. */
+const VARIANT_NOTES: Record<string, string> = {
+  'FIBER/FIBRE': 'American vs British spelling',
+  'FLIER/FLYER': 'accepted variants of each other',
+};
+
+export interface HomophonePair {
+  words: [string, string];
+  kind: 'universal' | 'accent' | 'variant';
+  note: string | null;
+  /** First date each spelling was the answer, or null if never. */
+  played: [string | null, string | null];
+  /** Squares where the two spellings carry the same letter. */
+  sameSquares: number;
+}
+
+const firstPlayed = new Map<string, string>();
+for (const r of ANSWERS) {
+  const w = r.w.toUpperCase();
+  if (!firstPlayed.has(w)) firstPlayed.set(w, r.d);
+}
+
+function pairHomophones(): HomophonePair[] {
+  const by = new Map<string, string[]>();
+  for (const w of POOL) {
+    const p = PRON[w];
+    if (!p) continue;
+    if (!by.has(p)) by.set(p, []);
+    by.get(p)!.push(w);
+  }
+  return [...by.values()]
+    .filter((ws) => ws.length === 2)
+    .map((ws) => {
+      const [a, b] = ws.sort() as [string, string];
+      const id = `${a}/${b}`;
+      const kind = ACCENT_NOTES[id] ? 'accent' : VARIANT_NOTES[id] ? 'variant' : 'universal';
+      return {
+        words: [a, b] as [string, string],
+        kind,
+        note: ACCENT_NOTES[id] ?? VARIANT_NOTES[id] ?? null,
+        played: [firstPlayed.get(a) ?? null, firstPlayed.get(b) ?? null] as [string | null, string | null],
+        sameSquares: [...a].filter((c, i) => b[i] === c).length,
+      } satisfies HomophonePair;
+    })
+    .sort((x, y) => x.words[0].localeCompare(y.words[0]));
+}
+
+/** Every homophone pair in the answer pool, alphabetical. */
+export const HOMOPHONE_PAIRS: HomophonePair[] = pairHomophones();
+/** Hand-classified entries — a test checks each one matched a real pair. */
+export const HOMOPHONE_CLASSIFIED =
+  Object.keys(ACCENT_NOTES).length + Object.keys(VARIANT_NOTES).length;
+const sameLetters = (a: string, b: string) => [...a].sort().join() === [...b].sort().join();
+/** How often each square (0-4) differs between the two spellings. */
+export const HOMOPHONE_DIFF_BY_SQUARE: number[] = [0, 1, 2, 3, 4].map(
+  (i) => HOMOPHONE_PAIRS.filter((p) => p.words[0][i] !== p.words[1][i]).length
+);
+
+const homophoneWords = new Set(HOMOPHONE_PAIRS.flatMap((p) => p.words));
+const diffTotal = HOMOPHONE_DIFF_BY_SQUARE.reduce((a, n) => a + n, 0);
+
+export const HOMOPHONE_STATS = {
+  pairs: HOMOPHONE_PAIRS.length,
+  universal: HOMOPHONE_PAIRS.filter((p) => p.kind === 'universal').length,
+  accent: HOMOPHONE_PAIRS.filter((p) => p.kind === 'accent').length,
+  variant: HOMOPHONE_PAIRS.filter((p) => p.kind === 'variant').length,
+  bothPlayed: HOMOPHONE_PAIRS.filter((p) => p.played[0] && p.played[1]).length,
+  onePlayed: HOMOPHONE_PAIRS.filter((p) => !p.played[0] !== !p.played[1]).length,
+  neverPlayed: HOMOPHONE_PAIRS.filter((p) => !p.played[0] && !p.played[1]).length,
+  /** Pairs that differ in exactly one square. */
+  oneSquareApart: HOMOPHONE_PAIRS.filter((p) => p.sameSquares === 4).length,
+  /** Pairs that are anagrams: the same five letters, rearranged. */
+  anagrams: HOMOPHONE_PAIRS.filter((p) => sameLetters(...p.words)).length,
+  /** Share of all differing squares that fall in squares 3 and 4. */
+  middlePct: pct(HOMOPHONE_DIFF_BY_SQUARE[2]! + HOMOPHONE_DIFF_BY_SQUARE[3]!, diffTotal, 0),
+  /** Puzzles whose answer has a homophone elsewhere in the pool. */
+  puzzlesPct: pct(ANSWERS.filter((r) => homophoneWords.has(r.w.toUpperCase())).length, ANSWERS.length),
+};
+
 const endings = letterFrequencyAt(4);
-const countOf =(table: { letter: string; count: number }[], letter: string) =>
+const countOf = (table: { letter: string; count: number }[], letter: string) =>
   table.find((x) => x.letter === letter)?.count ?? 0;
 
 /** Values post frontmatter can quote as {{key}} — STATS plus a few figures the
@@ -346,6 +449,10 @@ const FIGURES: Record<string, string | number | null> = {
   biggestRhymeSet: RHYME_STATS.biggest,
   eyeFamilies: RHYME_STATS.eyeFamilies,
   spellingFamilies: RHYME_STATS.spellingFamilies,
+  homophonePairs: HOMOPHONE_STATS.pairs,
+  homophoneBothPlayed: HOMOPHONE_STATS.bothPlayed,
+  homophoneUniversal: HOMOPHONE_STATS.universal,
+  homophoneAccent: HOMOPHONE_STATS.accent,
 };
 
 /** Fill {{key}} placeholders in post frontmatter from FIGURES.

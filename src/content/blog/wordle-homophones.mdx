@@ -1,0 +1,311 @@
+---
+title: "Wordle Homophones: The Answers You Can't Tell Apart by Ear"
+metaTitle: "5 Letter Homophones: Every Pair in Wordle's Answer List"
+description: "{{homophonePairs}} pairs of Wordle answer words sound exactly alike, and in {{homophoneBothPlayed}} both spellings have been the answer. The full list, and how to tell them apart."
+keyword: "5 letter homophones"
+secondaryKeywords:
+  - "wordle homophones"
+  - "words that sound the same but are spelled differently"
+  - "five letter homophones list"
+  - "accent homophones"
+publishDate: 2026-10-27
+author: "Infinite Wordle"
+cover: "/blog/wordle-homophones-cover.svg"
+coverAlt: "Three pairs of Wordle tiles that sound the same: BRAKE and BREAK, RIGHT and WRITE, PEACE and PIECE"
+dataNote: "Pronunciations come from the CMU Pronouncing Dictionary. Which spellings have been Wordle answers updates from our archive on every build."
+toolCard:
+  href: "/wordle-answers/"
+  title: "Check which spelling has been played"
+  body: "Search every past Wordle answer by word, date or puzzle number — the quickest way to see whether PLAIN or PLANE came up first."
+  cta: "Open the archive"
+faqs:
+  - q: "What are 5 letter homophones?"
+    a: "Five-letter homophones are pairs of words that sound the same but are spelled differently, like BRAKE and BREAK, PLAIN and PLANE, or THEIR and THERE. Wordle's answer list contains {{homophonePairs}} such pairs, {{homophoneUniversal}} of which sound identical in every major English accent."
+  - q: "Have both spellings of a homophone been Wordle answers?"
+    a: "Yes, in {{homophoneBothPlayed}} of the {{homophonePairs}} pairs. BREAK and BRAKE ran just twelve days apart, as puzzles #172 and #184 in December 2021. WRITE and RIGHT were 27 days apart in 2023. Other pairs, like NAVAL and NAVEL, were separated by years."
+  - q: "Is MARRY a homophone of MERRY?"
+    a: "It depends on your accent. Most American speakers say MARRY and MERRY the same way, which makes them homophones. Many British speakers and some in the US Northeast keep them distinct. {{homophoneAccent}} of Wordle's homophone pairs depend on accent like this."
+  - q: "Why do homophones matter in Wordle?"
+    a: "Because Wordle scores letters, not sounds. Guessing the wrong spelling of a homophone can waste a turn: WRITE scores no green tiles at all when the answer is RIGHT. If two spellings fit your clues, use a guess that separates them rather than naming one."
+  - q: "How do screen reader users tell homophones apart in Wordle?"
+    a: "By spelling rather than listening. A screen reader that reads a guess as a whole word makes BRAKE and BREAK sound identical. Most screen readers can also read a word letter by letter, which removes the ambiguity entirely."
+  - q: "How was this list of homophones made?"
+    a: "Every Wordle answer-pool word was looked up in the CMU Pronouncing Dictionary, and words with identical first-listed pronunciations were paired. The pairs that only merge in some accents, and the spelling variants, were then classified by hand."
+---
+
+import {
+  STATS,
+  HOMOPHONE_PAIRS,
+  HOMOPHONE_STATS,
+} from '../../lib/blog-stats';
+
+export const H = HOMOPHONE_STATS;
+export const days = (a, b) => Math.abs(Math.round((Date.parse(b) - Date.parse(a)) / 86400000));
+export const both = HOMOPHONE_PAIRS.filter((p) => p.played[0] && p.played[1])
+  .map((p) => ({ ...p, gap: days(p.played[0], p.played[1]) }))
+  .sort((a, b) => a.gap - b.gap);
+export const closest = both[0];
+export const longest = both[both.length - 1];
+export const waiting = HOMOPHONE_PAIRS.filter((p) => !p.played[0] !== !p.played[1]).map((p) => ({
+  played: p.played[0] ? p.words[0] : p.words[1],
+  twin: p.played[0] ? p.words[1] : p.words[0],
+}));
+export const fmt = (d) =>
+  d
+    ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
+    : 'never';
+export const accentPairs = HOMOPHONE_PAIRS.filter((p) => p.kind === 'accent');
+
+Read a Wordle answer aloud and half the information disappears. BRAKE and BREAK sound the same. So do PLAIN and PLANE, and THEIR and THERE.
+
+To the game, they could not be more different. Wordle scores letters, and a pair that sounds identical can share almost nothing on the board.
+
+We ran every word in Wordle's answer list through a pronouncing dictionary to find them all. **{H.pairs} pairs of answer words sound alike, and in {H.bothPlayed} of them both spellings have already been the answer.**
+
+**What you'll learn:**
+
+- Every homophone pair in Wordle's answer list, and which spellings have been played
+- Where on the board the two spellings differ
+- The {H.accent} pairs that only sound alike in some accents
+- Why homophones are the hard part of playing Wordle by ear
+- How to hear the difference for yourself
+
+## What Is a Homophone?
+
+> A homophone is a word that sounds the same as another but is spelled differently and means something else. BRAKE and BREAK are homophones; so are PEACE and PIECE.
+
+The idea is simple. The details are where it gets interesting, especially when every word has exactly five letters.
+
+### Homophones, homographs and homonyms
+
+Three terms get mixed up constantly. A homophone shares a sound, like STEAL and STEEL. A homograph shares a spelling, like the two meanings of WOUND.
+
+A homonym, loosely, is either. This article is only about the first kind: different spellings, same sound.
+
+### Why five letters suit them
+
+Most of Wordle's homophones swap one vowel spelling for another. EA and EE (CREAK, CREEK), AI and A-E (PLAIN, PLANE), EA and IE (PEACE, PIECE).
+
+Five letters is just long enough to fit those vowel teams. It is also short enough that a single swapped pair of letters changes a large share of the word.
+
+### Accent decides some of them
+
+Whether two words are homophones depends on who is saying them. MARRY and MERRY are identical for most Americans and clearly different for most British speakers.
+
+We keep those pairs in the list but flag them separately, because they behave differently on the board and in a hint.
+
+### A rhyme that starts at the first sound
+
+Every homophone is also a perfect rhyme, taken all the way to the front of the word. All {H.pairs} pairs here also sit in the same rhyme set in our [analysis of Wordle words that rhyme](/blog/wordle-words-that-rhyme/).
+
+The difference is how much of the word matches. A rhyme matches from the last stressed vowel; a homophone matches from the very first sound.
+
+## Every Homophone Pair in Wordle's Answer List
+
+Here is the full list, with the first date each spelling was a Wordle answer.
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Pair</th><th>When each was the answer</th><th>Note</th></tr>
+    </thead>
+    <tbody>
+      {HOMOPHONE_PAIRS.map((p) => (
+        <tr>
+          <td>{p.words.join(' / ')}</td>
+          <td>{p.words[0]} {fmt(p.played[0])} · {p.words[1]} {fmt(p.played[1])}</td>
+          <td>{p.note ?? ''}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Both spellings have been the answer
+
+In {H.bothPlayed} of the {H.pairs} pairs, Wordle has used each spelling at least once. None of the pairs has gone entirely unplayed.
+
+<figure>
+  <img src="/blog/homophone-timeline.svg" alt="Timeline of the homophone pairs where both spellings have been Wordle answers, showing the gap between the two puzzles for each pair" width="800" height="620" loading="lazy" />
+  <figcaption>Each line joins the two puzzles in a pair. Most gaps run to a year or more; two are measured in days.</figcaption>
+</figure>
+
+### The closest call
+
+The tightest pair is {closest.words.join(' and ')}: {closest.gap} days apart. BREAK was puzzle #172 on December 8, 2021, and BRAKE followed as #184 on December 20.
+
+WRITE and RIGHT came close too, 27 days apart in 2023. At the other end, {longest.words.join(' and ')} were separated by {(longest.gap / 365).toFixed(1)} years.
+
+> Wordle has used both spellings of {H.bothPlayed} different homophone pairs. The closest were BREAK and BRAKE, just twelve days apart in December 2021.
+
+### Twins still waiting
+
+In the other {H.onePlayed} pairs, only one spelling has been the answer. Its twin is still in the pool, unplayed:
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Already an answer</th><th>Never been the answer</th></tr>
+    </thead>
+    <tbody>
+      {waiting.map((p) => (
+        <tr>
+          <td>{p.played}</td>
+          <td>{p.twin}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+These update with every puzzle. When one of them comes up, it moves into the table above.
+
+## Where the Spellings Differ on the Board
+
+A homophone pair is a single sound written two ways. On a Wordle board, what matters is exactly which squares change.
+
+<figure>
+  <img src="/blog/homophone-squares.svg" alt="Bar chart of how many homophone pairs differ at each of the five squares; squares three and four account for most of the differences" width="800" height="380" loading="lazy" />
+  <figcaption>The first square almost never changes. The differences sit in the middle, where the vowel teams are.</figcaption>
+</figure>
+
+### The middle squares carry the difference
+
+{H.middlePct}% of all the squares that differ between two spellings are squares 3 and 4. That is where the vowel teams live: the EA of PEACE against the IE of PIECE.
+
+The first square almost never changes. Only two pairs start with a different letter: RIGHT and WRITE, and CHUTE and SHOOT.
+
+### One letter apart, or the same letters reshuffled
+
+{H.oneSquareApart} of the pairs differ in a single square, like ALTAR and ALTER or CREAK and CREEK. A green-heavy board can still leave you with a coin toss.
+
+Another {H.anagrams} pairs use exactly the same five letters in a different order. BRAKE and BREAK, GRATE and GREAT, STAKE and STEAK are anagrams as well as homophones.
+
+### Guess the twin: what the tiles say
+
+Suppose you guess one spelling and the answer is the other. Here is how Wordle would score it.
+
+<figure>
+  <img src="/blog/guess-the-twin.svg" alt="Six homophone guesses scored against their twin as Wordle tiles; BRAKE against BREAK gives two green and three yellow, WRITE against RIGHT gives no green at all" width="800" height="430" loading="lazy" />
+  <figcaption>The right sound can still score badly. Anagram pairs light up yellow; RIGHT and WRITE share no square at all.</figcaption>
+</figure>
+
+BRAKE against BREAK gives two greens and three yellows: every letter is right, but three are in the wrong place. PLANE against PLAIN gives three greens and a single yellow.
+
+#### RIGHT and WRITE share nothing
+
+WRITE against RIGHT scores no green tiles at all. The two words share three letters, R, I and T, and every one of them sits in a different square.
+
+That is the extreme case, and a useful one to remember. Sounding right is no evidence that a word is close.
+
+### How to break a homophone tie
+
+If your clues fit both spellings, do not name one and hope. Play a word that tests the letters that differ, like the I in PLAIN against the E in PLANE.
+
+The [Wordle Solver](/wordle-solver/) will show both candidates side by side once your clues narrow things down. Neither spelling is favoured: as the tables above show, the puzzle has happily used both.
+
+## Homophones That Depend on Your Accent
+
+{H.accent} of the {H.pairs} pairs are homophones only in some accents. The pronouncing dictionary we used follows General American speech, where all of them merge.
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Pair</th><th>Why it depends on accent</th></tr>
+    </thead>
+    <tbody>
+      {accentPairs.map((p) => (
+        <tr>
+          <td>{p.words.join(' / ')}</td>
+          <td>{p.note}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+### Mary, marry, merry
+
+MARRY and MERRY, HAIRY and HARRY, FAIRY and FERRY all fall to the same change. Most Americans pronounce the vowels before R identically; many British, Irish and US Northeastern speakers do not.
+
+If you grew up with the distinction, these pairs will not sound like homophones at all.
+
+### Which and witch
+
+WHICH and WITCH sound the same for most English speakers today. Some Scottish, Irish and older Southern US speakers still pronounce the WH with a breathy H, which keeps them apart.
+
+WHITE and WIGHT follow the same pattern.
+
+### Chalk, chock and the British splits
+
+CHALK and CHOCK merge for speakers with the cot–caught merger, common across the western US and Canada. Elsewhere they stay distinct.
+
+Two more pairs split in British English: British speakers say SHONE to rhyme with "gone" and PLAIT like "plat". CREAM and CREME only match if you say crème like cream; plenty of speakers on both sides of the Atlantic say "krem".
+
+### Two pairs that are really one word
+
+{H.variant} pairs are not homophones in the usual sense. FIBER and FIBRE are the same word in its American and British spelling, and FLIER and FLYER are accepted variants of each other.
+
+We list them because Wordle's answer pool contains both spellings, which means either could turn up as a puzzle.
+
+## Playing Wordle by Ear
+
+For most players, homophones are a curiosity. For players who use a screen reader, they are a practical problem.
+
+### How a screen reader presents the board
+
+Blind and low-vision players use screen readers such as VoiceOver, TalkBack, JAWS or NVDA. These turn each tile, letter and result into speech.
+
+When a guess is read as a whole word, the reader pronounces it. That is exactly where homophones cause trouble.
+
+### Where homophones get in the way
+
+BRAKE and BREAK read aloud are indistinguishable. So is a friend reading out yesterday's answer, or a hint given as "it sounds like" a word.
+
+{H.puzzlesPct}% of Wordle answers so far have had a homophone in the answer list. It is not a daily problem, but it is a recurring one.
+
+### "Sounds like" hints
+
+The same trap catches sighted players through hints. A clue that says the answer "sounds like" a word tells you its sound and nothing about its spelling.
+
+For a word with a homophone, that clue fits two answers. Letter-level hints, like the first letter or the vowels, never have that problem, which is why our [daily Wordle hints](/wordle-hint-today/) stick to them.
+
+### Spell it, don't say it
+
+Most screen readers can read a word letter by letter on request. For a word with a homophone, that one switch removes the ambiguity entirely.
+
+The same rule works between sighted players. If you are sharing an answer by voice, spell it.
+
+## Hear the Difference for Yourself
+
+Reading that MARRY and MERRY split by accent is one thing. Hearing them side by side is more convincing, and quicker.
+
+### Why listening helps
+
+Most people cannot hear their own accent's mergers. If MARRY and MERRY have always sounded the same to you, a written description of the difference does very little.
+
+Hearing two voices say the same pair, one after the other, does far more than any phonetic notation.
+
+### A two-voice listening test
+
+Paste the accent pairs from the table above into [a text-to-speech tool such as AnySpeech](https://anyspeech.io/), which offers voices in a range of regional accents. Play each pair in an American voice, then a British one.
+
+In a typical American voice, MARRY and MERRY should come out the same. In a British voice, listen for them to split, along with SHONE and SHOWN, and PLAIT and PLATE.
+
+#### What to listen for
+
+Start with the vowel right before the R in MARRY and MERRY. Then compare the O in SHONE against SHOWN; in British English it is short, like "gone".
+
+If a pair still sounds the same in both voices, it is a true homophone for both accents, like most of the {H.universal} universal pairs in the list.
+
+## Methodology
+
+**Pronunciations.** Every word in Wordle's 2,296-word answer pool was looked up in the CMU Pronouncing Dictionary (Copyright © 1993–2015 Carnegie Mellon University, BSD-style license), which records General American pronunciation.
+
+**Pairing.** Two words are homophones when their first-listed pronunciations match exactly, stress marks aside. Matching on any listed variant would add one spurious pair, FREED with FRIED, through a single unusual entry.
+
+**Classification.** The {H.accent} accent-dependent pairs and the {H.variant} spelling variants were classified by hand, from well-documented sound mergers; the dictionary alone cannot make that call.
+
+**Coverage.** Words the dictionary has no entry for, about one in twenty, cannot be paired and are left out. The real number of homophones in the pool may be slightly higher.
+
+**Freshness.** The pairs are fixed, because the answer pool is. Which spellings have been played comes from our daily archive of {STATS.archiveSize.toLocaleString()} puzzles and updates on every site build.

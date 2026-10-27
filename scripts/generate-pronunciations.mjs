@@ -1,4 +1,6 @@
-// Generate the rhyme key of every word in the Wordle answer pool.
+// Generate pronunciation data for every word in the Wordle answer pool: its
+// rhyme key (rhymes.json) and its full pronunciation (pronunciations.json,
+// which is how homophones are found).
 //
 // Rhymes are about sound, not spelling — BOUGH, COUGH, DOUGH and ROUGH share
 // four letters and four different endings. So this goes through a
@@ -20,8 +22,8 @@
 //
 // Source is downloaded once and cached under scripts/.cache/.
 //
-// Run:  node scripts/generate-rhymes.mjs
-// Output: src/data/rhymes.json
+// Run:  node scripts/generate-pronunciations.mjs
+// Output: src/data/rhymes.json, src/data/pronunciations.json
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +81,7 @@ const POOL = JSON.parse(readFileSync(join(ROOT, 'src/data/answers.json'), 'utf8'
 
 const keys = {};
 const alt = {};
+const full = {};
 const missing = [];
 for (const w of [...POOL].sort()) {
   const list = prons.get(w);
@@ -87,6 +90,9 @@ for (const w of [...POOL].sort()) {
     continue;
   }
   keys[w] = rhymeKey(list[0]);
+  // First-listed pronunciation only, stress dropped. Matching on any listed
+  // variant would pair FREED with FRIED through one odd cmudict entry.
+  full[w] = list[0].map((p) => p.replace(/\d/, '')).join(' ');
   const others = [...new Set(list.slice(1).map(rhymeKey))].filter((k) => k !== keys[w]);
   if (others.length) alt[w] = others;
 }
@@ -109,3 +115,20 @@ console.log(
   `Wrote src/data/rhymes.json — ${Object.keys(keys).length} of ${POOL.length} pool words keyed, ` +
     `${Object.keys(alt).length} with an alternate rhyme, ${missing.length} not in cmudict.`
 );
+
+writeFileSync(
+  join(ROOT, 'src/data/pronunciations.json'),
+  JSON.stringify(
+    {
+      source: out.source,
+      license: out.license,
+      method:
+        'First listed pronunciation, ARPAbet phonemes with stress marks dropped. ' +
+        'Words with identical strings are homophones.',
+      prons: full,
+    },
+    null,
+    0
+  ) + '\n'
+);
+console.log(`Wrote src/data/pronunciations.json — ${Object.keys(full).length} pronunciations.`);
