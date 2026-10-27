@@ -8,6 +8,8 @@ on:
   schedule:
     # 05:20 UTC ≈ 01:20 America/New_York, after the midnight reset.
     - cron: '20 5 * * *'
+    # Same-day retry in case GitHub drops the run above (see daily-answer.yml).
+    - cron: '20 8 * * *'
   workflow_dispatch:
     inputs:
       backfill:
@@ -39,7 +41,10 @@ jobs:
             node scripts/update-connections.mjs
           fi
 
+      # Commits whatever landed even if some dates failed; the job still goes
+      # red. See daily-answer.yml.
       - name: Commit if changed
+        if: ${{ !cancelled() }}
         run: |
           if git diff --quiet -- src/data/connections.json; then
             echo "No change — puzzle already recorded."
@@ -49,4 +54,5 @@ jobs:
           git config user.email "bot@infinitewordle.net"
           git add src/data/connections.json
           git commit -m "Add Connections puzzle for $(date -u +%Y-%m-%d)"
+          git pull --rebase
           git push

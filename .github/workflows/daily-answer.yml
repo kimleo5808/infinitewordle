@@ -11,6 +11,10 @@ on:
     # 05:10 UTC = 01:10 America/New_York (after the NYT midnight reset, with
     # slack for DST). Cron is always UTC on GitHub.
     - cron: '10 5 * * *'
+    # Same-day retry. GitHub sometimes drops a scheduled run; without this the
+    # "today" pages would sit on yesterday's answer until the next morning.
+    # A run that finds nothing new commits nothing.
+    - cron: '10 8 * * *'
   workflow_dispatch: # manual "Run workflow" button for backfills / retries
     inputs:
       backfill:
@@ -45,7 +49,11 @@ jobs:
             node scripts/update-daily-answer.mjs
           fi
 
+      # Runs even when the fetch step failed: with the look-back a run covers
+      # several dates, and the ones that did land should not be thrown away.
+      # The job still ends red, so the failure is not hidden.
       - name: Commit if changed
+        if: ${{ !cancelled() }}
         run: |
           if git diff --quiet -- src/data/wordle-answers.json; then
             echo "No change — answer already recorded."
@@ -55,4 +63,7 @@ jobs:
           git config user.email "bot@infinitewordle.net"
           git add src/data/wordle-answers.json
           git commit -m "Add Wordle answer for $(date -u +%Y-%m-%d)"
+          # The Connections bot pushes to the same branch; a delayed run can
+          # overlap it. Different files, so the rebase is always clean.
+          git pull --rebase
           git push

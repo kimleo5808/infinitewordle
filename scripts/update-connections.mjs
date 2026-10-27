@@ -9,7 +9,7 @@
 // positions are dropped (the game shuffles deterministically at render time).
 //
 // Usage:
-//   node scripts/update-connections.mjs                      # today (ET)
+//   node scripts/update-connections.mjs                      # today (ET) + look-back
 //   node scripts/update-connections.mjs --date=2026-07-11
 //   node scripts/update-connections.mjs --backfill=2023-06-12:2026-07-10
 //
@@ -31,6 +31,9 @@ const getArg = (name) => {
 const DELAY_MS = Number(getArg('delay') ?? 300);
 const MAX_RETRIES = 4;
 const SAVE_EVERY = 50;
+// The default (cron) run also re-checks this many days before today, so a
+// day GitHub skipped fills itself in on the next run. See the Wordle updater.
+const LOOKBACK_DAYS = 7;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -70,6 +73,12 @@ function dateRange(start, end) {
   return out;
 }
 
+function shiftDate(date, days) {
+  const d = new Date(date + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 async function fetchPuzzle(date) {
   const url = `https://www.nytimes.com/svc/connections/v2/${date}.json`;
   const res = await fetchWithRetry(url, {
@@ -101,14 +110,18 @@ async function main() {
   const haveDates = new Set(rows.map((r) => r.d));
 
   const backfill = getArg('backfill');
+  const explicit = getArg('date');
+  const target = backfill ? null : explicit ?? etToday();
   const dates = backfill
     ? dateRange(...backfill.split(':'))
-    : [getArg('date') ?? etToday()];
+    : explicit
+      ? [target]
+      : dateRange(shiftDate(target, -LOOKBACK_DAYS), target);
 
   let changed = 0;
   let sinceSave = 0;
   for (const date of dates) {
-    if (backfill && haveDates.has(date)) continue;
+    if (date !== target && haveDates.has(date)) continue;
 
     let puzzle;
     try {

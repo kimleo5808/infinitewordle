@@ -13,7 +13,7 @@
 // archive doesn't render one). Missing meaning is fine — pages handle it.
 //
 // Usage:
-//   node scripts/update-daily-answer.mjs                 # today (America/New_York)
+//   node scripts/update-daily-answer.mjs                 # today (America/New_York) + look-back
 //   node scripts/update-daily-answer.mjs --date=2026-07-11
 //   node scripts/update-daily-answer.mjs --backfill=2026-01-01:2026-07-10
 //   node scripts/update-daily-answer.mjs --no-meaning    # skip dictionary lookup
@@ -37,6 +37,11 @@ const wantMeaning = !args.includes('--no-meaning');
 const DELAY_MS = Number(getArg('delay') ?? 300); // throttle between requests
 const MAX_RETRIES = 4; // per request, with exponential backoff
 const SAVE_EVERY = 25; // flush to disk every N new rows during a backfill
+// The default (cron) run also re-checks this many days before today. GitHub
+// drops a scheduled run now and then, and a day the cron missed used to stay
+// missing until someone noticed (five did, Aug–Sep 2026). Dates already on
+// file are skipped without a request, so on a normal day this costs nothing.
+const LOOKBACK_DAYS = 7;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -81,6 +86,13 @@ function dateRange(start, end) {
     cur.setUTCDate(cur.getUTCDate() + 1);
   }
   return out;
+}
+
+/** YYYY-MM-DD shifted by `days` (negative = earlier). */
+function shiftDate(date, days) {
+  const d = new Date(date + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }
 
 // Wordle #0 = 2021-06-19. days_since_launch is the puzzle number, but the NYT
@@ -138,16 +150,21 @@ async function main() {
   const haveDates = new Set(rows.map((r) => r.d));
 
   const backfill = getArg('backfill');
+  const explicit = getArg('date');
+  // The day a non-backfill run is for. It is always re-fetched, even when on
+  // file, in case NYT changed the answer.
+  const target = backfill ? null : explicit ?? etToday();
   const dates = backfill
     ? dateRange(...backfill.split(':'))
-    : [getArg('date') ?? etToday()];
+    : explicit
+      ? [target]
+      : dateRange(shiftDate(target, -LOOKBACK_DAYS), target);
 
   let changed = 0;
   let sinceSave = 0;
   for (const date of dates) {
-    // Skip already-recorded dates during a backfill (resume); still refresh a
-    // single explicit --date/today run in case NYT changed the answer.
-    if (backfill && haveDates.has(date)) continue;
+    // Skip already-recorded dates (backfill resume, cron look-back).
+    if (date !== target && haveDates.has(date)) continue;
 
     let entry;
     try {
@@ -155,7 +172,9 @@ async function main() {
       await sleep(DELAY_MS); // throttle to stay polite / avoid rate limits
     } catch (err) {
       console.error(`✗ ${date}: ${err.message}`);
-      if (!backfill) process.exitCode = 1; // single-day failure is fatal for cron
+      // Fatal for cron (the run goes red), but keep going so the other dates
+      // still get saved — the workflow commits whatever did land.
+      if (!backfill) process.exitCode = 1;
       continue;
     }
 
