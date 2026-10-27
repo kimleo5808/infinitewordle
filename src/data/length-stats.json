@@ -1,0 +1,196 @@
+{
+  "generatedAt": "2026-10-27T07:31:59.303Z",
+  "maxGuesses": 6,
+  "gamesSimulated": 12031,
+  "lengths": [
+    {
+      "length": 4,
+      "answers": 1792,
+      "validGuesses": 7169,
+      "opener": "SALE",
+      "avgLeftAfterOpener": 122.8,
+      "solverAvgGuesses": 4.39,
+      "solvedWithinSixPct": 92.8,
+      "guessDistribution": {
+        "1": 1,
+        "2": 58,
+        "3": 392,
+        "4": 639,
+        "5": 387,
+        "6": 186,
+        "7": 85,
+        "8": 29,
+        "9": 10,
+        "10": 4,
+        "11": 1
+      },
+      "repeatLetterPct": 19.5,
+      "endsSPct": 14.9,
+      "endsEdPct": 1.2,
+      "endsIngPct": 0.3,
+      "inflectedPct": 16.4,
+      "threePlusVowelsPct": 1.1,
+      "avgVowels": 1.45
+    },
+    {
+      "length": 5,
+      "answers": 2296,
+      "validGuesses": 11367,
+      "opener": "RAISE",
+      "avgLeftAfterOpener": 60.5,
+      "solverAvgGuesses": 3.6,
+      "solvedWithinSixPct": 99.3,
+      "guessDistribution": {
+        "1": 1,
+        "2": 131,
+        "3": 1004,
+        "4": 891,
+        "5": 209,
+        "6": 44,
+        "7": 13,
+        "8": 2,
+        "9": 1
+      },
+      "repeatLetterPct": 32.3,
+      "endsSPct": 0.7,
+      "endsEdPct": 1,
+      "endsIngPct": 1,
+      "inflectedPct": 2.7,
+      "threePlusVowelsPct": 9.9,
+      "avgVowels": 1.78
+    },
+    {
+      "length": 6,
+      "answers": 2392,
+      "validGuesses": 29858,
+      "opener": "SATIRE",
+      "avgLeftAfterOpener": 22,
+      "solverAvgGuesses": 3.06,
+      "solvedWithinSixPct": 100,
+      "guessDistribution": {
+        "1": 1,
+        "2": 351,
+        "3": 1603,
+        "4": 393,
+        "5": 39,
+        "6": 4,
+        "7": 1
+      },
+      "repeatLetterPct": 50.2,
+      "endsSPct": 22,
+      "endsEdPct": 8.4,
+      "endsIngPct": 3.8,
+      "inflectedPct": 34.2,
+      "threePlusVowelsPct": 28.2,
+      "avgVowels": 2.2
+    },
+    {
+      "length": 7,
+      "answers": 2596,
+      "validGuesses": 41990,
+      "opener": "PARTIES",
+      "avgLeftAfterOpener": 10.4,
+      "solverAvgGuesses": 2.8,
+      "solvedWithinSixPct": 100,
+      "guessDistribution": {
+        "1": 1,
+        "2": 708,
+        "3": 1708,
+        "4": 167,
+        "5": 12
+      },
+      "repeatLetterPct": 67.5,
+      "endsSPct": 23.4,
+      "endsEdPct": 8.9,
+      "endsIngPct": 10.7,
+      "inflectedPct": 43,
+      "threePlusVowelsPct": 53.3,
+      "avgVowels": 2.59
+    },
+    {
+      "length": 8,
+      "answers": 2955,
+      "validGuesses": 51627,
+      "opener": "CALORIES",
+      "avgLeftAfterOpener": 5.5,
+      "solverAvgGuesses": 2.62,
+      "solvedWithinSixPct": 100,
+      "guessDistribution": {
+        "1": 1,
+        "2": 1157,
+        "3": 1756,
+        "4": 40,
+        "5": 1
+      },
+      "repeatLetterPct": 80,
+      "endsSPct": 24,
+      "endsEdPct": 12.1,
+      "endsIngPct": 12.1,
+      "inflectedPct": 48.2,
+      "threePlusVowelsPct": 77.3,
+      "avgVowels": 3
+    }
+  ],
+  "walkthrough8": {
+    "answer": "MOUNTAIN",
+    "solverSecondGuess": "MOUNTAIN",
+    "solverSecondGuessPatterns": 5,
+    "steps": [
+      {
+        "guess": "CALORIES",
+        "feedback": "01010100",
+        "remaining": 5,
+        "candidates": [
+          "MOUNTAIN",
+          "DOMINANT",
+          "FOUNTAIN",
+          "ANTIBODY",
+          "POIGNANT"
+        ]
+      },
+      {
+        "guess": "FOUNTAIN",
+        "feedback": "02222222",
+        "remaining": 1,
+        "candidates": [
+          "MOUNTAIN"
+        ]
+      },
+      {
+        "guess": "MOUNTAIN",
+        "feedback": "22222222",
+        "remaining": 1,
+        "candidates": [
+          "MOUNTAIN"
+        ]
+      }
+    ]
+  },
+  "images": {
+    "wordsLeft": {
+      "src": "/charts/words-left-by-length.svg",
+      "width": 640,
+      "height": 368
+    },
+    "wordsLeftMobile": {
+      "src": "/charts/words-left-by-length-mobile.svg",
+      "width": 360,
+      "height": 330
+    },
+    "repeatLetters": {
+      "src": "/charts/repeat-letters-by-length.svg",
+      "width": 640,
+      "height": 328
+    },
+    "repeatLettersMobile": {
+      "src": "/charts/repeat-letters-by-length-mobile.svg",
+      "width": 360,
+      "height": 284
+    },
+    "example8": {
+      "src": "/8-letter-wordle-example.svg",
+      "width": 403,
+      "height": 305
+    }
+  }
+}

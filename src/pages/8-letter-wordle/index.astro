@@ -1,0 +1,995 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import GameBoard from '../../components/game/GameBoard.tsx';
+import starterData from '../../data/starter-words-8.json';
+import lengthStats from '../../data/length-stats.json';
+
+const title = '8 Letter Wordle — Play Unlimited Free Online';
+const description =
+  'Play 8 Letter Wordle free and unlimited. Guess the hidden eight-letter word in six tries. No daily limit, no signup, plus data-backed starter words.';
+const keywords =
+  '8 letter wordle, eight letter wordle, 8 letter wordle unlimited, wordle 8 letters, 8 letter word game';
+
+const siteUrl = 'https://infinitewordle.net';
+const ogImage = `${siteUrl}/og/8-letter-wordle.png`;
+
+// Every figure below comes from scripts/generate-length-stats.mjs and
+// scripts/starter-word-analysis.mjs, so the prose moves with the word lists.
+const byLength = Object.fromEntries(lengthStats.lengths.map((l) => [l.length, l]));
+const eight = byLength[8]!;
+const five = byLength[5]!;
+const four = byLength[4]!;
+const walk = lengthStats.walkthrough8;
+const [openStep, trapStep, winStep] = walk.steps;
+const img = lengthStats.images;
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const spell = (n: number) => NUMBER_WORDS[n] ?? fmt(n);
+const one = (n: number) => n.toFixed(1);
+const list = (words: string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+
+const games = fmt(lengthStats.gamesSimulated);
+const maxEight = Math.max(...Object.keys(eight.guessDistribution).map(Number));
+const fourMissPct = one(100 - four.solvedWithinSixPct);
+const openers = lengthStats.lengths.map((l) => l.opener);
+
+const top10 = starterData.top10NoDuplicateLetters;
+const topLetters = starterData.topLetters;
+const best = top10[0]!;
+const runnersUp = top10.slice(1, 3).map((w) => w.word);
+const fullCover = top10.filter((w) => w.topLettersCovered.length === topLetters.length).map((w) => w.word);
+const bestExtras = [...new Set(best.word)].filter((c) => !topLetters.includes(c));
+const eliminationMax = Math.max(...top10.map((w) => w.eliminationPct));
+const eliminationMin = Math.min(...top10.map((w) => w.eliminationPct));
+
+const updated = new Date(lengthStats.generatedAt).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const howToSteps = [
+  {
+    name: 'Step 1: Open with a vowel-rich word',
+    text: `Type any valid eight-letter word and press Enter. A word with no repeats built on ${list(topLetters)} tests the most common letters at once.`,
+  },
+  {
+    name: 'Step 2: Read the tile colors',
+    text: 'Every tile flips to green, yellow or gray. Read the whole row before you plan the next guess, because eight tiles carry more clues than five.',
+  },
+  {
+    name: 'Step 3: Lock greens, move yellows, drop grays',
+    text: 'Keep green letters where they are and try yellow letters in new spots. A gray tile can also mean the word holds fewer copies of that letter than you typed.',
+  },
+  {
+    name: 'Step 4: Solve within six guesses',
+    text: 'You get six tries, the same as classic Wordle, not eight. One guess per letter would make 8 Letter Wordle too easy, so the budget stays fixed.',
+  },
+  {
+    name: 'Step 5: Start a new round instantly',
+    text: 'Win or lose, press New Game for a fresh eight-letter word. There is no countdown and no waiting until tomorrow.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'How many guesses do you get in 8 Letter Wordle?',
+    a: `Six, the same as classic Wordle. Some sites hand out eight tries for eight letters, but six keeps 8 Letter Wordle a real challenge. Our solver never needed more than ${spell(maxEight)}, so six still leaves room for a slip.`,
+  },
+  {
+    q: 'Is 8 Letter Wordle harder than regular Wordle?',
+    a: `In one way it is easier: after a strong opener only ${one(eight.avgLeftAfterOpener)} answers remain on average, against ${one(five.avgLeftAfterOpener)} in five-letter Wordle. In another way it is harder, because you have to think of long words that fit your clues. For most players, vocabulary is the real test.`,
+  },
+  {
+    q: 'Is 8 Letter Wordle the same as Octordle?',
+    a: 'No. 8 Letter Wordle is one board with one eight-letter word. <a href="/octordle/">Octordle</a> is eight boards of five-letter words, solved at the same time in thirteen guesses.',
+  },
+  {
+    q: 'What is the best starting word for 8 Letter Wordle?',
+    a: `${best.word} ranks first in our test, leaving an average of ${one(best.avgRemaining)} answers after one guess. ${list(runnersUp)} are close behind. The full top ten is in the starter-word table above.`,
+  },
+  {
+    q: 'Can I play 8 Letter Wordle unlimited?',
+    a: 'Yes. There is no daily limit: press New Game after any round and a new word loads at once. Answers you saw recently are skipped, so repeats are rare.',
+  },
+  {
+    q: 'Do 8-letter answers include plurals?',
+    a: `Yes. ${one(eight.endsSPct)}% of our eight-letter answers end in S, and many more end in -ED or -ING. Unlike the daily five-letter game, plurals are fair answers here.`,
+  },
+  {
+    q: 'Are my stats saved?',
+    a: 'Yes, in your browser’s local storage, kept apart from the other word lengths. Nothing is sent to a server, so stats do not follow you between devices, and clearing site data resets them.',
+  },
+  {
+    q: 'Is this the official Wordle?',
+    a: 'No. 8 Letter Wordle is an independent game inspired by the Wordle mechanic. It is not affiliated with, endorsed by, or sponsored by The New York Times Company.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: '8 Letter Wordle',
+  url: `${siteUrl}/8-letter-wordle/`,
+  description:
+    'Play 8 Letter Wordle free and unlimited: guess the hidden eight-letter word in six tries, no daily limit, no signup.',
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Requires JavaScript. Modern browser.',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') },
+  })),
+};
+
+const howToSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: 'How to Play 8 Letter Wordle',
+  step: howToSteps.map((s, i) => ({
+    '@type': 'HowToStep',
+    position: i + 1,
+    name: s.name,
+    text: s.text,
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Infinite Wordle', item: `${siteUrl}/` },
+    { '@type': 'ListItem', position: 2, name: 'Wordle Games', item: `${siteUrl}/games/` },
+    { '@type': 'ListItem', position: 3, name: '8 Letter Wordle', item: `${siteUrl}/8-letter-wordle/` },
+  ],
+};
+---
+
+<Layout title={title} description={description} keywords={keywords} ogImage={ogImage}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webAppSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(howToSchema)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container-game hero__inner">
+        <h1 class="hero__title">8 Letter Wordle</h1>
+        <p class="hero__sub">
+          Guess the hidden eight-letter word in six tries. Unlimited rounds,
+          no signup.
+        </p>
+
+        <div class="game-reservation game-reservation--8">
+          <GameBoard client:load wordLength={8} shareTitle="Infinite Wordle (8 Letters)" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 01 · Overview · Updated {updated}</p>
+        <h2 class="section-h2">What Is 8 Letter Wordle?</h2>
+        <p class="lead">
+          8 Letter Wordle is a free, unlimited word puzzle where you guess a
+          hidden eight-letter word in six tries. It uses the same green, yellow
+          and gray tile feedback as the classic Wordle, but every answer is three
+          letters longer.
+        </p>
+        <p>
+          Each tile tells you something after you press Enter. Green means the
+          right letter in the right spot. Yellow means the letter is in the word
+          but somewhere else, and gray means it is not in the word at all.
+        </p>
+        <p>
+          Our answer pool holds {fmt(eight.answers)} common eight-letter words,
+          and the game accepts {fmt(eight.validGuesses)} different guesses. There
+          is no daily cap, so 8 Letter Wordle unlimited play is the default.
+          Finish a round and the next one starts at once.
+        </p>
+        <p>
+          If you searched for “Wordle 8 letters”, this is that game. It runs in
+          any modern browser on desktop or phone, with no signup and no app.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 02 · Rules</p>
+        <h2 class="section-h2">How to Play 8 Letter Wordle in 5 Steps</h2>
+        <p>
+          The rules of 8 Letter Wordle match the original. Only the word length
+          changes, and that shifts which moves pay off.
+        </p>
+
+        {howToSteps.map((s) => (
+          <Fragment>
+            <h3 class="section-h3">{s.name}</h3>
+            <p>{s.text}</p>
+          </Fragment>
+        ))}
+
+        <aside class="callout callout--tip">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <strong class="callout__title">Pro tip</strong>
+            <p class="callout__body">
+              8 Letter Wordle keeps its own streak and guess stats in your
+              browser, separate from the 5-, 6- and 7-letter boards. Your
+              long-word record stands on its own.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 03 · Original research</p>
+        <h2 class="section-h2">Is 8 Letter Wordle Harder? We Simulated {games} Games</h2>
+        <p class="datahook">
+          After a strong opening guess, an average of just
+          <strong>{one(eight.avgLeftAfterOpener)} eight-letter answers</strong>
+          are still possible. In five-letter Wordle, that number is
+          <strong>{one(five.avgLeftAfterOpener)}</strong>.
+        </p>
+        <p>
+          That is the core finding of our test. We played every answer in our
+          four- to eight-letter pools with a simple solver and counted how many
+          words were left after the first guess.
+        </p>
+
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.wordsLeftMobile.src}
+              width={img.wordsLeftMobile.width}
+              height={img.wordsLeftMobile.height}
+            />
+            <img
+              src={img.wordsLeft.src}
+              width={img.wordsLeft.width}
+              height={img.wordsLeft.height}
+              alt={`Rows of small squares showing how many answers remain after one strong guess: ${one(four.avgLeftAfterOpener)} for 4-letter words, falling to ${one(eight.avgLeftAfterOpener)} for 8-letter words.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            Each square is one answer still in play after the best opener.
+            Longer words leave far fewer.
+          </figcaption>
+        </figure>
+
+        <h3 class="section-h3">Each guess tells you more</h3>
+        <p>
+          An eight-letter guess returns eight colored tiles, three more than
+          classic Wordle. More tiles split the answer pool into many more
+          groups, so each group is small.
+        </p>
+        <p>
+          The solver needed {eight.solverAvgGuesses.toFixed(2)} guesses on
+          average in 8 Letter Wordle, against
+          {five.solverAvgGuesses.toFixed(2)} for five letters. It never needed
+          more than {spell(maxEight)}. On four-letter words it ran out of guesses
+          {fourMissPct}% of the time.
+        </p>
+
+        <h3 class="section-h3">The real challenge is finding a word that fits</h3>
+        <p>
+          None of this makes 8 Letter Wordle easy for a person. The solver knows
+          every possible answer, and you do not.
+        </p>
+        <p>
+          Knowing the pattern _OUNTAIN is one thing. Thinking of FOUNTAIN and
+          MOUNTAIN under pressure is another. With {fmt(eight.validGuesses)}
+          valid eight-letter guesses, the hard part shifts from narrowing the
+          field to recalling long words that fit.
+        </p>
+
+        <h4 class="section-h4">How we ran the test</h4>
+        <p class="method">
+          For each word length we opened with the top-ranked starter from our own
+          analysis: {list(openers)}. After that, the solver always guessed the
+          remaining candidate that split the others into the most color
+          patterns.
+        </p>
+        <p class="method">
+          It played all {games} answers across five pools and only ever guessed
+          words that could still win. Treat the results as a measure of
+          information per guess, not of how hard a round feels. Source:
+          <code>scripts/generate-length-stats.mjs</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-table">
+        <p class="section-meta">Section 04 · Comparison</p>
+        <h2 class="section-h2">8 Letter Wordle vs Classic 5-Letter Wordle</h2>
+        <p>
+          Already comfortable with five letters? Here is what changes when you
+          move up to 8 Letter Wordle, measured on this site's own word lists.
+        </p>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" class="compare-table__us">8 Letter Wordle</th>
+                <th scope="col">Classic 5-Letter Wordle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Word length</th>
+                <td class="compare-table__us">8 letters</td>
+                <td>5 letters</td>
+              </tr>
+              <tr>
+                <th scope="row">Guesses allowed</th>
+                <td class="compare-table__us">{lengthStats.maxGuesses}</td>
+                <td>{lengthStats.maxGuesses}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answer pool</th>
+                <td class="compare-table__us num">{fmt(eight.answers)}</td>
+                <td class="num">{fmt(five.answers)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Accepted guesses</th>
+                <td class="compare-table__us num">{fmt(eight.validGuesses)}</td>
+                <td class="num">{fmt(five.validGuesses)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers left after a strong opener</th>
+                <td class="compare-table__us num">{one(eight.avgLeftAfterOpener)}</td>
+                <td class="num">{one(five.avgLeftAfterOpener)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Solver's average guesses</th>
+                <td class="compare-table__us num">{eight.solverAvgGuesses.toFixed(2)}</td>
+                <td class="num">{five.solverAvgGuesses.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <th scope="row">Answers with a repeated letter</th>
+                <td class="compare-table__us num">{one(eight.repeatLetterPct)}%</td>
+                <td class="num">{one(five.repeatLetterPct)}%</td>
+              </tr>
+              <tr>
+                <th scope="row">Daily limit</th>
+                <td class="compare-table__us">None</td>
+                <td>None here (one a day on NYT)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The pattern is clear. Longer words give you more information per
+          guess, but they ask for a much bigger vocabulary.
+        </p>
+        <p>
+          If five-letter Wordle feels routine, 8 Letter Wordle is a good next
+          step. For a gentler climb, try <a href="/6-letter-wordle/">6 Letter
+          Wordle</a> or <a href="/7-letter-wordle/">7 Letter Wordle</a> first.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule" id="starter-words">
+      <div class="container-table">
+        <p class="section-meta">Section 05 · Original research</p>
+        <h2 class="section-h2">The Best 8-Letter Starter Words (Data-Backed)</h2>
+        <p class="datahook">
+          Five letters, <strong>{list(topLetters)}</strong>, appear in
+          {starterData.topCoveragePct}% of our {fmt(starterData.poolSize)}
+          eight-letter answers. The best openers cover four or five of them
+          without repeating a letter.
+        </p>
+
+        <div class="table-wrap">
+          <table class="starter-table">
+            <thead>
+              <tr>
+                <th scope="col" class="starter-table__rank">Rank</th>
+                <th scope="col">Starter word</th>
+                <th scope="col">Top letters covered</th>
+                <th scope="col">Avg answers eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {top10.map((w, i) => {
+                const pct = w.eliminationPct;
+                const barFill =
+                  ((pct - eliminationMin) / Math.max(eliminationMax - eliminationMin, 0.001)) * 80 + 20;
+                return (
+                  <tr>
+                    <td class="starter-table__rank">{i + 1}</td>
+                    <td class="starter-table__word">{w.word}</td>
+                    <td>
+                      <span class="letter-tiles">
+                        {w.topLettersCovered.map((l) => (
+                          <span class="letter-tile">{l}</span>
+                        ))}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="elim">
+                        <span class="elim__pct">{pct.toFixed(2)}%</span>
+                        <span class="elim__bar" aria-hidden="true">
+                          <span class="elim__fill" style={`width:${barFill}%`}></span>
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-h3">Why {best.word} comes out on top</h3>
+        <p>
+          {best.word} leaves an average of {one(best.avgRemaining)} answers after
+          one guess, the lowest of any eight-letter word with no repeats. It
+          tests {best.topLettersCovered.length} of the top five letters plus
+          {list(bestExtras)}.
+        </p>
+        <p>
+          It also puts S in the final slot, and {one(eight.endsSPct)}% of
+          eight-letter answers end in S. One guess checks the letters and the
+          most common ending together.
+        </p>
+
+        <h3 class="section-h3">Good alternatives for different styles</h3>
+        <p>
+          {list(fullCover)} cover all five top letters and trail the leader by a
+          fraction of a percent. Any word in the top ten is a strong 8 Letter
+          Wordle opener, so pick the one you remember easily.
+        </p>
+
+        <h4 class="section-h4">Method</h4>
+        <p class="method">
+          For each candidate opener, we grouped all {fmt(starterData.poolSize)}
+          answers by the color pattern it would produce. We then averaged the
+          size of the group each answer falls into. Fewer words left means a
+          higher elimination rate; the pool-wide mean is
+          {starterData.meanEliminationPct}%.
+        </p>
+        <p>
+          Playing the five-letter game instead? See our
+          <a href="/best-wordle-starting-words/">best starting words for classic
+          Wordle</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 06 · Original research</p>
+        <h2 class="section-h2">How 8-Letter Wordle Answers Are Built</h2>
+        <p>
+          Knowing what 8 Letter Wordle answers usually look like saves guesses.
+          Three patterns stand out in our pool.
+        </p>
+
+        <h3 class="section-h3">Four in five answers repeat a letter</h3>
+        <p class="datahook">
+          <strong>{one(eight.repeatLetterPct)}%</strong> of eight-letter answers
+          contain at least one repeated letter, against
+          {one(five.repeatLetterPct)}% of five-letter answers.
+        </p>
+
+        <figure class="chart">
+          <picture>
+            <source
+              media="(max-width: 500px)"
+              srcset={img.repeatLettersMobile.src}
+              width={img.repeatLettersMobile.width}
+              height={img.repeatLettersMobile.height}
+            />
+            <img
+              src={img.repeatLetters.src}
+              width={img.repeatLetters.width}
+              height={img.repeatLetters.height}
+              alt={`Bar chart of answers with a repeated letter: ${lengthStats.lengths.map((l) => `${l.length} letters ${one(l.repeatLetterPct)}%`).join(', ')}.`}
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>
+            The longer the word, the likelier a double. At eight letters it is
+            the norm.
+          </figcaption>
+        </figure>
+
+        <p>
+          So do not assume eight different letters. Once most of the word is
+          placed, test a double you would rule out in classic Wordle, like the
+          second E in TREASURE or the extra S in BUSINESS.
+        </p>
+
+        <h3 class="section-h3">Nearly half end in -S, -ED or -ING</h3>
+        <p>
+          {one(eight.inflectedPct)}% of answers end in one of these three:
+          {one(eight.endsSPct)}% in <span class="sfx">-S</span>,
+          {one(eight.endsEdPct)}% in <span class="sfx">-ED</span> and
+          {one(eight.endsIngPct)}% in <span class="sfx">-ING</span>. Test the ending early and the front
+          of the word often follows.
+        </p>
+        <p>
+          That is a big change from the daily five-letter game. We explain
+          <a href="/blog/wordle-plural-answers/">why five-letter Wordle almost
+          never uses plurals</a> in a separate post.
+        </p>
+
+        <h3 class="section-h3">Expect three vowels or more</h3>
+        <p>
+          {one(eight.threePlusVowelsPct)}% of eight-letter answers hold three or
+          more vowels, and the average is {eight.avgVowels.toFixed(1)}. If your
+          first guess finds only one vowel, the rest are still out there.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 07 · Walkthrough</p>
+        <h2 class="section-h2">Watch an 8 Letter Wordle Get Solved</h2>
+        <p>
+          Here is a real round of 8 Letter Wordle, played the way a person
+          might. The hidden word is <strong>{walk.answer}</strong>.
+        </p>
+
+        <figure class="example">
+          <img
+            src={img.example8.src}
+            width={img.example8.width}
+            height={img.example8.height}
+            alt={`An 8 Letter Wordle board solving ${walk.answer} in ${walk.steps.length} guesses: ${walk.steps.map((s) => s.guess).join(', then ')}.`}
+            loading="lazy"
+          />
+          <figcaption>
+            {walk.steps.map((s) => s.guess).join(' → ')}: solved in
+            {walk.steps.length} of {lengthStats.maxGuesses} tries.
+          </figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step">
+            <span class="step__num">01</span>
+            <div>
+              <strong class="step__name">{openStep.guess}.</strong>
+              <span class="step__text">
+                A, O and I come back yellow and the other five letters are gray.
+                Only {spell(openStep.remaining)} answers still fit:
+                {list(openStep.candidates)}.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">02</span>
+            <div>
+              <strong class="step__name">{trapStep.guess}.</strong>
+              <span class="step__text">
+                The obvious guess, and seven tiles turn green at once. Only the
+                first letter is wrong, which leaves {spell(trapStep.remaining)} answer.
+              </span>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step__num">03</span>
+            <div>
+              <strong class="step__name">{winStep.guess}.</strong>
+              <span class="step__text">
+                Solved in {spell(walk.steps.length)} guesses, with
+                {spell(lengthStats.maxGuesses - walk.steps.length)} to spare.
+              </span>
+            </div>
+          </li>
+        </ol>
+
+        <p>
+          A solver that knew every answer would have played
+          {walk.solverSecondGuess} on guess two.
+          {walk.solverSecondGuessPatterns === openStep.remaining
+            ? ` It tells all ${spell(openStep.remaining)} candidates apart, and it might be the answer itself.`
+            : ''}
+        </p>
+        <p>
+          The lesson is the -OUNTAIN family. Words that differ by one letter are
+          the classic trap in 8 Letter Wordle.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 08 · Strategy</p>
+        <h2 class="section-h2">6 Tips to Win More 8 Letter Wordle Games</h2>
+        <ol class="tips">
+          <li class="tip">
+            <span class="tip__num">01</span>
+            <div>
+              <h3 class="tip__title">Cover {list(topLetters)} first</h3>
+              These five letters appear in {starterData.topCoveragePct}% of
+              answers. A starter that tests four or five of them rules out the
+              most words.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">02</span>
+            <div>
+              <h3 class="tip__title">Assume a repeated letter</h3>
+              {one(eight.repeatLetterPct)}% of answers have one. When the clues
+              stall, try doubling a letter you have already found.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">03</span>
+            <div>
+              <h3 class="tip__title">Test the ending early</h3>
+              Almost half of all answers end in -S, -ED or -ING. Confirming the
+              ending pins down the last two or three tiles at once.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">04</span>
+            <div>
+              <h3 class="tip__title">Think in prefixes and roots</h3>
+              Long words are built from parts like RE-, UN-, OVER-, -MENT and
+              -TION. Guess a likely part, not just single letters.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">05</span>
+            <div>
+              <h3 class="tip__title">Spend a guess on information when stuck</h3>
+              If you know most of the letters but not their order, play a word
+              that tests several open spots at once, even if it cannot win.
+            </div>
+          </li>
+          <li class="tip">
+            <span class="tip__num">06</span>
+            <div>
+              <h3 class="tip__title">Watch for one-letter traps</h3>
+              FOUNTAIN and MOUNTAIN differ by a single letter. When several words
+              fit one pattern, pick a guess that splits them instead of trying
+              them one by one.
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 09 · FAQ</p>
+        <h2 class="section-h2">Frequently Asked Questions</h2>
+
+        <div class="faqs">
+          {faqs.map((f) => (
+            <details class="faq">
+              <summary class="faq__q">
+                <span>{f.q}</span>
+                <span class="faq__icon" aria-hidden="true"></span>
+              </summary>
+              <div class="faq__a" set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--rule">
+      <div class="container-prose">
+        <p class="section-meta">Section 10 · More to play</p>
+        <h2 class="section-h2">More Ways to Play</h2>
+        <p>
+          Want a different challenge? Step down to
+          <a href="/6-letter-wordle/">6 Letter Wordle</a> or the classic
+          <a href="/">Infinite Wordle</a>, or juggle several words at once.
+        </p>
+        <div class="related-grid">
+          <a href="/7-letter-wordle/" class="related-card">
+            <strong class="related-card__title">7 Letter Wordle</strong>
+            <p class="related-card__body">
+              One letter shorter, the same six guesses. A good warm-up for long
+              words.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/octordle/" class="related-card">
+            <strong class="related-card__title">Octordle</strong>
+            <p class="related-card__body">
+              Eight five-letter words at once, solved in thirteen shared
+              guesses.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+          <a href="/games/" class="related-card">
+            <strong class="related-card__title">All Wordle Games</strong>
+            <p class="related-card__body">
+              Every board size and word length on the site, from 4 letters to
+              sixteen boards.
+            </p>
+            <span class="related-card__cta">Open →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .hero { padding-block: 16px 8px; }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+  .hero__title {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 44px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .hero__sub {
+    max-width: 580px;
+    margin: 0 0 4px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  /* Eight 40px tiles on a phone make the board ~95px shorter than the
+     five-letter board the shared reservation is sized for. */
+  @media (max-width: 500px) {
+    .game-reservation--8 { min-height: 660px; }
+  }
+
+  .section-h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    font-size: 21px;
+    line-height: 1.3;
+    color: var(--ink);
+    margin: 32px 0 8px;
+  }
+  .section-h4 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin: 28px 0 8px;
+  }
+
+  .section p a,
+  .faq__a :global(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .section p a:hover,
+  .faq__a :global(a:hover) { color: var(--accent-hover); }
+
+  .sfx { white-space: nowrap; }
+
+  .datahook {
+    margin: 0 0 20px;
+    padding: 14px 18px;
+    background: var(--code-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    color: var(--ink);
+  }
+
+  .chart {
+    margin: 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chart img { display: block; width: 100%; height: auto; }
+  .chart figcaption,
+  .example figcaption {
+    font-size: 14px;
+    color: var(--ink-subtle);
+    line-height: 1.5;
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .step__num {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .step__name { color: var(--ink); font-weight: 600; }
+  .step__text { color: var(--ink-muted); font-size: 16px; line-height: 1.65; }
+
+  .tip__title {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0 0 2px;
+  }
+
+  .compare-table,
+  .starter-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .compare-table th,
+  .compare-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .compare-table tbody th { color: var(--ink); font-weight: 600; }
+  .compare-table tbody td { color: var(--ink-muted); }
+  .compare-table .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .compare-table__us {
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+  .compare-table tbody .compare-table__us { color: var(--ink); font-weight: 500; }
+
+  .starter-table th,
+  .starter-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  .starter-table thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+    border-top: 1px solid var(--rule);
+  }
+  .starter-table__rank {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    width: 60px;
+    font-variant-numeric: tabular-nums;
+  }
+  .starter-table__word {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    text-transform: uppercase;
+    width: 130px;
+  }
+  .letter-tiles { display: inline-flex; gap: 4px; }
+  .letter-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface-raised);
+  }
+  .elim { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+  .elim__pct {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    min-width: 58px;
+  }
+  .elim__bar {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+    min-width: 60px;
+  }
+  .elim__fill { display: block; height: 100%; background: var(--accent); }
+
+  .method { font-size: 14px; color: var(--ink-subtle); line-height: 1.6; }
+  .method code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .example {
+    margin: 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .example img { width: 100%; max-width: 403px; height: auto; }
+  .example figcaption { text-align: center; max-width: 420px; }
+
+  @media (max-width: 700px) {
+    .starter-table__rank { font-size: 18px; width: 40px; }
+    .starter-table__word { font-size: 15px; width: 96px; letter-spacing: 0.06em; }
+  }
+  /* Eight-letter words plus five letter tiles don't fit a phone row with the
+     bar too; drop the bar and tighten cells so the table needs no sideways
+     scroll at 390px. */
+  @media (max-width: 500px) {
+    .starter-table th,
+    .starter-table td { padding: 10px 6px; }
+    .letter-tiles { gap: 3px; }
+    .letter-tile { width: 18px; height: 18px; font-size: 10px; }
+    .elim { min-width: 0; }
+    .elim__bar { display: none; }
+  }
+</style>

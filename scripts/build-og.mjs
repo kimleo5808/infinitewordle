@@ -4,7 +4,8 @@
 // icon — Safari ignores an SVG apple-touch-icon).
 //
 // Run:  node scripts/build-og.mjs
-// Output: public/og-image.png, public/logo.png, public/apple-touch-icon.png
+// Output: public/og-image.png, public/logo.png, public/apple-touch-icon.png,
+//         public/og/*.png (per-page share images)
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -34,3 +35,4 @@ render('og-image.svg', 'og-image.png', 1200);
 // and draws the W in the Georgia default.
 render('apple-touch-icon.svg', 'logo.png', 512);
 render('apple-touch-icon.svg', 'apple-touch-icon.png', 180);
+render('og/8-letter-wordle.svg', 'og/8-letter-wordle.png', 1200);

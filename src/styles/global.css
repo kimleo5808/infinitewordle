@@ -63,8 +63,10 @@
 /* Blog charts and covers are SVGs drawn with currentColor on a transparent
    background. Inside an <img>, currentColor is always black — the page's
    theme never reaches it — so in dark mode their titles and labels vanished
-   into the background. Give them the light surface to sit on instead. */
-[data-theme="dark"] img[src^="/blog/"] {
+   into the background. Give them the light surface to sit on instead.
+   /charts/ holds the game pages' charts, drawn the same way. */
+[data-theme="dark"] img[src^="/blog/"],
+[data-theme="dark"] img[src^="/charts/"] {
   background: #fafaf7;
 }
 

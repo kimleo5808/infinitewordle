@@ -21,8 +21,8 @@
 //     because a list missing CRACK or TRAMP is visibly incomplete and undermines
 //     the tool's credibility.
 //
-// Covers 4-, 5-, 6- and 7-letter pools, including plurals and inflections, since
-// the site runs all four lengths.
+// Covers 4- to 8-letter pools, including plurals and inflections, since the
+// site runs all five lengths.
 
 // Kept deliberately tight. An over-broad list is its own failure: a word list
 // missing KNOB or CRACKER is visibly wrong and costs the tool more credibility
@@ -32,10 +32,11 @@
 /** Vulgar, slur, or clinical-anatomy. Hidden from lists and answer pools. */
 const DISPLAY_LIST = `
 arse arses arsed ass asses asshole
-bastard bitch bitches bitchy bollock bollocks boner boners boob boobs
-clit clits cock cocks cum cunt cunts
+bastard bastards bitch bitches bitchy bollock bollocks boner boners boob boobs blowjobs bullshit
+clit clitoris clits cock cocks cum cunt cunts
 dick dicks dildo dildos douche
-fag fags faggot fanny fannies fart farts felch fuck fucks fucked fucker
+fag fags faggot fanny fannies fart farts felch foreskin fuck fucks fucked fucker
+gangbang genitals
 hooker hookers horny
 jizz
 labia
@@ -53,7 +54,7 @@ wank wanks wanker whore whores
 chink chinks coolie coon coons dago dagos darkie dyke dykes
 gook gooks gyp gypped honky injun jap japs kike kikes
 mong mongs negro negroes nigga nigger paki pakis
-raghead redskin retard retards spic spick spics squaw
+raghead redskin redskins retard retarded retards spic spick spics squaw
 tranny wetback wog wogs wop wops yid yids
 `;
 
@@ -80,6 +81,29 @@ teat teats tramp tramps
 welsh wench wenches
 `;
 
+// The 8-letter pool reaches far deeper into a web-frequency list than the
+// shorter pools do, and surfaces a band they never hit: sexual terms, violent
+// death, cancers, hard drugs. Same rule as above — accepted as a guess, never
+// handed out as the answer.
+const ANSWER_ONLY_LIST_8 = `
+abortion
+bisexual bombings breasted
+cannabis cleavage crippled
+diarrhea
+erectile erection
+genocide
+homicide
+killings
+lesbians leukemia lymphoma
+massacre melanoma morphine murdered murderer
+narcotic
+oriental overdose
+plumpers pussycat
+sexually spanking stripper suicidal suicides swingers syphilis
+tortured
+vibrator vomiting
+`;
+
 const toSet = (s) =>
   new Set(
     s
@@ -92,7 +116,7 @@ const toSet = (s) =>
 export const DISPLAY_BLOCKED = toSet(DISPLAY_LIST);
 
 /** Never an answer, but still listed and still an accepted guess. */
-export const ANSWER_ONLY_BLOCKED = toSet(ANSWER_ONLY_LIST);
+export const ANSWER_ONLY_BLOCKED = toSet(ANSWER_ONLY_LIST + ANSWER_ONLY_LIST_8);
 
 /** Everything barred from answer pools. */
 export const ANSWER_BLOCKED = new Set([...DISPLAY_BLOCKED, ...ANSWER_ONLY_BLOCKED]);

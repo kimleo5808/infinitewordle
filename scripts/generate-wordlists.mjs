@@ -7,6 +7,10 @@
 //                      the dictionary set with a frequency list
 //                      (Norvig count_1w.txt), ranked by frequency and capped.
 //                      Profanity/slur blocklist applied to BOTH.
+//   For N >= 8 the answer pool must ALSO be in ENABLE (a lowercase-only
+//   word-game lexicon). At these lengths the frequency list is dominated by
+//   proper nouns (SCOTLAND, DECEMBER, MICHIGAN) the name DBs miss, and ENABLE
+//   simply has no capitalised words. Shorter pools are left exactly as shipped.
 //
 // Sources are downloaded once and cached under scripts/.cache/.
 //
@@ -42,7 +46,13 @@ const SOURCES = {
     url: 'https://raw.githubusercontent.com/smashew/NameDatabases/master/NamesDatabases/surnames/all.txt',
     file: join(CACHE, 'names-sur.txt'),
   },
+  enable: {
+    url: 'https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt',
+    file: join(CACHE, 'enable1.txt'),
+  },
 };
+
+const ENABLE_MIN_LENGTH = 8;
 
 // Proper-noun handling for the ANSWER pool (NOT valid-guesses).
 // A candidate flagged by BOTH the first-name AND surname databases is treated
@@ -75,6 +85,25 @@ const GEO_BLOCKLIST = new Set([
   'MURPHY', 'DAWSON', 'RHODES', 'STEELE', 'FRASER', 'PIERCE', 'CLARKE',
   // short/long proper-noun stragglers surfaced in 4- and 7-letter pools
   'SEAN', 'RAVI', 'OPEC', 'ORLEANS',
+  // 8-letter words ENABLE lists in lowercase but whose dominant sense is a
+  // place, person, brand or programme
+  'COLORADO', 'FLORENCE', 'SHANGHAI', 'SOMERSET', 'MIDLANDS', 'EMIRATES',
+  'EGYPTIAN', 'BETHESDA', 'SHETLAND', 'GUERNSEY', 'BORDEAUX', 'PIEDMONT',
+  'BILLINGS', 'HOLLANDS', 'FLINDERS', 'PRINCIPE', 'CATHOLIC', 'EINSTEIN',
+  'JOHANNES', 'VERONICA', 'CLARENCE', 'PRENTICE', 'SHERLOCK', 'HERCULES',
+  'BENEDICT', 'NAPOLEON', 'ROUSSEAU', 'SCHILLER', 'WARCRAFT', 'SLIPKNOT',
+  'AVENGERS', 'MEDICARE', 'MEDICAID', 'DIAZEPAM', 'AYURVEDA', 'ESCALADE',
+  'TECHNICS', 'SPRINGER', 'NOUVELLE',
+]);
+
+// Real words that are unfair as a solution: web-crawl artefacts the frequency
+// list over-ranks, and lab or legal jargon few players would ever reach for.
+// Answers only — all of them stay accepted guesses.
+const OBSCURE_BLOCKLIST = new Set([
+  'KEYWORDS', 'RESELLER', 'RELISTED', 'REPRINTS', 'POSTINGS', 'CONGRATS',
+  'UNFRAMED', 'CYSTEINE', 'TYROSINE', 'ARGININE', 'ISCHEMIA', 'ISCHEMIC',
+  'APPELLEE', 'SECTORAL', 'GRANTEES', 'ZIRCONIA', 'NEOPLASM', 'ETIOLOGY',
+  'CYTOLOGY', 'STENOSIS', 'FIBROSIS', 'SQUAMOUS',
 ]);
 
 // Minimal profanity / slur blocklist — words we never want as answers or
@@ -134,20 +163,27 @@ function isProperNoun(W) {
   return firstNames.has(W) && surnames.has(W);
 }
 
+const enableSet =
+  LENGTH >= ENABLE_MIN_LENGTH ? toUpperSet(await ensureSource(SOURCES.enable)) : null;
+
 // --- 3. Frequency-ranked common words (answers), proper nouns removed ---
 const freqText = await ensureSource(SOURCES.freq);
 const answers = [];
 let droppedProper = 0;
+let droppedEnable = 0;
 for (const line of freqText.split(/\r?\n/)) {
   const W = line.split(/\s+/)[0]?.trim().toUpperCase();
   if (!W || !re.test(W.toLowerCase())) continue;
   if (!validSet.has(W.toLowerCase())) continue; // must be a real dictionary word
   if (isProperNoun(W)) { droppedProper++; continue; }
+  if (enableSet && !enableSet.has(W)) { droppedEnable++; continue; }
+  if (OBSCURE_BLOCKLIST.has(W)) continue;
   answers.push(W);                              // count_1w is frequency-sorted
   if (answers.length >= ANSWER_CAP) break;
 }
 console.log(
-  `Answer pool: ${answers.length} (dropped ${droppedProper} proper nouns)`
+  `Answer pool: ${answers.length} (dropped ${droppedProper} proper nouns` +
+    (enableSet ? `, ${droppedEnable} not in ENABLE)` : ')')
 );
 
 // --- 4. Write outputs (uppercase, matches existing 5-letter data) ---

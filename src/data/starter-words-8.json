@@ -1,0 +1,414 @@
+{
+  "generatedAt": "2026-10-27T07:15:22.561Z",
+  "poolSize": 2955,
+  "letterFrequency": [
+    {
+      "letter": "E",
+      "wordsContaining": 2044,
+      "pctOfAnswers": 69.2
+    },
+    {
+      "letter": "I",
+      "wordsContaining": 1665,
+      "pctOfAnswers": 56.3
+    },
+    {
+      "letter": "R",
+      "wordsContaining": 1587,
+      "pctOfAnswers": 53.7
+    },
+    {
+      "letter": "A",
+      "wordsContaining": 1505,
+      "pctOfAnswers": 50.9
+    },
+    {
+      "letter": "N",
+      "wordsContaining": 1493,
+      "pctOfAnswers": 50.5
+    },
+    {
+      "letter": "S",
+      "wordsContaining": 1468,
+      "pctOfAnswers": 49.7
+    },
+    {
+      "letter": "T",
+      "wordsContaining": 1366,
+      "pctOfAnswers": 46.2
+    },
+    {
+      "letter": "O",
+      "wordsContaining": 1165,
+      "pctOfAnswers": 39.4
+    },
+    {
+      "letter": "L",
+      "wordsContaining": 976,
+      "pctOfAnswers": 33
+    },
+    {
+      "letter": "C",
+      "wordsContaining": 927,
+      "pctOfAnswers": 31.4
+    },
+    {
+      "letter": "D",
+      "wordsContaining": 927,
+      "pctOfAnswers": 31.4
+    },
+    {
+      "letter": "G",
+      "wordsContaining": 707,
+      "pctOfAnswers": 23.9
+    },
+    {
+      "letter": "U",
+      "wordsContaining": 659,
+      "pctOfAnswers": 22.3
+    },
+    {
+      "letter": "P",
+      "wordsContaining": 606,
+      "pctOfAnswers": 20.5
+    },
+    {
+      "letter": "M",
+      "wordsContaining": 594,
+      "pctOfAnswers": 20.1
+    },
+    {
+      "letter": "H",
+      "wordsContaining": 449,
+      "pctOfAnswers": 15.2
+    },
+    {
+      "letter": "B",
+      "wordsContaining": 344,
+      "pctOfAnswers": 11.6
+    },
+    {
+      "letter": "Y",
+      "wordsContaining": 329,
+      "pctOfAnswers": 11.1
+    },
+    {
+      "letter": "F",
+      "wordsContaining": 300,
+      "pctOfAnswers": 10.2
+    },
+    {
+      "letter": "V",
+      "wordsContaining": 294,
+      "pctOfAnswers": 9.9
+    },
+    {
+      "letter": "W",
+      "wordsContaining": 216,
+      "pctOfAnswers": 7.3
+    },
+    {
+      "letter": "K",
+      "wordsContaining": 168,
+      "pctOfAnswers": 5.7
+    },
+    {
+      "letter": "X",
+      "wordsContaining": 70,
+      "pctOfAnswers": 2.4
+    },
+    {
+      "letter": "Q",
+      "wordsContaining": 45,
+      "pctOfAnswers": 1.5
+    },
+    {
+      "letter": "Z",
+      "wordsContaining": 30,
+      "pctOfAnswers": 1
+    },
+    {
+      "letter": "J",
+      "wordsContaining": 26,
+      "pctOfAnswers": 0.9
+    }
+  ],
+  "topLetters": [
+    "E",
+    "I",
+    "R",
+    "A",
+    "N"
+  ],
+  "topCoveragePct": 99.6,
+  "avgTopLettersPerAnswer": 2.81,
+  "meanEliminationPct": 98.98,
+  "top10All": [
+    {
+      "word": "CALORIES",
+      "eliminationPct": 99.81,
+      "avgRemaining": 5.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "ARTICLES",
+      "eliminationPct": 99.8,
+      "avgRemaining": 5.8,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "PERTAINS",
+      "eliminationPct": 99.8,
+      "avgRemaining": 6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "TRAINEES",
+      "eliminationPct": 99.78,
+      "avgRemaining": 6.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": true
+    },
+    {
+      "word": "CANISTER",
+      "eliminationPct": 99.78,
+      "avgRemaining": 6.4,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CURTAINS",
+      "eliminationPct": 99.77,
+      "avgRemaining": 6.8,
+      "topLettersCovered": [
+        "A",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "MATRICES",
+      "eliminationPct": 99.77,
+      "avgRemaining": 6.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "COUNTIES",
+      "eliminationPct": 99.75,
+      "avgRemaining": 7.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "DOCTRINE",
+      "eliminationPct": 99.75,
+      "avgRemaining": 7.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "STRAINED",
+      "eliminationPct": 99.75,
+      "avgRemaining": 7.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    }
+  ],
+  "top10NoDuplicateLetters": [
+    {
+      "word": "CALORIES",
+      "eliminationPct": 99.81,
+      "avgRemaining": 5.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "ARTICLES",
+      "eliminationPct": 99.8,
+      "avgRemaining": 5.8,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "PERTAINS",
+      "eliminationPct": 99.8,
+      "avgRemaining": 6,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CANISTER",
+      "eliminationPct": 99.78,
+      "avgRemaining": 6.4,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CURTAINS",
+      "eliminationPct": 99.77,
+      "avgRemaining": 6.8,
+      "topLettersCovered": [
+        "A",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "MATRICES",
+      "eliminationPct": 99.77,
+      "avgRemaining": 6.9,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "COUNTIES",
+      "eliminationPct": 99.75,
+      "avgRemaining": 7.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "DOCTRINE",
+      "eliminationPct": 99.75,
+      "avgRemaining": 7.5,
+      "topLettersCovered": [
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 4,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "STRAINED",
+      "eliminationPct": 99.75,
+      "avgRemaining": 7.5,
+      "topLettersCovered": [
+        "A",
+        "E",
+        "I",
+        "N",
+        "R"
+      ],
+      "topLettersCount": 5,
+      "hasDuplicateLetter": false
+    },
+    {
+      "word": "CAUTIONS",
+      "eliminationPct": 99.75,
+      "avgRemaining": 7.5,
+      "topLettersCovered": [
+        "A",
+        "I",
+        "N"
+      ],
+      "topLettersCount": 3,
+      "hasDuplicateLetter": false
+    }
+  ]
+}

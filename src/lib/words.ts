@@ -10,6 +10,7 @@ const ANSWER_LOADERS: Record<number, Loader> = {
   5: () => import('../data/answers.json'),
   6: () => import('../data/answers-6.json'),
   7: () => import('../data/answers-7.json'),
+  8: () => import('../data/answers-8.json'),
 };
 
 const GUESS_LOADERS: Record<number, Loader> = {
@@ -17,6 +18,7 @@ const GUESS_LOADERS: Record<number, Loader> = {
   5: () => import('../data/valid-guesses.json'),
   6: () => import('../data/valid-guesses-6.json'),
   7: () => import('../data/valid-guesses-7.json'),
+  8: () => import('../data/valid-guesses-8.json'),
 };
 
 const RECENT_HISTORY_WINDOW = 20;

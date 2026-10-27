@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAFAF7"/>
+
+  <!-- Eyebrow chip -->
+  <rect x="96" y="96" width="268" height="34" rx="17" fill="none" stroke="#3A6F31" stroke-width="1.5" opacity="0.6"/>
+  <text x="230" y="118" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#3A6F31" letter-spacing="1.6">WORD GAME · 8 LETTERS</text>
+
+  <!-- H1 (Fraunces italic approximated with Georgia) -->
+  <text x="92" y="248" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" font-size="104" fill="#14140F" letter-spacing="-1">8 Letter Wordle</text>
+
+  <!-- Sub -->
+  <text x="96" y="306" font-family="Segoe UI, Arial, sans-serif" font-size="27" fill="#5E5E57">Guess the hidden eight-letter word in six tries. Unlimited.</text>
+
+  <!-- Solved row: 8 tiles, 112px pitch -->
+  <g transform="translate(96 372)" font-family="Segoe UI, Arial, sans-serif" font-size="48" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+    <rect x="0" width="100" height="100" rx="6" fill="#6AAA64"/><text x="50" y="67">M</text>
+    <rect x="126" width="100" height="100" rx="6" fill="#6AAA64"/><text x="176" y="67">O</text>
+    <rect x="252" width="100" height="100" rx="6" fill="#6AAA64"/><text x="302" y="67">U</text>
+    <rect x="378" width="100" height="100" rx="6" fill="#6AAA64"/><text x="428" y="67">N</text>
+    <rect x="504" width="100" height="100" rx="6" fill="#6AAA64"/><text x="554" y="67">T</text>
+    <rect x="630" width="100" height="100" rx="6" fill="#6AAA64"/><text x="680" y="67">A</text>
+    <rect x="756" width="100" height="100" rx="6" fill="#6AAA64"/><text x="806" y="67">I</text>
+    <rect x="882" width="100" height="100" rx="6" fill="#6AAA64"/><text x="932" y="67">N</text>
+  </g>
+
+  <!-- Domain -->
+  <text x="1078" y="566" text-anchor="end" font-family="Consolas, 'Courier New', monospace" font-size="22" fill="#8A8A82">infinitewordle.net/8-letter-wordle</text>
+</svg>
